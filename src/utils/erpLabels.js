@@ -2202,7 +2202,11 @@ const ERP_TERM_TRANSLATIONS = {
   'Accounting Dimension': { gu: 'એકાઉન્ટિંગ ડાયમેન્શન', hi: 'लेखांकन आयाम' },
   'Gross Profit / Loss': { gu: 'કુલ નફો / નુકસાન', hi: 'सकल लाभ / हानि' },
   'Receivable Account': { gu: 'પ્રાપ્ય ખાતું', hi: 'प्राप्य खाता' },
-  'Age as on': { gu: 'તારીખ મુજબ ઉંમર', hi: 'तिथि के अनुसार आयु' }
+  'Age as on': { gu: 'તારીખ મુજબ ઉંમર', hi: 'तिथि के अनुसार आयु' },
+  'Payable Account': { gu: 'દેવું ખાતું', hi: 'देय खाता' },
+  'Group By Supplier': { gu: 'સપ્લાયર મુજબ જૂથ બનાવો', hi: 'आपूर्तिकर्ता के अनुसार समूहित करें' },
+  'Handle Employee Advances': { gu: 'કર્મચારી એડવાન્સ સંભાળો', hi: 'कर्मचारी अग्रिम संभालें' },
+  'Show GL Balance': { gu: 'GL બેલેન્સ બતાવો', hi: 'GL शेष दिखाएं' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

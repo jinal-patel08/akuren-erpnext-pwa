@@ -359,7 +359,8 @@
     "plTemplateFilterHint": "Filtered by: Report Type equals \"Profit and Loss Statement\" and is enabled.",
     "bsTemplateFilterHint": "Filtered by: Report Type equals \"Balance Sheet\" and is enabled.",
     "cfTemplateFilterHint": "Filtered by: Report Type equals \"Cash Flow\" and is enabled.",
-    "arAccountFilterHint": "Filtered by: Company equals \"{{company}}\", Account Type equals \"Receivable\" and Is Group is disabled."
+    "arAccountFilterHint": "Filtered by: Company equals \"{{company}}\", Account Type equals \"Receivable\" and Is Group is disabled.",
+    "apAccountFilterHint": "Filtered by: Company equals \"{{company}}\", Account Type equals \"Payable\" and Is Group is disabled."
   },
   "systemHealth": {
     "title": "System Health Report",

@@ -10,6 +10,7 @@ export default function LinkFilterPill({
   targetDoctype = '',
   linkFilters = undefined,
   filterHint = '',
+  hideActionsFooter = false,
   placeholder = '',
   reqd = false,
   onChange,
@@ -158,32 +159,34 @@ export default function LinkFilterPill({
 
           {filterHint && <div className="qrp-link-hint">{filterHint}</div>}
 
-          <div className="qrp-link-actions">
-            <button
-              type="button"
-              className="qrp-link-action-row"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                setOpen(false);
-                navigate(`/doctype/${encodeURIComponent(targetDoctype)}/new`);
-              }}
-            >
-              <Plus size={13} />
-              <span>{t('listFilter.createNew', { name: localizedDt })}</span>
-            </button>
-            <button
-              type="button"
-              className="qrp-link-action-row"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                setOpen(false);
-                onOpenAdvanced?.();
-              }}
-            >
-              <Search size={13} />
-              <span>{t('listFilter.advancedSearch')}</span>
-            </button>
-          </div>
+          {!hideActionsFooter && (
+            <div className="qrp-link-actions">
+              <button
+                type="button"
+                className="qrp-link-action-row"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  setOpen(false);
+                  navigate(`/doctype/${encodeURIComponent(targetDoctype)}/new`);
+                }}
+              >
+                <Plus size={13} />
+                <span>{t('listFilter.createNew', { name: localizedDt })}</span>
+              </button>
+              <button
+                type="button"
+                className="qrp-link-action-row"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  setOpen(false);
+                  onOpenAdvanced?.();
+                }}
+              >
+                <Search size={13} />
+                <span>{t('listFilter.advancedSearch')}</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

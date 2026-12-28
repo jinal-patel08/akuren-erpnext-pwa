@@ -176,7 +176,10 @@ export const SELLING_REPORT_CONFIGS = {
   },
 
   'Accounts Receivable': {
-    hasPrint: true,
+    hasPrint: false,
+    treeReport: true,
+    initialDepth: 99,
+    defaultLevelInput: '2',
     shortcutReport: {
       label: 'Accounts Receivable Summary',
       route: '/desk/query-report/Accounts%20Receivable%20Summary',
@@ -189,6 +192,7 @@ export const SELLING_REPORT_CONFIGS = {
         fieldtype: 'Link',
         options: 'Company',
         useCompanyDefault: true,
+        reqd: true,
       },
       {
         fieldname: 'report_date',
@@ -205,46 +209,53 @@ export const SELLING_REPORT_CONFIGS = {
       {
         fieldname: 'cost_center',
         label: 'Cost Center',
-        fieldtype: 'Link',
+        fieldtype: 'MultiSelectList',
         options: 'Cost Center',
+        companyFilter: true,
       },
       {
         fieldname: 'project',
         label: 'Project',
-        fieldtype: 'Link',
+        fieldtype: 'MultiSelectList',
         options: 'Project',
+        companyFilter: true,
       },
       {
         fieldname: 'party_type',
         label: 'Party Type',
-        fieldtype: 'Select',
-        options: ['', 'Customer', 'Employee', 'Shareholder'],
-        defaultValue: '',
+        fieldtype: 'Link',
+        options: 'Party Type',
+        linkFilters: { account_type: 'Receivable' },
+        hideActionsFooter: true,
+        clearsField: 'party',
       },
       {
         fieldname: 'party',
         label: 'Party',
-        fieldtype: 'Link',
-        options: 'Customer',
+        fieldtype: 'MultiSelectList',
+        dynamicSourceField: 'party_type',
       },
       {
-        fieldname: 'receivable_account',
+        fieldname: 'party_account',
         label: 'Receivable Account',
         fieldtype: 'Link',
         options: 'Account',
+        linkFilters: { account_type: 'Receivable', is_group: 0 },
+        linkCompanyFilter: true,
+        filterHintKey: 'queryReport.arAccountFilterHint',
       },
       {
         fieldname: 'ageing_based_on',
         label: 'Ageing Based On',
         fieldtype: 'Select',
-        options: ['Posting Date', 'Due Date', 'Supplier Invoice Date'],
+        options: ['Posting Date', 'Due Date'],
         defaultValue: 'Due Date',
       },
       {
-        fieldname: 'calculate_ageing_with',
-        label: 'Calculate Ageing With',
+        fieldname: 'age_as_on',
+        label: 'Age as on',
         fieldtype: 'Select',
-        options: ['Report Date', 'Today Date'],
+        options: ['Report Date', 'Today'],
         defaultValue: 'Report Date',
       },
       {
@@ -256,7 +267,7 @@ export const SELLING_REPORT_CONFIGS = {
       {
         fieldname: 'customer_group',
         label: 'Customer Group',
-        fieldtype: 'Link',
+        fieldtype: 'MultiSelectList',
         options: 'Customer Group',
       },
       {
@@ -280,7 +291,7 @@ export const SELLING_REPORT_CONFIGS = {
       {
         fieldname: 'territory',
         label: 'Territory',
-        fieldtype: 'Link',
+        fieldtype: 'MultiSelectList',
         options: 'Territory',
       },
       {
@@ -332,7 +343,7 @@ export const SELLING_REPORT_CONFIGS = {
         defaultValue: 0,
       },
       {
-        fieldname: 'group_by_voucher',
+        fieldname: 'ignore_accounts',
         label: 'Group by Voucher',
         fieldtype: 'Check',
         defaultValue: 0,

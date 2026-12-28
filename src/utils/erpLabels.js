@@ -2200,7 +2200,9 @@ const ERP_TERM_TRANSLATIONS = {
   'Consolidated Financial Statement': { gu: 'એકત્રિત નાણાકીય નિવેદન', hi: 'समेकित वित्तीय विवरण' },
   'Total (Credit)': { gu: 'કુલ (ક્રેડિટ)', hi: 'कुल (क्रेडिट)' },
   'Accounting Dimension': { gu: 'એકાઉન્ટિંગ ડાયમેન્શન', hi: 'लेखांकन आयाम' },
-  'Gross Profit / Loss': { gu: 'કુલ નફો / નુકસાન', hi: 'सकल लाभ / हानि' }
+  'Gross Profit / Loss': { gu: 'કુલ નફો / નુકસાન', hi: 'सकल लाभ / हानि' },
+  'Receivable Account': { gu: 'પ્રાપ્ય ખાતું', hi: 'प्राप्य खाता' },
+  'Age as on': { gu: 'તારીખ મુજબ ઉંમર', hi: 'तिथि के अनुसार आयु' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

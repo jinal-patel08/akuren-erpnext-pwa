@@ -1049,13 +1049,26 @@ export default function QueryReportPage() {
                       : f.options;
                   const emptyReset =
                     f.clearEmptyValue !== undefined ? f.clearEmptyValue : [];
+                  const activeComp = String(
+                    sellingFilters.company || companyNameRef.current || 'AKUREN MHE INDIA LLP'
+                  ).trim();
+                  const resolvedLinkFilters =
+                    f.linkFilters || f.linkCompanyFilter
+                      ? {
+                          ...(f.linkFilters || {}),
+                          ...(f.linkCompanyFilter && activeComp ? { company: activeComp } : {}),
+                        }
+                      : undefined;
                   return (
                     <div key={f.fieldname} className="qrp-filter-cell">
                       <LinkFilterPill
                         value={val}
                         targetDoctype={targetDt}
-                        linkFilters={f.linkFilters}
-                        filterHint={f.filterHintKey ? t(f.filterHintKey) : ''}
+                        linkFilters={resolvedLinkFilters}
+                        filterHint={
+                          f.filterHintKey ? t(f.filterHintKey, { company: activeComp }) : ''
+                        }
+                        hideActionsFooter={Boolean(f.hideActionsFooter)}
                         placeholder={label}
                         reqd={Boolean(f.reqd)}
                         onChange={(nextVal) => {
@@ -1434,7 +1447,7 @@ export default function QueryReportPage() {
               </div>
             )}
 
-            {isTreeReport && !loading && !missingRequiredFilters && displayRows.length > 0 && (
+            {isTreeReport && !loading && !missingRequiredFilters && (
               <div className="qrp-tree-controls">
                 <input
                   type="number"

@@ -358,7 +358,8 @@
     "financialStatements": "वित्तीय विवरण",
     "plTemplateFilterHint": "फ़िल्टर: रिपोर्ट प्रकार \"Profit and Loss Statement\" और सक्षम।",
     "bsTemplateFilterHint": "फ़िल्टर: रिपोर्ट प्रकार \"Balance Sheet\" और सक्षम।",
-    "cfTemplateFilterHint": "फ़िल्टर: रिपोर्ट प्रकार \"Cash Flow\" और सक्षम।"
+    "cfTemplateFilterHint": "फ़िल्टर: रिपोर्ट प्रकार \"Cash Flow\" और सक्षम।",
+    "arAccountFilterHint": "फ़िल्टर: कंपनी \"{{company}}\", खाता प्रकार \"Receivable\" और समूह अक्षम।"
   },
   "systemHealth": {
     "title": "सिस्टम हेल्थ रिपोर्ट",

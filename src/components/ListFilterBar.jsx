@@ -1059,28 +1059,34 @@ export default function ListFilterBar({
       return list;
     }
     if (doctype === 'Bank Account') {
-      const baExtras = [
-        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
-        { fieldname: 'is_company_account', label: 'Is Company Account', fieldtype: 'Check' },
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
         { fieldname: 'account_name', label: 'Account Name', fieldtype: 'Data' },
-        { fieldname: 'account', label: 'Company Account', fieldtype: 'Link', options: 'Account' },
-        { fieldname: 'bank', label: 'Bank', fieldtype: 'Link', options: 'Bank' },
-        { fieldname: 'account_type', label: 'Account Type', fieldtype: 'Link', options: 'Bank Account Type' },
         { fieldname: 'account_subtype', label: 'Account Subtype', fieldtype: 'Link', options: 'Bank Account Subtype' },
-        { fieldname: 'is_default', label: 'Is Default Account', fieldtype: 'Check' },
-        { fieldname: 'is_credit_card', label: 'Is Credit Card', fieldtype: 'Check' },
-        { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
-        { fieldname: 'iban', label: 'IBAN', fieldtype: 'Data' },
+        { fieldname: 'account_type', label: 'Account Type', fieldtype: 'Link', options: 'Bank Account Type' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'bank', label: 'Bank', fieldtype: 'Link', options: 'Bank' },
         { fieldname: 'bank_account_no', label: 'Bank Account No', fieldtype: 'Data' },
         { fieldname: 'branch_code', label: 'Branch Code', fieldtype: 'Data' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+        { fieldname: 'account', label: 'Company Account', fieldtype: 'Link', options: 'Account' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
+        { fieldname: 'iban', label: 'IBAN', fieldtype: 'Data' },
+        { fieldname: 'is_company_account', label: 'Is Company Account', fieldtype: 'Check' },
+        { fieldname: 'is_credit_card', label: 'Is Credit Card', fieldtype: 'Check' },
+        { fieldname: 'is_default', label: 'Is Default Account', fieldtype: 'Check' },
+        { fieldname: 'last_integration_date', label: 'Last Integration Date', fieldtype: 'Date' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        { fieldname: 'mask', label: 'Mask', fieldtype: 'Data' },
+        { fieldname: 'party', label: 'Party', fieldtype: 'Dynamic Link', options: 'party_type' },
+        { fieldname: 'party_type', label: 'Party Type', fieldtype: 'Link', options: 'DocType' },
+        { fieldname: 'statement_password', label: 'Statement PDF Password', fieldtype: 'Data' },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
       ];
-      baExtras.forEach((fallback) => {
-        if (!seen.has(fallback.fieldname)) {
-          seen.add(fallback.fieldname);
-          const raw = (meta?.fields || []).find((f) => f?.fieldname === fallback.fieldname);
-          list.push(raw ? { ...normalizeField(raw), ...fallback } : fallback);
-        }
-      });
     }
     (meta?.fields || []).forEach((rawF) => {
       const f = normalizeField(rawF);

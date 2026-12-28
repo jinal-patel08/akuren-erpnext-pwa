@@ -1425,6 +1425,14 @@
     "emptyTitle": "कोई Tax Rule नहीं बनाया गया है",
     "emptySubtitle": "शर्तें मेल खाने पर यह अपने-आप एक कर टेम्पलेट लागू करता है।"
   },
+  "taxWithholdingCategoryModule": {
+    "emptyTitle": "कोई Tax Withholding Category नहीं बनाया गया है",
+    "emptySubtitle": "TDS जैसे भुगतानों पर काटे जाने वाले कर की दरें और सीमाएं।",
+    "roundOffHelp": "इसे चुनने से कर की राशि निकटतम पूर्णांक में राउंड ऑफ हो जाएगी",
+    "excessAmountHelp": "केवल संचयी सीमा से अधिक राशि पर ही कर काटा जाएगा",
+    "disableCumulativeHelp": "चयनित होने पर, प्रत्येक लेनदेन के लिए व्यक्तिगत रूप से केवल लेनदेन सीमा लागू होगी",
+    "disableTransactionHelp": "चयनित होने पर, केवल संचयी सीमा ही लागू होगी"
+  },
   "bankingModule": {
     "themeSystem": "सिस्टम",
     "sameDay": "उसी दिन",

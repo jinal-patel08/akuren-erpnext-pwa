@@ -1425,6 +1425,14 @@
     "emptyTitle": "કોઈ Tax Rule બનાવેલ નથી",
     "emptySubtitle": "જ્યારે તેની શરતો મેળ ખાય ત્યારે આપમેળે ટેક્સ ટેમ્પ્લેટ લાગુ કરે છે."
   },
+  "taxWithholdingCategoryModule": {
+    "emptyTitle": "કોઈ Tax Withholding Category બનાવેલ નથી",
+    "emptySubtitle": "TDS જેવી ચુકવણીઓ પર કપાતા કર માટેના દરો અને મર્યાદાઓ.",
+    "roundOffHelp": "આ ચેક કરવાથી કરની રકમ નજીકના પૂર્ણાંકમાં રાઉન્ડ ઓફ થશે",
+    "excessAmountHelp": "માત્ર સંચિત મર્યાદાથી વધુ રકમ પર જ કર કાપવામાં આવશે",
+    "disableCumulativeHelp": "જ્યારે ચેક કરેલ હોય, ત્યારે દરેક વ્યવહાર માટે વ્યક્તિગત રીતે માત્ર વ્યવહાર મર્યાદા લાગુ પડશે",
+    "disableTransactionHelp": "જ્યારે ચેક કરેલ હોય, ત્યારે માત્ર સંચિત મર્યાદા જ લાગુ પડશે"
+  },
   "bankingModule": {
     "themeSystem": "સિસ્ટમ",
     "sameDay": "તે જ દિવસે",

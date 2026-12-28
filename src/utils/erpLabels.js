@@ -2260,7 +2260,23 @@ const ERP_TERM_TRANSLATIONS = {
   'Shipping Country': { gu: 'શિપિંગ દેશ', hi: 'शिपिंग देश' },
   'Validity': { gu: 'માન્યતા', hi: 'वैधता' },
   'Sales': { gu: 'વેચાણ', hi: 'बिक्री' },
-  'Purchase': { gu: 'ખરીદી', hi: 'खरीद' }
+  'Purchase': { gu: 'ખરીદી', hi: 'खरीद' },
+  'Category Details': { gu: 'કેટેગરી વિગતો', hi: 'श्रेणी विवरण' },
+  'Category Name': { gu: 'કેટેગરીનું નામ', hi: 'श्रेणी का नाम' },
+  'Deduct Tax On Basis': { gu: 'આધાર પર કર કાપો', hi: 'आधार पर कर काटें' },
+  'Net Total': { gu: 'નેટ કુલ', hi: 'शुद्ध कुल' },
+  'Gross Total': { gu: 'ગ્રોસ કુલ', hi: 'सकल कुल' },
+  'Round Off Tax Amount': { gu: 'કરની રકમ રાઉન્ડ ઓફ કરો', hi: 'कर राशि राउंड ऑफ करें' },
+  'Only Deduct Tax On Excess Amount': { gu: 'માત્ર વધારાની રકમ પર કર કાપો', hi: 'केवल अतिरिक्त राशि पर कर काटें' },
+  'Disable Cumulative Threshold': { gu: 'સંચિત મર્યાદા બંધ કરો', hi: 'संचयी सीमा अक्षम करें' },
+  'Disable Transaction Threshold': { gu: 'વ્યવહાર મર્યાદા બંધ કરો', hi: 'लेनदेन सीमा अक्षम करें' },
+  'Tax Withholding Rates': { gu: 'ટેક્સ વિથહોલ્ડિંગ દરો', hi: 'कर कटौती दरें' },
+  'Rates': { gu: 'દરો', hi: 'दरें' },
+  'Tax Withholding Rate': { gu: 'ટેક્સ વિથહોલ્ડિંગ દર', hi: 'कर कटौती दर' },
+  'Cumulative Threshold': { gu: 'સંચિત મર્યાદા', hi: 'संचयी सीमा' },
+  'Transaction Threshold': { gu: 'વ્યવહાર મર્યાદા', hi: 'लेनदेन सीमा' },
+  'Tax Withholding Account': { gu: 'ટેક્સ વિથહોલ્ડિંગ ખાતું', hi: 'कर कटौती खाता' },
+  'Accounts': { gu: 'ખાતાઓ', hi: 'खाते' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

@@ -1425,6 +1425,14 @@
     "emptyTitle": "No Tax Rule created",
     "emptySubtitle": "Applies a tax template automatically when its conditions match."
   },
+  "taxWithholdingCategoryModule": {
+    "emptyTitle": "No Tax Withholding Category created",
+    "emptySubtitle": "Rates and thresholds for tax withheld on payments, like TDS.",
+    "roundOffHelp": "Checking this will round off the tax amount to the nearest integer",
+    "excessAmountHelp": "Tax withheld only for amount exceeding cumulative threshold",
+    "disableCumulativeHelp": "When checked, only transaction threshold will be applied for transaction individually",
+    "disableTransactionHelp": "When checked, only cumulative threshold will be applied"
+  },
   "bankingModule": {
     "themeSystem": "System",
     "sameDay": "Same day",

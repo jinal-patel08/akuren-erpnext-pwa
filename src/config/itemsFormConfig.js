@@ -37,6 +37,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Purchase Taxes and Charges Template',
   'Item Tax Template',
   'Tax Rule',
+  'Tax Withholding Category',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -230,6 +231,27 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Tax Withholding Category') {
+    return {
+      deduct_tax_on_basis: 'Net Total',
+      round_off_tax_amount: 0,
+      only_deduct_tax_on_excess_amount: 0,
+      disable_cumulative_threshold: 0,
+      disable_transaction_threshold: 0,
+      rates: [
+        {
+          doctype: 'Tax Withholding Rate',
+          from_date: '',
+          to_date: '',
+          tax_withholding_group: '',
+          tax_withholding_rate: 0,
+          cumulative_threshold: 0,
+          single_threshold: 0,
+        },
+      ],
+      accounts: [],
     };
   }
   if (doctype === 'Tax Rule') {
@@ -3736,6 +3758,110 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Tax Withholding Category') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: isNew ? '__newname' : 'name',
+                preserveFieldname: true,
+                label: 'Name',
+                fieldtype: 'Data',
+                reqd: 1,
+                read_only: !isNew ? 1 : 0,
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Category Details',
+            left: [
+              { fieldname: 'category_name', label: 'Category Name', fieldtype: 'Data' },
+              {
+                fieldname: 'deduct_tax_on_basis',
+                label: 'Deduct Tax On Basis',
+                fieldtype: 'Select',
+                options: '\nNet Total\nGross Total',
+                reqd: 1,
+              },
+            ],
+            right: [
+              {
+                fieldname: 'round_off_tax_amount',
+                label: 'Round Off Tax Amount',
+                fieldtype: 'Check',
+                helperKey: 'taxWithholdingCategoryModule.roundOffHelp',
+              },
+              {
+                fieldname: 'only_deduct_tax_on_excess_amount',
+                label: 'Only Deduct Tax On Excess Amount',
+                fieldtype: 'Check',
+                helperKey: 'taxWithholdingCategoryModule.excessAmountHelp',
+              },
+              {
+                fieldname: 'disable_cumulative_threshold',
+                label: 'Disable Cumulative Threshold',
+                fieldtype: 'Check',
+                helperKey: 'taxWithholdingCategoryModule.disableCumulativeHelp',
+              },
+              {
+                fieldname: 'disable_transaction_threshold',
+                label: 'Disable Transaction Threshold',
+                fieldtype: 'Check',
+                helperKey: 'taxWithholdingCategoryModule.disableTransactionHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Tax Withholding Rates',
+            top: [
+              {
+                fieldname: 'rates',
+                label: 'Rates',
+                fieldtype: 'Table',
+                options: 'Tax Withholding Rate',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'from_date', label: 'From Date', fieldtype: 'Date', reqd: 1 },
+                  { fieldname: 'to_date', label: 'To Date', fieldtype: 'Date', reqd: 1 },
+                  {
+                    fieldname: 'tax_withholding_group',
+                    label: 'Tax Withholding Group',
+                    fieldtype: 'Link',
+                    options: 'Tax Withholding Group',
+                  },
+                  { fieldname: 'tax_withholding_rate', label: 'Tax Withholding Rate', fieldtype: 'Float' },
+                  { fieldname: 'cumulative_threshold', label: 'Cumulative Threshold', fieldtype: 'Float' },
+                  { fieldname: 'single_threshold', label: 'Transaction Threshold', fieldtype: 'Float' },
+                ],
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Account Details',
+            top: [
+              {
+                fieldname: 'accounts',
+                label: 'Accounts',
+                fieldtype: 'Table',
+                options: 'Tax Withholding Account',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', reqd: 1 },
+                  { fieldname: 'account', label: 'Account', fieldtype: 'Link', options: 'Account', reqd: 1 },
+                ],
+              },
             ],
           }, metaFields),
         ],

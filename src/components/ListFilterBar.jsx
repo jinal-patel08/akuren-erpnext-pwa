@@ -662,6 +662,9 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
+    if (doctype === 'Tax Withholding Category') {
+      return [{ fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true }];
+    }
     if (doctype === 'Tax Rule') {
       const trOrder = [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
@@ -1095,6 +1098,33 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Tax Withholding Category') {
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'category_name', label: 'Category Name', fieldtype: 'Data' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'deduct_tax_on_basis', label: 'Deduct Tax On Basis', fieldtype: 'Select', options: '\nNet Total\nGross Total' },
+        { fieldname: 'disable_cumulative_threshold', label: 'Disable Cumulative Threshold', fieldtype: 'Check' },
+        { fieldname: 'disable_transaction_threshold', label: 'Disable Transaction Threshold', fieldtype: 'Check' },
+        { fieldname: 'idx', label: 'Index', fieldtype: 'Int' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        { fieldname: 'only_deduct_tax_on_excess_amount', label: 'Only Deduct Tax On Excess Amount', fieldtype: 'Check' },
+        { fieldname: 'round_off_tax_amount', label: 'Round Off Tax Amount', fieldtype: 'Check' },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
+        { fieldname: 'account', label: 'Account', fieldtype: 'Link', options: 'Account', groupName: 'Tax Withholding Account' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', groupName: 'Tax Withholding Account' },
+        { fieldname: 'cumulative_threshold', label: 'Cumulative Threshold', fieldtype: 'Float', groupName: 'Tax Withholding Rate' },
+        { fieldname: 'from_date', label: 'From Date', fieldtype: 'Date', groupName: 'Tax Withholding Rate' },
+        { fieldname: 'tax_withholding_group', label: 'Tax Withholding Group', fieldtype: 'Link', options: 'Tax Withholding Group', groupName: 'Tax Withholding Rate' },
+        { fieldname: 'tax_withholding_rate', label: 'Tax Withholding Rate', fieldtype: 'Float', groupName: 'Tax Withholding Rate' },
+        { fieldname: 'to_date', label: 'To Date', fieldtype: 'Date', groupName: 'Tax Withholding Rate' },
+        { fieldname: 'single_threshold', label: 'Transaction Threshold', fieldtype: 'Float', groupName: 'Tax Withholding Rate' },
+      ];
+    }
     if (doctype === 'Tax Rule') {
       return [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
@@ -1239,6 +1269,16 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Tax Withholding Category') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'category_name', label: translateErpLabel('Category Name', i18n.language), translated: true },
+        { fieldname: 'deduct_tax_on_basis', label: translateErpLabel('Deduct Tax On Basis', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Tax Rule') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

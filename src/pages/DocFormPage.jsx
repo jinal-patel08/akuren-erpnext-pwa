@@ -1354,6 +1354,17 @@ function DocFormPageInner({ isSingleMode = false }) {
             ];
           }
         }
+        if (doctype === 'Tax Withholding Category') {
+          if (!Array.isArray(initial.accounts) || initial.accounts.length === 0) {
+            initial.accounts = [
+              {
+                doctype: 'Tax Withholding Account',
+                company: defaultCompanyRef.current || '',
+                account: '',
+              },
+            ];
+          }
+        }
         searchParams.forEach((val, key) => {
           if (key && val !== '') {
             const fm = (dtMeta?.fields || []).find((f) => f.fieldname === key);

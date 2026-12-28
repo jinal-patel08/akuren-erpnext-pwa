@@ -1421,6 +1421,10 @@
     "emptyTitle": "No Item Tax Template created",
     "emptySubtitle": "Tax rates for items that are taxed differently from the rest."
   },
+  "taxRuleModule": {
+    "emptyTitle": "No Tax Rule created",
+    "emptySubtitle": "Applies a tax template automatically when its conditions match."
+  },
   "bankingModule": {
     "themeSystem": "System",
     "sameDay": "Same day",

@@ -1316,7 +1316,7 @@ function DocFormPageInner({ isSingleMode = false }) {
               initial[k] = v;
             }
           });
-          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
+          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template', 'Tax Rule'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
             initial.company = defaultCompanyRef.current;
           }
         }

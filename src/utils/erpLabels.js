@@ -2245,7 +2245,22 @@ const ERP_TERM_TRANSLATIONS = {
   'Tax Amount After Discount Amount (Company Currency)': { gu: 'ડિસ્કાઉન્ટ પછીની કર રકમ (કંપની ચલણ)', hi: 'छूट के बाद कर राशि (कंपनी मुद्रा)' },
   'Total (Company Currency)': { gu: 'કુલ (કંપની ચલણ)', hi: 'कुल (कंपनी मुद्रा)' },
   'Tax Rates': { gu: 'કર દરો', hi: 'कर दरें' },
-  'Item Tax Template Detail': { gu: 'આઇટમ ટેક્સ ટેમ્પ્લેટ વિગત', hi: 'आइटम कर टेम्पलेट विवरण' }
+  'Item Tax Template Detail': { gu: 'આઇટમ ટેક્સ ટેમ્પ્લેટ વિગત', hi: 'आइटम कर टेम्पलेट विवरण' },
+  'Tax Type': { gu: 'કરનો પ્રકાર', hi: 'कर प्रकार' },
+  'Use for Shopping Cart': { gu: 'શોપિંગ કાર્ટ માટે ઉપયોગ કરો', hi: 'शॉपिंग कार्ट के लिए उपयोग करें' },
+  'Billing City': { gu: 'બિલિંગ શહેર', hi: 'बिलिंग शहर' },
+  'Shipping City': { gu: 'શિપિંગ શહેર', hi: 'शिपिंग शहर' },
+  'Billing County': { gu: 'બિલિંગ કાઉન્ટી', hi: 'बिलिंग काउंटी' },
+  'Shipping County': { gu: 'શિપિંગ કાઉન્ટી', hi: 'शिपिंग काउंटी' },
+  'Billing State': { gu: 'બિલિંગ રાજ્ય', hi: 'बिलिंग राज्य' },
+  'Shipping State': { gu: 'શિપિંગ રાજ્ય', hi: 'शिपिंग राज्य' },
+  'Billing Zipcode': { gu: 'બિલિંગ પિનકોડ', hi: 'बिलिंग ज़िपकोड' },
+  'Shipping Zipcode': { gu: 'શિપિંગ પિનકોડ', hi: 'शिपिंग ज़िपकोड' },
+  'Billing Country': { gu: 'બિલિંગ દેશ', hi: 'बिलिंग देश' },
+  'Shipping Country': { gu: 'શિપિંગ દેશ', hi: 'शिपिंग देश' },
+  'Validity': { gu: 'માન્યતા', hi: 'वैधता' },
+  'Sales': { gu: 'વેચાણ', hi: 'बिक्री' },
+  'Purchase': { gu: 'ખરીદી', hi: 'खरीद' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

@@ -662,6 +662,17 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
+    if (doctype === 'Tax Rule') {
+      const trOrder = [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
+        { fieldname: 'tax_type', label: 'Tax Type', fieldtype: 'Select', options: '\nSales\nPurchase' },
+      ];
+      return trOrder.map((fallback) => {
+        if (fallback.fieldname === 'name') return fallback;
+        const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
+        return fromMeta ? { ...fallback, ...fromMeta } : fallback;
+      });
+    }
     if (doctype === 'Item Tax Template') {
       const itOrder = [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
@@ -1084,6 +1095,44 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Tax Rule') {
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'billing_city', label: 'Billing City', fieldtype: 'Data' },
+        { fieldname: 'billing_country', label: 'Billing Country', fieldtype: 'Link', options: 'Country' },
+        { fieldname: 'billing_county', label: 'Billing County', fieldtype: 'Data' },
+        { fieldname: 'billing_state', label: 'Billing State', fieldtype: 'Data' },
+        { fieldname: 'billing_zipcode', label: 'Billing Zipcode', fieldtype: 'Data' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'customer', label: 'Customer', fieldtype: 'Link', options: 'Customer' },
+        { fieldname: 'customer_group', label: 'Customer Group', fieldtype: 'Link', options: 'Customer Group' },
+        { fieldname: 'from_date', label: 'From Date', fieldtype: 'Date' },
+        { fieldname: 'idx', label: 'Index', fieldtype: 'Int' },
+        { fieldname: 'item', label: 'Item', fieldtype: 'Link', options: 'Item' },
+        { fieldname: 'item_group', label: 'Item Group', fieldtype: 'Link', options: 'Item Group' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        { fieldname: 'priority', label: 'Priority', fieldtype: 'Int' },
+        { fieldname: 'purchase_tax_template', label: 'Purchase Tax Template', fieldtype: 'Link', options: 'Purchase Taxes and Charges Template' },
+        { fieldname: 'sales_tax_template', label: 'Sales Tax Template', fieldtype: 'Link', options: 'Sales Taxes and Charges Template' },
+        { fieldname: 'shipping_city', label: 'Shipping City', fieldtype: 'Data' },
+        { fieldname: 'shipping_country', label: 'Shipping Country', fieldtype: 'Link', options: 'Country' },
+        { fieldname: 'shipping_county', label: 'Shipping County', fieldtype: 'Data' },
+        { fieldname: 'shipping_state', label: 'Shipping State', fieldtype: 'Data' },
+        { fieldname: 'shipping_zipcode', label: 'Shipping Zipcode', fieldtype: 'Data' },
+        { fieldname: 'supplier', label: 'Supplier', fieldtype: 'Link', options: 'Supplier' },
+        { fieldname: 'supplier_group', label: 'Supplier Group', fieldtype: 'Link', options: 'Supplier Group' },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
+        { fieldname: 'tax_category', label: 'Tax Category', fieldtype: 'Link', options: 'Tax Category' },
+        { fieldname: 'tax_type', label: 'Tax Type', fieldtype: 'Select', options: '\nSales\nPurchase' },
+        { fieldname: 'to_date', label: 'To Date', fieldtype: 'Date' },
+        { fieldname: 'use_for_shopping_cart', label: 'Use for Shopping Cart', fieldtype: 'Check' },
+      ];
+    }
     if (doctype === 'Item Tax Template') {
       return [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
@@ -1190,6 +1239,15 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Tax Rule') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'tax_type', label: translateErpLabel('Tax Type', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Item Tax Template') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

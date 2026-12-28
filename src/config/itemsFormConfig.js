@@ -36,6 +36,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Sales Taxes and Charges Template',
   'Purchase Taxes and Charges Template',
   'Item Tax Template',
+  'Tax Rule',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -229,6 +230,15 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Tax Rule') {
+    return {
+      tax_type: 'Sales',
+      use_for_shopping_cart: 1,
+      billing_country: 'India',
+      shipping_country: 'India',
+      priority: 1,
     };
   }
   if (doctype === 'Item Tax Template') {
@@ -3726,6 +3736,104 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Tax Rule') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            left: [
+              { fieldname: 'tax_type', label: 'Tax Type', fieldtype: 'Select', options: '\nSales\nPurchase' },
+              { fieldname: 'use_for_shopping_cart', label: 'Use for Shopping Cart', fieldtype: 'Check' },
+            ],
+            right: [
+              {
+                fieldname: 'sales_tax_template',
+                label: 'Sales Tax Template',
+                fieldtype: 'Link',
+                options: 'Sales Taxes and Charges Template',
+                showWhenValues: { fieldname: 'tax_type', values: ['Sales'] },
+              },
+              {
+                fieldname: 'purchase_tax_template',
+                label: 'Purchase Tax Template',
+                fieldtype: 'Link',
+                options: 'Purchase Taxes and Charges Template',
+                showWhenValues: { fieldname: 'tax_type', values: ['Purchase'] },
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Filters',
+            left: [
+              {
+                fieldname: 'customer',
+                label: 'Customer',
+                fieldtype: 'Link',
+                options: 'Customer',
+                showWhenValues: { fieldname: 'tax_type', values: ['Sales'] },
+              },
+              {
+                fieldname: 'supplier',
+                label: 'Supplier',
+                fieldtype: 'Link',
+                options: 'Supplier',
+                showWhenValues: { fieldname: 'tax_type', values: ['Purchase'] },
+              },
+              { fieldname: 'item', label: 'Item', fieldtype: 'Link', options: 'Item' },
+              { fieldname: 'billing_city', label: 'Billing City', fieldtype: 'Data' },
+              { fieldname: 'billing_county', label: 'Billing County', fieldtype: 'Data' },
+              { fieldname: 'billing_state', label: 'Billing State', fieldtype: 'Data' },
+              { fieldname: 'billing_zipcode', label: 'Billing Zipcode', fieldtype: 'Data' },
+              { fieldname: 'billing_country', label: 'Billing Country', fieldtype: 'Link', options: 'Country' },
+              { fieldname: 'tax_category', label: 'Tax Category', fieldtype: 'Link', options: 'Tax Category' },
+            ],
+            right: [
+              {
+                fieldname: 'customer_group',
+                label: 'Customer Group',
+                fieldtype: 'Link',
+                options: 'Customer Group',
+                showWhenValues: { fieldname: 'tax_type', values: ['Sales'] },
+              },
+              {
+                fieldname: 'supplier_group',
+                label: 'Supplier Group',
+                fieldtype: 'Link',
+                options: 'Supplier Group',
+                showWhenValues: { fieldname: 'tax_type', values: ['Purchase'] },
+              },
+              { fieldname: 'item_group', label: 'Item Group', fieldtype: 'Link', options: 'Item Group' },
+              { fieldname: 'shipping_city', label: 'Shipping City', fieldtype: 'Data' },
+              { fieldname: 'shipping_county', label: 'Shipping County', fieldtype: 'Data' },
+              { fieldname: 'shipping_state', label: 'Shipping State', fieldtype: 'Data' },
+              { fieldname: 'shipping_zipcode', label: 'Shipping Zipcode', fieldtype: 'Data' },
+              { fieldname: 'shipping_country', label: 'Shipping Country', fieldtype: 'Link', options: 'Country' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Validity',
+            left: [
+              { fieldname: 'from_date', label: 'From Date', fieldtype: 'Date' },
+            ],
+            right: [
+              { fieldname: 'to_date', label: 'To Date', fieldtype: 'Date' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            left: [
+              { fieldname: 'priority', label: 'Priority', fieldtype: 'Int' },
+            ],
+            right: [
+              { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
             ],
           }, metaFields),
         ],

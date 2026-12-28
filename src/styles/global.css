@@ -9872,6 +9872,13 @@ textarea {
 /* =========================================================
    ERPNext v16 Banking Workspace (/banking)
    ========================================================= */
+.banking-standalone-shell {
+  min-height: 100dvh;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  padding: 14px 18px 28px;
+}
+
 .banking-page-wrap {
   display: flex;
   flex-direction: column;

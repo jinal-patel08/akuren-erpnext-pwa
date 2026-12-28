@@ -1058,6 +1058,30 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Bank Account') {
+      const baExtras = [
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+        { fieldname: 'is_company_account', label: 'Is Company Account', fieldtype: 'Check' },
+        { fieldname: 'account_name', label: 'Account Name', fieldtype: 'Data' },
+        { fieldname: 'account', label: 'Company Account', fieldtype: 'Link', options: 'Account' },
+        { fieldname: 'bank', label: 'Bank', fieldtype: 'Link', options: 'Bank' },
+        { fieldname: 'account_type', label: 'Account Type', fieldtype: 'Link', options: 'Bank Account Type' },
+        { fieldname: 'account_subtype', label: 'Account Subtype', fieldtype: 'Link', options: 'Bank Account Subtype' },
+        { fieldname: 'is_default', label: 'Is Default Account', fieldtype: 'Check' },
+        { fieldname: 'is_credit_card', label: 'Is Credit Card', fieldtype: 'Check' },
+        { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
+        { fieldname: 'iban', label: 'IBAN', fieldtype: 'Data' },
+        { fieldname: 'bank_account_no', label: 'Bank Account No', fieldtype: 'Data' },
+        { fieldname: 'branch_code', label: 'Branch Code', fieldtype: 'Data' },
+      ];
+      baExtras.forEach((fallback) => {
+        if (!seen.has(fallback.fieldname)) {
+          seen.add(fallback.fieldname);
+          const raw = (meta?.fields || []).find((f) => f?.fieldname === fallback.fieldname);
+          list.push(raw ? { ...normalizeField(raw), ...fallback } : fallback);
+        }
+      });
+    }
     (meta?.fields || []).forEach((rawF) => {
       const f = normalizeField(rawF);
       if (!f?.fieldname || seen.has(f.fieldname) || SKIP_FILTER_FIELDTYPES.has(f.fieldtype)) return;
@@ -1069,6 +1093,20 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Bank Account') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'account_name', label: translateErpLabel('Account Name', i18n.language), translated: true },
+        { fieldname: 'account', label: translateErpLabel('Company Account', i18n.language), translated: true },
+        { fieldname: 'bank', label: translateErpLabel('Bank', i18n.language), translated: true },
+        { fieldname: 'company', label: translateErpLabel('Company', i18n.language), translated: true },
+        { fieldname: 'iban', label: translateErpLabel('IBAN', i18n.language), translated: true },
+        { fieldname: 'bank_account_no', label: translateErpLabel('Bank Account No', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Company') {
       const companySorts = [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
@@ -1535,30 +1573,6 @@ export default function ListFilterBar({
         { fieldname: 'received_amount', label: 'Received Amount' },
       ];
       extraPaymentEntrySorts.forEach(({ fieldname, label }) => {
-        if (seen.has(fieldname)) return;
-        seen.add(fieldname);
-        base.push({
-          fieldname,
-          label: translateErpLabel(label, i18n.language),
-          translated: true,
-        });
-      });
-    }
-
-    if (doctype === 'Bank Account') {
-      const extraBankAccountSorts = [
-        { fieldname: 'account_name', label: 'Account Name' },
-        { fieldname: 'company', label: 'Company' },
-        { fieldname: 'account', label: 'Company Account' },
-        { fieldname: 'bank', label: 'Bank' },
-        { fieldname: 'account_type', label: 'Account Type' },
-        { fieldname: 'account_subtype', label: 'Account Subtype' },
-        { fieldname: 'is_company_account', label: 'Is Company Account' },
-        { fieldname: 'is_default', label: 'Is Default Account' },
-        { fieldname: 'is_credit_card', label: 'Is Credit Card' },
-        { fieldname: 'disabled', label: 'Disabled' },
-      ];
-      extraBankAccountSorts.forEach(({ fieldname, label }) => {
         if (seen.has(fieldname)) return;
         seen.add(fieldname);
         base.push({

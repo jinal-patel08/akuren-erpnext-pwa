@@ -1393,7 +1393,11 @@
     "emptyTitle": "कोई बैंक खाता नहीं मिला",
     "filteredEmptyTitle": "कोई बैंक खाता नहीं मिला",
     "emptySubtitle": "अपना पहला बैंक खाता बनाएँ",
-    "filteredEmptySubtitle": "सभी रिकॉर्ड देखने के लिए फ़िल्टर साफ़ करें।"
+    "filteredEmptySubtitle": "सभी रिकॉर्ड देखने के लिए फ़िल्टर साफ़ करें।",
+    "isCompanyAccountHelp": "बैंक समाधान (Bank Reconciliation) के लिए खाते को कंपनी खाते के रूप में सेट करना आवश्यक है",
+    "isCreditCardHelp": "यदि चेक किया गया है, तो बैंक समाधान का उपयोग करके बनाई गई जर्नल प्रविष्टियाँ \"Credit Card Entry\" प्रकार की होंगी",
+    "statementPasswordHelp": "इस खाते के पासवर्ड-सुरक्षित PDF स्टेटमेंट खोलने के लिए उपयोग किया जाने वाला पासवर्ड। एन्क्रिप्टेड संग्रहीत।",
+    "lastIntegrationDateHelp": "अगली सिंक्रनाइज़ेशन प्रारंभ तिथि सेट करने के लिए यह तिथि मैन्युअल रूप से बदलें"
   },
   "bankingModule": {
     "themeSystem": "सिस्टम",

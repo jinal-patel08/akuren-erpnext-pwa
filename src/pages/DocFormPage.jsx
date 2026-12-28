@@ -4272,6 +4272,9 @@ function DocFormPageInner({ isSingleMode = false }) {
               if (field.hideWhenCheckedField && Number(doc[field.hideWhenCheckedField])) {
                 return null;
               }
+              if (field.showWhenSaved && isNew) {
+                return null;
+              }
               if (
                 field.showWhenValues &&
                 !field.showWhenValues.values.includes(String(doc[field.showWhenValues.fieldname] ?? ''))
@@ -4299,7 +4302,9 @@ function DocFormPageInner({ isSingleMode = false }) {
                     <label className="form-label items-label-row">
                       <span>
                         {translateErpLabel(field.label || field.fieldname, i18n.language)}
-                        {field.reqd ? <span className="grid-req-star"> *</span> : null}
+                        {field.reqd || (field.reqdWhenCheckedField && Number(doc[field.reqdWhenCheckedField])) ? (
+                          <span className="grid-req-star"> *</span>
+                        ) : null}
                       </span>
                       {field.infoTipKey && (
                         <span className="items-info-icon" title={t(field.infoTipKey)}>
@@ -4573,6 +4578,15 @@ function DocFormPageInner({ isSingleMode = false }) {
                       section.showSectionWhenCheckedField &&
                       !Number(doc[section.showSectionWhenCheckedField])
                     ) {
+                      return null;
+                    }
+                    if (
+                      section.hideSectionWhenCheckedField &&
+                      Number(doc[section.hideSectionWhenCheckedField])
+                    ) {
+                      return null;
+                    }
+                    if (section.showSectionWhenSaved && isNew) {
                       return null;
                     }
                     const secKey = `${doctype}:${section.label || sIdx}`;

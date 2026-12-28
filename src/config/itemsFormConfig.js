@@ -3713,30 +3713,45 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldtype: 'Link',
                 options: 'Account',
                 showWhenCheckedField: 'is_company_account',
+                reqdWhenCheckedField: 'is_company_account',
               },
               { fieldname: 'bank', label: 'Bank', fieldtype: 'Link', options: 'Bank', reqd: 1 },
               { fieldname: 'account_type', label: 'Account Type', fieldtype: 'Link', options: 'Bank Account Type' },
               { fieldname: 'account_subtype', label: 'Account Subtype', fieldtype: 'Link', options: 'Bank Account Subtype' },
             ],
             right: [
+              { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
               { fieldname: 'is_default', label: 'Is Default Account', fieldtype: 'Check' },
-              { fieldname: 'is_company_account', label: 'Is Company Account', fieldtype: 'Check' },
+              {
+                fieldname: 'is_company_account',
+                label: 'Is Company Account',
+                fieldtype: 'Check',
+                helperKey: 'bankAccountModule.isCompanyAccountHelp',
+              },
               {
                 fieldname: 'company',
                 label: 'Company',
                 fieldtype: 'Link',
                 options: 'Company',
                 showWhenCheckedField: 'is_company_account',
+                reqdWhenCheckedField: 'is_company_account',
               },
-              { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
-              { fieldname: 'is_credit_card', label: 'Is Credit Card', fieldtype: 'Check' },
+              {
+                fieldname: 'is_credit_card',
+                label: 'Is Credit Card',
+                fieldtype: 'Check',
+                helperKey: 'bankAccountModule.isCreditCardHelp',
+              },
             ],
           }, metaFields),
           buildSection(metaMap, {
             label: 'Party Details',
+            hideSectionWhenCheckedField: 'is_company_account',
             twoColLayout: true,
             left: [
               { fieldname: 'party_type', label: 'Party Type', fieldtype: 'Link', options: 'DocType' },
+            ],
+            right: [
               { fieldname: 'party', label: 'Party', fieldtype: 'Dynamic Link', options: 'party_type' },
             ],
           }, metaFields),
@@ -3747,12 +3762,19 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
               { fieldname: 'iban', label: 'IBAN', fieldtype: 'Data' },
             ],
             right: [
+              { fieldname: 'branch_code', label: 'Branch Code', fieldtype: 'Data' },
               { fieldname: 'bank_account_no', label: 'Bank Account No', fieldtype: 'Data' },
-              { fieldname: 'statement_password', label: 'Statement PDF Password', fieldtype: 'Password' },
+              {
+                fieldname: 'statement_password',
+                label: 'Statement PDF Password',
+                fieldtype: 'Password',
+                helperKey: 'bankAccountModule.statementPasswordHelp',
+              },
             ],
           }, metaFields),
           buildSection(metaMap, {
             label: 'Address and Contact',
+            showSectionWhenSaved: true,
             twoColLayout: true,
             left: [
               { fieldname: 'address_html', label: 'Address HTML', fieldtype: 'HTML' },
@@ -3763,15 +3785,17 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
           }, metaFields),
           buildSection(metaMap, {
             label: 'Integration Details',
-            collapsible: true,
             twoColLayout: true,
             left: [
-              { fieldname: 'integration_id', label: 'Integration ID', fieldtype: 'Data' },
-              { fieldname: 'last_integration_date', label: 'Last Integration Date', fieldtype: 'Date' },
+              {
+                fieldname: 'last_integration_date',
+                label: 'Last Integration Date',
+                fieldtype: 'Date',
+                helperKey: 'bankAccountModule.lastIntegrationDateHelp',
+              },
             ],
             right: [
-              { fieldname: 'mask', label: 'Mask', fieldtype: 'Data' },
-              { fieldname: 'branch_code', label: 'Branch Code', fieldtype: 'Data' },
+              { fieldname: 'mask', label: 'Mask', fieldtype: 'Data', read_only: 1, showWhenSaved: true },
             ],
           }, metaFields),
         ],

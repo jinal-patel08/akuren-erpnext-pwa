@@ -28,7 +28,6 @@ import {
   Shuffle,
   X,
 } from 'lucide-react';
-import AppShell from '../components/AppShell';
 import AkurenLoader from '../components/AkurenLoader';
 import BankingSettingsModal from '../components/banking/BankingSettingsModal';
 import BankingActionLogModal from '../components/banking/BankingActionLogModal';
@@ -506,11 +505,7 @@ export default function BankingPage() {
   const progressPct = totalTxCount > 0 ? Math.min(100, (reconciledCount / totalTxCount) * 100) : 0;
 
   return (
-    <AppShell
-      title="Banking"
-      subtitle="Accounts"
-      activeModule="accounts"
-    >
+    <div className="banking-standalone-shell">
       <div className="banking-page-wrap">
         {/* Top Toolbar (mirrors ERPNext v16 /banking header bar) */}
         <div className="banking-top-bar">
@@ -1200,7 +1195,7 @@ export default function BankingPage() {
         onClose={() => setActionLogOpen(false)}
         actionLog={actionLog}
       />
-    </AppShell>
+    </div>
   );
 }
 

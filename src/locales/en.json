@@ -1393,7 +1393,11 @@
     "emptyTitle": "No Bank Account found",
     "filteredEmptyTitle": "No Bank Account found",
     "emptySubtitle": "Create your first Bank Account",
-    "filteredEmptySubtitle": "Clear the filters to see all records."
+    "filteredEmptySubtitle": "Clear the filters to see all records.",
+    "isCompanyAccountHelp": "Setting the account as a Company Account is necessary for Bank Reconciliation",
+    "isCreditCardHelp": "If checked, journal entries made using bank reconciliation will be of type \"Credit Card Entry\"",
+    "statementPasswordHelp": "Password used to open password-protected PDF statements for this account. Stored encrypted.",
+    "lastIntegrationDateHelp": "Change this date manually to setup the next synchronization start date"
   },
   "bankingModule": {
     "themeSystem": "System",

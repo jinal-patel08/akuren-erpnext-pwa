@@ -560,7 +560,16 @@ export default function AppShell({ title, titleBadge = null, subtitle, showBack 
         key={item.route + item.label}
         type="button"
         className={`sidebar-link ${nested ? 'nested' : ''} ${active ? 'active' : ''}`}
-        onClick={() => navigateAndClose(item.route)}
+        onClick={() => {
+          if (item.newTab) {
+            setDrawerOpen(false);
+            setWsMenuOpen(false);
+            setHelpOpen(false);
+            window.open(item.route, '_blank', 'noopener,noreferrer');
+            return;
+          }
+          navigateAndClose(item.route);
+        }}
       >
         {Icon && <Icon size={15} />}
         <span style={{ flex: 1, fontSize: 13 }}>

@@ -2196,7 +2196,9 @@ const ERP_TERM_TRANSLATIONS = {
   'Net Change in Cash': { gu: 'રોકડમાં ચોખ્ખો ફેરફાર', hi: 'नकदी में शुद्ध परिवर्तन' },
   'Cash Flow from Operations': { gu: 'કામગીરીમાંથી રોકડ પ્રવાહ', hi: 'संचालन से नकदी प्रवाह' },
   'Cash Flow from Investing': { gu: 'રોકાણમાંથી રોકડ પ્રવાહ', hi: 'निवेश से नकदी प्रवाह' },
-  'Cash Flow from Financing': { gu: 'ફાઇનાન્સિંગમાંથી રોકડ પ્રવાહ', hi: 'वित्तपोषण से नकदी प्रवाह' }
+  'Cash Flow from Financing': { gu: 'ફાઇનાન્સિંગમાંથી રોકડ પ્રવાહ', hi: 'वित्तपोषण से नकदी प्रवाह' },
+  'Consolidated Financial Statement': { gu: 'એકત્રિત નાણાકીય નિવેદન', hi: 'समेकित वित्तीय विवरण' },
+  'Total (Credit)': { gu: 'કુલ (ક્રેડિટ)', hi: 'कुल (क्रेडिट)' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

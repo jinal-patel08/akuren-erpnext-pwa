@@ -904,16 +904,29 @@ export default function QueryReportPage() {
             {/* Frappe Report Filters Grid */}
             {(() => {
               const syncFiscalYearIfNeeded = (f, nextFy) => {
-                if (!f.syncFiscalYearDates || !nextFy) return;
+                if (
+                  (!f.syncFiscalYearDates && !f.syncFiscalYearStart && !f.syncFiscalYearEnd) ||
+                  !nextFy
+                ) {
+                  return;
+                }
                 getDoc('Fiscal Year', nextFy)
                   .then((fyDoc) => {
-                    if (fyDoc?.year_start_date && fyDoc?.year_end_date) {
-                      setSellingFilters((prev) => ({
-                        ...prev,
-                        from_date: fyDoc.year_start_date,
-                        to_date: fyDoc.year_end_date,
-                      }));
-                    }
+                    if (!fyDoc) return;
+                    setSellingFilters((prev) => {
+                      const next = { ...prev };
+                      if (f.syncFiscalYearDates && fyDoc.year_start_date && fyDoc.year_end_date) {
+                        next.from_date = fyDoc.year_start_date;
+                        next.to_date = fyDoc.year_end_date;
+                      }
+                      if (f.syncFiscalYearStart && fyDoc.year_start_date) {
+                        next[f.syncFiscalYearStart] = fyDoc.year_start_date;
+                      }
+                      if (f.syncFiscalYearEnd && fyDoc.year_end_date) {
+                        next[f.syncFiscalYearEnd] = fyDoc.year_end_date;
+                      }
+                      return next;
+                    });
                   })
                   .catch(() => {});
               };

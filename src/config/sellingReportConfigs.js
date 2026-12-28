@@ -991,6 +991,115 @@ export const SELLING_REPORT_CONFIGS = {
       { label: 'Balance Sheet', route: '/desk/query-report/Balance%20Sheet' },
     ],
   }),
+
+  'Consolidated Financial Statement': {
+    hasPrint: true,
+    treeReport: true,
+    initialDepth: 0,
+    defaultLevelInput: '1',
+    showSummaryBar: true,
+    showInlineChart: true,
+    docsUrl: 'https://docs.erpnext.com/docs/user/manual/en/accounts/consolidated-financial-statement',
+    filters: [
+      {
+        fieldname: 'company',
+        label: 'Company',
+        fieldtype: 'Link',
+        options: 'Company',
+        useCompanyDefault: true,
+        reqd: true,
+      },
+      {
+        fieldname: 'filter_based_on',
+        label: 'Filter Based On',
+        fieldtype: 'Select',
+        options: ['Fiscal Year', 'Date Range'],
+        defaultValue: 'Fiscal Year',
+        reqd: true,
+      },
+      {
+        fieldname: 'from_fiscal_year',
+        label: 'Start Year',
+        fieldtype: 'Link',
+        options: 'Fiscal Year',
+        defaultFn: getFiscalYearName,
+        reqd: true,
+        syncFiscalYearStart: 'period_start_date',
+        showWhenValues: { fieldname: 'filter_based_on', values: ['Fiscal Year'] },
+      },
+      {
+        fieldname: 'to_fiscal_year',
+        label: 'End Year',
+        fieldtype: 'Link',
+        options: 'Fiscal Year',
+        defaultFn: getFiscalYearName,
+        reqd: true,
+        syncFiscalYearEnd: 'period_end_date',
+        showWhenValues: { fieldname: 'filter_based_on', values: ['Fiscal Year'] },
+      },
+      {
+        fieldname: 'period_start_date',
+        label: 'Start Date',
+        fieldtype: 'Date',
+        defaultFn: () => getFiscalYearRange().fromDate,
+        reqd: true,
+        alwaysSendInPayload: true,
+        showWhenValues: { fieldname: 'filter_based_on', values: ['Date Range'] },
+      },
+      {
+        fieldname: 'period_end_date',
+        label: 'End Date',
+        fieldtype: 'Date',
+        defaultFn: () => getFiscalYearRange().toDate,
+        reqd: true,
+        alwaysSendInPayload: true,
+        showWhenValues: { fieldname: 'filter_based_on', values: ['Date Range'] },
+      },
+      {
+        fieldname: 'finance_book',
+        label: 'Finance Book',
+        fieldtype: 'Link',
+        options: 'Finance Book',
+      },
+      {
+        fieldname: 'report',
+        label: 'Report',
+        fieldtype: 'Select',
+        options: ['Profit and Loss Statement', 'Balance Sheet', 'Cash Flow'],
+        defaultValue: 'Balance Sheet',
+        reqd: true,
+      },
+      {
+        fieldname: 'presentation_currency',
+        label: 'Currency',
+        fieldtype: 'Select',
+        options: ['', 'AED', 'AUD', 'CHF', 'CNY', 'EUR', 'GBP', 'INR', 'JPY', 'USD'],
+        defaultValue: 'INR',
+        dynamicDoctype: 'Currency',
+      },
+      {
+        fieldname: 'accumulated_in_group_company',
+        label: 'Accumulated Values in Group Company',
+        fieldtype: 'Check',
+        defaultValue: 0,
+        hidden: true,
+      },
+      {
+        fieldname: 'include_default_book_entries',
+        label: 'Include Default FB Entries',
+        fieldtype: 'Check',
+        defaultValue: 1,
+        hidden: true,
+      },
+      {
+        fieldname: 'show_zero_values',
+        label: 'Show zero values',
+        fieldtype: 'Check',
+        defaultValue: 0,
+        hidden: true,
+      },
+    ],
+  },
 };
 
 function buildFinancialStatementConfig({
@@ -1201,6 +1310,7 @@ export function buildSellingFilterPayload(reportName, filterValues = {}, fallbac
   const payload = {};
   cfg.filters.forEach((f) => {
     if (
+      !f.alwaysSendInPayload &&
       f.showWhenValues &&
       !f.showWhenValues.values.includes(String(filterValues[f.showWhenValues.fieldname] ?? ''))
     ) {

@@ -290,15 +290,19 @@ export async function deleteItemPhoto(itemCode, file, isPrimary = false, nextPri
 }
 
 export async function lookupItemByBarcode(barcode) {
-  const code = String(barcode || '').trim();
+  const code = String(barcode || '').replace(/[\r\n]+/g, '').trim();
   if (!code) return null;
+  const codeLower = code.toLowerCase();
 
   if (isSandboxMode()) {
     const localItems = mergeSandboxList('Item', []);
     const localHit = localItems.find(
       (it) =>
-        it.item_code === code ||
-        (it.barcodes || []).some((b) => String(b.barcode || '') === code)
+        String(it.item_code || '').trim().toLowerCase() === codeLower ||
+        String(it.name || '').trim().toLowerCase() === codeLower ||
+        (it.barcodes || []).some(
+          (b) => String(b.barcode || '').trim().toLowerCase() === codeLower
+        )
     );
     if (localHit) return localHit;
   }
@@ -311,15 +315,49 @@ export async function lookupItemByBarcode(barcode) {
       return await fetchItemDetail(scanRes.message.item_code);
     }
   } catch {
-    // Fallback below
+    // Fallback to exact item_code / Item Barcode lookup below
   }
 
   try {
-    return await fetchItemDetail(code);
+    const direct = await fetchItemDetail(code);
+    if (direct?.item_code) return direct;
   } catch {
-    const matches = await fetchItems({ search: code, limit: 5 });
-    return matches[0] || null;
+    // Direct docname didn't exist; try exact field filters without substring LIKE matching
   }
+
+  try {
+    const exactCodeRes = await apiRequest('/api/resource/Item', {
+      params: {
+        fields: JSON.stringify(['name', 'item_code']),
+        filters: JSON.stringify([['item_code', '=', code]]),
+        limit_page_length: 1,
+      },
+    });
+    const exactMatch = exactCodeRes?.data?.[0];
+    if (exactMatch?.name || exactMatch?.item_code) {
+      return await fetchItemDetail(exactMatch.name || exactMatch.item_code);
+    }
+  } catch {
+    // Ignore exact item_code filter error
+  }
+
+  try {
+    const exactBarcodeRes = await apiRequest('/api/resource/Item', {
+      params: {
+        fields: JSON.stringify(['name', 'item_code']),
+        filters: JSON.stringify([['Item Barcode', 'barcode', '=', code]]),
+        limit_page_length: 1,
+      },
+    });
+    const barcodeMatch = exactBarcodeRes?.data?.[0];
+    if (barcodeMatch?.name || barcodeMatch?.item_code) {
+      return await fetchItemDetail(barcodeMatch.name || barcodeMatch.item_code);
+    }
+  } catch {
+    // Ignore exact barcode filter error
+  }
+
+  return null;
 }
 
 export async function fetchTotalItemCount() {

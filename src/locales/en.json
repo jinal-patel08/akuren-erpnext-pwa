@@ -210,7 +210,7 @@
     "cameraUnavailable": "Camera access unavailable. Use manual code entry below.",
     "manualLabel": "Or enter barcode / item code manually",
     "manualPlaceholder": "Enter barcode or item code...",
-    "notFound": "No item matched barcode",
+    "notFound": "No Product Found",
     "viewPart": "Open Item"
   },
   "stock": {

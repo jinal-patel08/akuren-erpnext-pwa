@@ -29,7 +29,7 @@ export default function ScanPage() {
   const [error, setError] = useState('');
 
   const handleLookup = async (code) => {
-    const cleaned = String(code || '').trim();
+    const cleaned = String(code || '').replace(/[\r\n]+/g, '').trim();
     if (!cleaned) return;
     setScannerOpen(false);
     setManualCode(cleaned);
@@ -40,7 +40,7 @@ export default function ScanPage() {
     try {
       const item = await lookupItemByBarcode(cleaned);
       if (!item) {
-        setError(`${t('scan.notFound')}: ${cleaned}`);
+        setError(`${t('scan.notFound')} (${cleaned})`);
         return;
       }
       setMatchedItem(item);

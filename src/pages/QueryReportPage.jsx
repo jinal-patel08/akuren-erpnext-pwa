@@ -497,7 +497,12 @@ export default function QueryReportPage() {
       const cur = displayRows[i];
       const nxt = displayRows[i + 1];
       if (!cur || !nxt || Array.isArray(cur) || Array.isArray(nxt)) continue;
-      const curLabel = String(cur.account_name || cur.account || '').replace(/'/g, '').trim().toLowerCase();
+      const curLabel = String(
+        cur.account_name || cur.account || cur.section_name || cur.section || ''
+      )
+        .replace(/'/g, '')
+        .trim()
+        .toLowerCase();
       if (curLabel === 'total' || curLabel === 'opening') continue;
       const curIndent = Number(cur.indent) || 0;
       const nxtIndent = Number(nxt.indent) || 0;
@@ -1246,7 +1251,7 @@ export default function QueryReportPage() {
                         const activeCurr = sellingFilters.presentation_currency || 'INR';
                         return (
                         <tr key={rawIdx}>
-                          <td className="fdt-idx-col">{rIdx + 1}</td>
+                          <td className="fdt-idx-col">{isTreeReport ? rawIdx + 1 : rIdx + 1}</td>
                           {parsedColumns.map((c, cIdx) => {
                             const raw = Array.isArray(r) ? r[c.rawIdx ?? cIdx] : r[c.key];
                             const cleanRaw =
@@ -1280,12 +1285,24 @@ export default function QueryReportPage() {
                               }
                             }
                             const isNum = isNumericFieldtype(c.fieldtype);
-                            const normalizedText = String(cleanRaw || '').trim().toLowerCase();
+                            const rowFirstText = Array.isArray(r)
+                              ? r[parsedColumns[0]?.rawIdx ?? 0]
+                              : r?.[parsedColumns[0]?.key];
+                            const normalizedFirst = String(rowFirstText || '')
+                              .replace(/^['"]|['"]$/g, '')
+                              .trim()
+                              .toLowerCase();
                             const isTotalRowLine =
-                              normalizedText === 'total' ||
-                              normalizedText.startsWith('closing (') ||
-                              normalizedText === 'opening';
-                            const isTreeParentBold = isTreeReport && (hasChildren || normalizedText === 'total');
+                              normalizedFirst === 'total' ||
+                              normalizedFirst.startsWith('total ') ||
+                              normalizedFirst.startsWith('closing (') ||
+                              normalizedFirst.startsWith('net cash ') ||
+                              normalizedFirst.startsWith('net change ') ||
+                              normalizedFirst.startsWith('profit ') ||
+                              normalizedFirst.startsWith('provisional ') ||
+                              normalizedFirst === 'opening';
+                            const isTreeParentBold =
+                              isTreeReport && (hasChildren || indent === 0 || isTotalRowLine);
 
                             if (isTreeReport && cIdx === 0) {
                               return (

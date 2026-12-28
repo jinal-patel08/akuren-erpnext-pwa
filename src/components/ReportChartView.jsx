@@ -77,20 +77,36 @@ export default function ReportChartView({ chartData, currency = 'INR' }) {
       });
     });
 
-    const rawStepBase = Math.max(Math.abs(minVal), Math.abs(maxVal), 1) / (minVal < 0 ? 2 : 5);
-    const mag = Math.pow(10, Math.floor(Math.log10(rawStepBase)));
-    const norm = rawStepBase / mag;
-    const niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
-    const niceStep = niceNorm * mag || 1;
-    const upper =
-      maxVal > 0 ? Math.ceil(maxVal / niceStep) * niceStep : minVal < 0 ? 0 : niceStep * 5;
-    const lower = minVal < 0 ? -Math.ceil(Math.abs(minVal) / niceStep) * niceStep : 0;
-
-    const totalSpan = upper - lower || niceStep;
-    const stepCount = Math.max(1, Math.round(totalSpan / niceStep));
+    const allZero = minVal === 0 && maxVal === 0;
+    let upper;
+    let lower;
+    let totalSpan;
+    let niceStep;
+    let stepCount;
     const ticks = [];
-    for (let i = 0; i <= stepCount; i += 1) {
-      ticks.push(upper - i * niceStep);
+
+    if (allZero) {
+      upper = 1;
+      lower = 0;
+      totalSpan = 1;
+      niceStep = 1;
+      stepCount = 1;
+      ticks.push(1, 0);
+    } else {
+      const rawStepBase = Math.max(Math.abs(minVal), Math.abs(maxVal), 1) / (minVal < 0 ? 2 : 5);
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStepBase)));
+      const norm = rawStepBase / mag;
+      const niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+      niceStep = niceNorm * mag || 1;
+      upper =
+        maxVal > 0 ? Math.ceil(maxVal / niceStep) * niceStep : minVal < 0 ? 0 : niceStep * 5;
+      lower = minVal < 0 ? -Math.ceil(Math.abs(minVal) / niceStep) * niceStep : 0;
+
+      totalSpan = upper - lower || niceStep;
+      stepCount = Math.max(1, Math.round(totalSpan / niceStep));
+      for (let i = 0; i <= stepCount; i += 1) {
+        ticks.push(upper - i * niceStep);
+      }
     }
 
     return {

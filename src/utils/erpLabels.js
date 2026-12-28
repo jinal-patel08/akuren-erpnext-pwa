@@ -2189,7 +2189,14 @@ const ERP_TERM_TRANSLATIONS = {
   'Total Equity': { gu: 'કુલ ઇક્વિટી', hi: 'कुल इक्विटी' },
   'Provisional Profit / Loss (Credit)': { gu: 'કામચલાઉ નફો / નુકસાન (ક્રેડિટ)', hi: 'अनंतिम लाभ / हानि (क्रेडिट)' },
   'Total Asset (Debit)': { gu: 'કુલ સંપત્તિ (ડેબિટ)', hi: 'कुल संपत्ति (डेबिट)' },
-  'Total Liability (Credit)': { gu: 'કુલ જવાબદારી (ક્રેડિટ)', hi: 'कुल देयता (क्रेडिट)' }
+  'Total Liability (Credit)': { gu: 'કુલ જવાબદારી (ક્રેડિટ)', hi: 'कुल देयता (क्रेडिट)' },
+  'Net Cash from Operations': { gu: 'કામગીરીમાંથી ચોખ્ખી રોકડ', hi: 'संचालन से शुद्ध नकदी' },
+  'Net Cash from Investing': { gu: 'રોકાણમાંથી ચોખ્ખી રોકડ', hi: 'निवेश से शुद्ध नकदी' },
+  'Net Cash from Financing': { gu: 'ફાઇનાન્સિંગમાંથી ચોખ્ખી રોકડ', hi: 'वित्तपोषण से शुद्ध नकदी' },
+  'Net Change in Cash': { gu: 'રોકડમાં ચોખ્ખો ફેરફાર', hi: 'नकदी में शुद्ध परिवर्तन' },
+  'Cash Flow from Operations': { gu: 'કામગીરીમાંથી રોકડ પ્રવાહ', hi: 'संचालन से नकदी प्रवाह' },
+  'Cash Flow from Investing': { gu: 'રોકાણમાંથી રોકડ પ્રવાહ', hi: 'निवेश से नकदी प्रवाह' },
+  'Cash Flow from Financing': { gu: 'ફાઇનાન્સિંગમાંથી રોકડ પ્રવાહ', hi: 'वित्तपोषण से नकदी प्रवाह' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

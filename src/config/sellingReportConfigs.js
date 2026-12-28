@@ -975,14 +975,35 @@ export const SELLING_REPORT_CONFIGS = {
       { label: 'Cash Flow Statement', route: '/desk/query-report/Cash%20Flow' },
     ],
   }),
+
+  'Cash Flow': buildFinancialStatementConfig({
+    reportType: 'Cash Flow',
+    filterHintKey: 'queryReport.cfTemplateFilterHint',
+    docsUrl: 'https://docs.erpnext.com/docs/user/manual/en/accounts/cash-flow',
+    includeCurrency: false,
+    includeSelectView: false,
+    initialDepth: 0,
+    defaultLevelInput: '1',
+    accumulatedDefault: 0,
+    includeOpeningClosingBalance: true,
+    financialStatementsMenu: [
+      { label: 'Profit and Loss', route: '/desk/query-report/Profit%20and%20Loss%20Statement' },
+      { label: 'Balance Sheet', route: '/desk/query-report/Balance%20Sheet' },
+    ],
+  }),
 };
 
 function buildFinancialStatementConfig({
   reportType,
   filterHintKey,
   docsUrl,
+  includeCurrency = true,
+  includeSelectView = true,
   includeMarginView = false,
+  initialDepth = 99,
+  defaultLevelInput = '2',
   accumulatedDefault = 0,
+  includeOpeningClosingBalance = false,
   financialStatementsMenu = [],
 }) {
   const viewOptions = [
@@ -992,147 +1013,165 @@ function buildFinancialStatementConfig({
   if (includeMarginView) {
     viewOptions.push({ value: 'Margin', label: 'Margin View' });
   }
+  const filters = [
+    {
+      fieldname: 'company',
+      label: 'Company',
+      fieldtype: 'Link',
+      options: 'Company',
+      useCompanyDefault: true,
+      reqd: true,
+    },
+    {
+      fieldname: 'finance_book',
+      label: 'Finance Book',
+      fieldtype: 'Link',
+      options: 'Finance Book',
+    },
+    {
+      fieldname: 'filter_based_on',
+      label: 'Filter Based On',
+      fieldtype: 'Select',
+      options: ['Fiscal Year', 'Date Range'],
+      defaultValue: 'Fiscal Year',
+      reqd: true,
+    },
+    {
+      fieldname: 'from_fiscal_year',
+      label: 'Start Year',
+      fieldtype: 'Link',
+      options: 'Fiscal Year',
+      defaultFn: getFiscalYearName,
+      reqd: true,
+      showWhenValues: { fieldname: 'filter_based_on', values: ['Fiscal Year'] },
+    },
+    {
+      fieldname: 'to_fiscal_year',
+      label: 'End Year',
+      fieldtype: 'Link',
+      options: 'Fiscal Year',
+      defaultFn: getFiscalYearName,
+      reqd: true,
+      showWhenValues: { fieldname: 'filter_based_on', values: ['Fiscal Year'] },
+    },
+    {
+      fieldname: 'period_start_date',
+      label: 'Start Date',
+      fieldtype: 'Date',
+      defaultFn: () => getFiscalYearRange().fromDate,
+      reqd: true,
+      showWhenValues: { fieldname: 'filter_based_on', values: ['Date Range'] },
+    },
+    {
+      fieldname: 'period_end_date',
+      label: 'End Date',
+      fieldtype: 'Date',
+      defaultFn: () => getFiscalYearRange().toDate,
+      reqd: true,
+      showWhenValues: { fieldname: 'filter_based_on', values: ['Date Range'] },
+    },
+    {
+      fieldname: 'periodicity',
+      label: 'Periodicity',
+      fieldtype: 'Select',
+      options: ['Monthly', 'Quarterly', 'Half-Yearly', 'Yearly'],
+      defaultValue: 'Yearly',
+      reqd: true,
+    },
+  ];
+  if (includeCurrency) {
+    filters.push({
+      fieldname: 'presentation_currency',
+      label: 'Currency',
+      fieldtype: 'Select',
+      options: ['', 'AED', 'AUD', 'CHF', 'CNY', 'EUR', 'GBP', 'INR', 'JPY', 'USD'],
+      dynamicDoctype: 'Currency',
+      hideWhenFieldSet: 'report_template',
+    });
+  }
+  filters.push(
+    {
+      fieldname: 'cost_center',
+      label: 'Cost Center',
+      fieldtype: 'MultiSelectList',
+      options: 'Cost Center',
+      companyFilter: true,
+    },
+    {
+      fieldname: 'project',
+      label: 'Project',
+      fieldtype: 'MultiSelectList',
+      options: 'Project',
+      companyFilter: true,
+    },
+    {
+      fieldname: 'group_by_dimension',
+      label: 'Group by Dimension',
+      fieldtype: 'Select',
+      options: ['', 'Cost Center', 'Project'],
+      hideWhenFieldSet: 'report_template',
+    },
+    {
+      fieldname: 'report_template',
+      label: 'Report Template',
+      fieldtype: 'Link',
+      options: 'Financial Report Template',
+      linkFilters: { report_type: reportType, disabled: 0 },
+      filterHintKey,
+    }
+  );
+  if (includeSelectView) {
+    filters.push({
+      fieldname: 'selected_view',
+      label: 'Select View',
+      fieldtype: 'Select',
+      options: viewOptions,
+      defaultValue: 'Report',
+      reqd: true,
+    });
+  }
+  filters.push(
+    {
+      fieldname: 'accumulated_values',
+      label: 'Accumulated Values',
+      fieldtype: 'Check',
+      defaultValue: accumulatedDefault,
+      hidden: true,
+    },
+    {
+      fieldname: 'include_default_book_entries',
+      label: 'Include Default FB Entries',
+      fieldtype: 'Check',
+      defaultValue: 1,
+      hidden: true,
+    },
+    {
+      fieldname: 'show_zero_values',
+      label: 'Show zero values',
+      fieldtype: 'Check',
+      defaultValue: 0,
+      hidden: true,
+    }
+  );
+  if (includeOpeningClosingBalance) {
+    filters.push({
+      fieldname: 'show_opening_and_closing_balance',
+      label: 'Show Opening and Closing Balance',
+      fieldtype: 'Check',
+      defaultValue: 0,
+      hidden: true,
+    });
+  }
   return {
     hasPrint: true,
     treeReport: true,
-    initialDepth: 99,
-    defaultLevelInput: '2',
+    initialDepth,
+    defaultLevelInput,
     showSummaryBar: true,
     showInlineChart: true,
     financialStatementsMenu,
     docsUrl,
-    filters: [
-      {
-        fieldname: 'company',
-        label: 'Company',
-        fieldtype: 'Link',
-        options: 'Company',
-        useCompanyDefault: true,
-        reqd: true,
-      },
-      {
-        fieldname: 'finance_book',
-        label: 'Finance Book',
-        fieldtype: 'Link',
-        options: 'Finance Book',
-      },
-      {
-        fieldname: 'filter_based_on',
-        label: 'Filter Based On',
-        fieldtype: 'Select',
-        options: ['Fiscal Year', 'Date Range'],
-        defaultValue: 'Fiscal Year',
-        reqd: true,
-      },
-      {
-        fieldname: 'from_fiscal_year',
-        label: 'Start Year',
-        fieldtype: 'Link',
-        options: 'Fiscal Year',
-        defaultFn: getFiscalYearName,
-        reqd: true,
-        showWhenValues: { fieldname: 'filter_based_on', values: ['Fiscal Year'] },
-      },
-      {
-        fieldname: 'to_fiscal_year',
-        label: 'End Year',
-        fieldtype: 'Link',
-        options: 'Fiscal Year',
-        defaultFn: getFiscalYearName,
-        reqd: true,
-        showWhenValues: { fieldname: 'filter_based_on', values: ['Fiscal Year'] },
-      },
-      {
-        fieldname: 'period_start_date',
-        label: 'Start Date',
-        fieldtype: 'Date',
-        defaultFn: () => getFiscalYearRange().fromDate,
-        reqd: true,
-        showWhenValues: { fieldname: 'filter_based_on', values: ['Date Range'] },
-      },
-      {
-        fieldname: 'period_end_date',
-        label: 'End Date',
-        fieldtype: 'Date',
-        defaultFn: () => getFiscalYearRange().toDate,
-        reqd: true,
-        showWhenValues: { fieldname: 'filter_based_on', values: ['Date Range'] },
-      },
-      {
-        fieldname: 'periodicity',
-        label: 'Periodicity',
-        fieldtype: 'Select',
-        options: ['Monthly', 'Quarterly', 'Half-Yearly', 'Yearly'],
-        defaultValue: 'Yearly',
-        reqd: true,
-      },
-      {
-        fieldname: 'presentation_currency',
-        label: 'Currency',
-        fieldtype: 'Select',
-        options: ['', 'AED', 'AUD', 'CHF', 'CNY', 'EUR', 'GBP', 'INR', 'JPY', 'USD'],
-        dynamicDoctype: 'Currency',
-        hideWhenFieldSet: 'report_template',
-      },
-      {
-        fieldname: 'cost_center',
-        label: 'Cost Center',
-        fieldtype: 'MultiSelectList',
-        options: 'Cost Center',
-        companyFilter: true,
-      },
-      {
-        fieldname: 'project',
-        label: 'Project',
-        fieldtype: 'MultiSelectList',
-        options: 'Project',
-        companyFilter: true,
-      },
-      {
-        fieldname: 'group_by_dimension',
-        label: 'Group by Dimension',
-        fieldtype: 'Select',
-        options: ['', 'Cost Center', 'Project'],
-        hideWhenFieldSet: 'report_template',
-      },
-      {
-        fieldname: 'report_template',
-        label: 'Report Template',
-        fieldtype: 'Link',
-        options: 'Financial Report Template',
-        linkFilters: { report_type: reportType, disabled: 0 },
-        filterHintKey,
-      },
-      {
-        fieldname: 'selected_view',
-        label: 'Select View',
-        fieldtype: 'Select',
-        options: viewOptions,
-        defaultValue: 'Report',
-        reqd: true,
-      },
-      {
-        fieldname: 'accumulated_values',
-        label: 'Accumulated Values',
-        fieldtype: 'Check',
-        defaultValue: accumulatedDefault,
-        hidden: true,
-      },
-      {
-        fieldname: 'include_default_book_entries',
-        label: 'Include Default FB Entries',
-        fieldtype: 'Check',
-        defaultValue: 1,
-        hidden: true,
-      },
-      {
-        fieldname: 'show_zero_values',
-        label: 'Show zero values',
-        fieldtype: 'Check',
-        defaultValue: 0,
-        hidden: true,
-      },
-    ],
+    filters,
   };
 }
 

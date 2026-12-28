@@ -357,7 +357,8 @@
     "expandAll": "Expand All",
     "financialStatements": "Financial Statements",
     "plTemplateFilterHint": "Filtered by: Report Type equals \"Profit and Loss Statement\" and is enabled.",
-    "bsTemplateFilterHint": "Filtered by: Report Type equals \"Balance Sheet\" and is enabled."
+    "bsTemplateFilterHint": "Filtered by: Report Type equals \"Balance Sheet\" and is enabled.",
+    "cfTemplateFilterHint": "Filtered by: Report Type equals \"Cash Flow\" and is enabled."
   },
   "systemHealth": {
     "title": "System Health Report",

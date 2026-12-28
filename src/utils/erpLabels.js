@@ -2198,7 +2198,9 @@ const ERP_TERM_TRANSLATIONS = {
   'Cash Flow from Investing': { gu: 'રોકાણમાંથી રોકડ પ્રવાહ', hi: 'निवेश से नकदी प्रवाह' },
   'Cash Flow from Financing': { gu: 'ફાઇનાન્સિંગમાંથી રોકડ પ્રવાહ', hi: 'वित्तपोषण से नकदी प्रवाह' },
   'Consolidated Financial Statement': { gu: 'એકત્રિત નાણાકીય નિવેદન', hi: 'समेकित वित्तीय विवरण' },
-  'Total (Credit)': { gu: 'કુલ (ક્રેડિટ)', hi: 'कुल (क्रेडिट)' }
+  'Total (Credit)': { gu: 'કુલ (ક્રેડિટ)', hi: 'कुल (क्रेडिट)' },
+  'Accounting Dimension': { gu: 'એકાઉન્ટિંગ ડાયમેન્શન', hi: 'लेखांकन आयाम' },
+  'Gross Profit / Loss': { gu: 'કુલ નફો / નુકસાન', hi: 'सकल लाभ / हानि' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

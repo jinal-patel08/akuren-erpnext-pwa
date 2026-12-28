@@ -1100,6 +1100,84 @@ export const SELLING_REPORT_CONFIGS = {
       },
     ],
   },
+
+  'Profitability Analysis': {
+    hasPrint: true,
+    treeReport: true,
+    initialDepth: 3,
+    defaultLevelInput: '2',
+    docsUrl: 'https://docs.erpnext.com/docs/user/manual/en/accounts/profitability-analysis',
+    filters: [
+      {
+        fieldname: 'company',
+        label: 'Company',
+        fieldtype: 'Link',
+        options: 'Company',
+        useCompanyDefault: true,
+        reqd: true,
+      },
+      {
+        fieldname: 'based_on',
+        label: 'Based On',
+        fieldtype: 'Select',
+        options: ['Cost Center', 'Project', 'Accounting Dimension'],
+        defaultValue: 'Cost Center',
+        reqd: true,
+        clearOtherUnlessValue: {
+          targetField: 'accounting_dimension',
+          keepValue: 'Accounting Dimension',
+          resetValue: '',
+        },
+      },
+      {
+        fieldname: 'accounting_dimension',
+        label: 'Accounting Dimension',
+        fieldtype: 'Link',
+        options: 'Accounting Dimension',
+      },
+      {
+        fieldname: 'fiscal_year',
+        label: 'Fiscal Year',
+        fieldtype: 'Link',
+        options: 'Fiscal Year',
+        defaultFn: getFiscalYearName,
+        reqd: true,
+        syncFiscalYearDates: true,
+      },
+      {
+        fieldname: 'from_date',
+        label: 'From Date',
+        fieldtype: 'Date',
+        defaultFn: () => getFiscalYearRange().fromDate,
+      },
+      {
+        fieldname: 'to_date',
+        label: 'To Date',
+        fieldtype: 'Date',
+        defaultFn: () => getFiscalYearRange().toDate,
+      },
+      {
+        fieldname: 'finance_book',
+        label: 'Finance Book',
+        fieldtype: 'Link',
+        options: 'Finance Book',
+      },
+      {
+        fieldname: 'include_default_book_entries',
+        label: 'Include Default FB Entries',
+        fieldtype: 'Check',
+        defaultValue: 1,
+        hidden: true,
+      },
+      {
+        fieldname: 'show_zero_values',
+        label: 'Show zero values',
+        fieldtype: 'Check',
+        defaultValue: 0,
+        hidden: true,
+      },
+    ],
+  },
 };
 
 function buildFinancialStatementConfig({

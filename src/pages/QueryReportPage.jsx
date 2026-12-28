@@ -997,9 +997,20 @@ export default function QueryReportPage() {
                       <select
                         className={`qrp-pill-select ${val ? 'has-val bold-val' : ''}`}
                         value={val}
-                        onChange={(e) =>
-                          setSellingFilters((prev) => ({ ...prev, [f.fieldname]: e.target.value }))
-                        }
+                        onChange={(e) => {
+                          const nextVal = e.target.value;
+                          setSellingFilters((prev) => {
+                            const next = { ...prev, [f.fieldname]: nextVal };
+                            if (
+                              f.clearOtherUnlessValue &&
+                              nextVal !== f.clearOtherUnlessValue.keepValue
+                            ) {
+                              next[f.clearOtherUnlessValue.targetField] =
+                                f.clearOtherUnlessValue.resetValue ?? '';
+                            }
+                            return next;
+                          });
+                        }}
                         aria-label={label}
                       >
                         {optsList.map((opt) => {
@@ -1317,6 +1328,12 @@ export default function QueryReportPage() {
                             const isTreeParentBold =
                               isTreeReport && (hasChildren || indent === 0 || isTotalRowLine);
 
+                            const isNegWarn =
+                              !Array.isArray(r) &&
+                              Boolean(r?.warn_if_negative) &&
+                              isNum &&
+                              Number(cleanRaw) < 0;
+
                             if (isTreeReport && cIdx === 0) {
                               return (
                                 <td
@@ -1362,6 +1379,7 @@ export default function QueryReportPage() {
                                 style={{
                                   textAlign: isNum ? 'right' : 'left',
                                   fontWeight: isTreeParentBold || isTotalRowLine ? 600 : undefined,
+                                  color: isNegWarn ? '#e03131' : undefined,
                                 }}
                               >
                                 {linkTargetDt ? (

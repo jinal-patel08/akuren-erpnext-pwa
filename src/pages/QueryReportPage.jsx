@@ -209,6 +209,28 @@ export default function QueryReportPage() {
   const moreRef = useRef(null);
   const finStmtRef = useRef(null);
 
+  const getToolbarMenuStyle = (refEl, minW = 190) => {
+    if (!refEl?.current || typeof window === 'undefined') return undefined;
+    const rect = refEl.current.getBoundingClientRect();
+    const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+    const margin = 10;
+    const popW = Math.min(minW, vw - margin * 2);
+    let targetLeft = rect.right - popW;
+    if (targetLeft < margin) {
+      targetLeft = Math.min(rect.left, vw - margin - popW);
+    }
+    if (targetLeft + popW > vw - margin) {
+      targetLeft = vw - margin - popW;
+    }
+    if (targetLeft < margin) targetLeft = margin;
+    return {
+      left: Math.round(targetLeft - rect.left),
+      right: 'auto',
+      width: popW,
+      minWidth: popW,
+    };
+  };
+
   const noTopFilters =
     !sellingCfg &&
     (NO_FILTER_REPORTS.has(reportName) ||
@@ -675,7 +697,10 @@ export default function QueryReportPage() {
                       <ChevronsUpDown size={13} />
                     </button>
                     {finStmtMenuOpen && (
-                      <div className="dlv-popover qrp-menu-popover">
+                      <div
+                        className="dlv-popover qrp-menu-popover"
+                        style={getToolbarMenuStyle(finStmtRef, 195)}
+                      >
                         {sellingCfg.financialStatementsMenu.map((item) => (
                           <button
                             key={item.route}
@@ -708,7 +733,10 @@ export default function QueryReportPage() {
                       <ChevronsUpDown size={13} />
                     </button>
                     {actionsMenuOpen && (
-                      <div className="dlv-popover qrp-menu-popover">
+                      <div
+                        className="dlv-popover qrp-menu-popover"
+                        style={getToolbarMenuStyle(actionsRef, 180)}
+                      >
                         <button
                           type="button"
                           className="dlv-menu-row"
@@ -765,7 +793,10 @@ export default function QueryReportPage() {
                     <MoreHorizontal size={15} />
                   </button>
                   {moreMenuOpen && (
-                    <div className="dlv-popover qrp-menu-popover">
+                    <div
+                      className="dlv-popover qrp-menu-popover"
+                      style={getToolbarMenuStyle(moreRef, 195)}
+                    >
                       <button
                         type="button"
                         className="dlv-menu-row"

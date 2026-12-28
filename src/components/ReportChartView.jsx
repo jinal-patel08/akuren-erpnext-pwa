@@ -53,18 +53,20 @@ export default function ReportChartView({ chartData, currency = 'INR' }) {
       });
     });
 
-    const absMax = Math.max(Math.abs(minVal), Math.abs(maxVal), 1);
-    const mag = Math.pow(10, Math.floor(Math.log10(absMax)));
-    const niceStep = Math.ceil(absMax / 2 / mag) * mag || 1;
-    const upper = maxVal > 0 ? Math.ceil(maxVal / niceStep) * niceStep : (minVal < 0 ? 0 : niceStep);
+    const rawStepBase = Math.max(Math.abs(minVal), Math.abs(maxVal), 1) / (minVal < 0 ? 2 : 5);
+    const mag = Math.pow(10, Math.floor(Math.log10(rawStepBase)));
+    const norm = rawStepBase / mag;
+    const niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+    const niceStep = niceNorm * mag || 1;
+    const upper =
+      maxVal > 0 ? Math.ceil(maxVal / niceStep) * niceStep : minVal < 0 ? 0 : niceStep * 5;
     const lower = minVal < 0 ? -Math.ceil(Math.abs(minVal) / niceStep) * niceStep : 0;
 
+    const totalSpan = upper - lower || niceStep;
+    const stepCount = Math.max(1, Math.round(totalSpan / niceStep));
     const ticks = [];
-    const stepCount = minVal < 0 ? 4 : 5;
-    const totalSpan = upper - lower || 1;
-    const tickStep = totalSpan / stepCount;
     for (let i = 0; i <= stepCount; i += 1) {
-      ticks.push(upper - i * tickStep);
+      ticks.push(upper - i * niceStep);
     }
 
     return {
@@ -164,15 +166,13 @@ export default function ReportChartView({ chartData, currency = 'INR' }) {
                 onClick={() => setHoverIdx((cur) => (cur === lIdx ? null : lIdx))}
                 style={{ cursor: 'pointer' }}
               >
-                {isHovered && !isLineChart && (
-                  <rect
-                    x={padL + groupW * lIdx}
-                    y={padT}
-                    width={groupW}
-                    height={plotH}
-                    fill="rgba(148, 163, 184, 0.14)"
-                  />
-                )}
+                <rect
+                  x={padL + groupW * lIdx}
+                  y={padT}
+                  width={groupW}
+                  height={plotH}
+                  fill={isHovered && !isLineChart ? 'rgba(148, 163, 184, 0.14)' : 'transparent'}
+                />
                 {isHovered && isLineChart && (
                   <line
                     x1={centerX}
@@ -185,7 +185,8 @@ export default function ReportChartView({ chartData, currency = 'INR' }) {
                   />
                 )}
                 {isLineChart
-                  ? datasets.map((ds, dIdx) => {
+                  ? (isHovered || labels.length > 1) &&
+                    datasets.map((ds, dIdx) => {
                       const val = ds.values[lIdx] || 0;
                       const cy = yFor(val);
                       return (
@@ -236,7 +237,7 @@ export default function ReportChartView({ chartData, currency = 'INR' }) {
           <div
             className="qrp-chart-tooltip"
             style={{
-              left: `${Math.min(72, Math.max(12, ((hoverIdx + 0.5) / labels.length) * 80 + 10))}%`,
+              left: `${Math.min(54, Math.max(8, ((hoverIdx + 0.5) / labels.length) * 76 + 8))}%`,
             }}
           >
             <div className="qrp-chart-tooltip-title">{labels[hoverIdx]}</div>

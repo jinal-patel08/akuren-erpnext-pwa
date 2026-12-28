@@ -48,13 +48,15 @@ function getColMeta(col, idx) {
     const parts = col.split(':');
     const name = parts[0] || String(idx);
     const ft = (parts[1] || '').split('/')[0] || 'Data';
-    return { key: name, label: name, fieldtype: ft, options: null };
+    return { key: name, label: name, fieldtype: ft, options: null, hidden: false, rawIdx: idx };
   }
   return {
     key: col.fieldname || col.id || col.label || String(idx),
     label: col.label || col.fieldname || '',
     fieldtype: col.fieldtype || 'Data',
     options: col.options || null,
+    hidden: Boolean(col.hidden),
+    rawIdx: idx,
   };
 }
 
@@ -438,15 +440,15 @@ export default function QueryReportPage() {
 
   const parsedColumns = useMemo(() => {
     const baseCols = columns.map((c, idx) => getColMeta(c, idx));
-    return [...baseCols, ...extraCols];
+    return [...baseCols, ...extraCols].filter((c) => !c.hidden);
   }, [columns, extraCols]);
 
   const serverTotalRow = useMemo(() => {
     if (!Array.isArray(rows) || rows.length === 0 || parsedColumns.length === 0) return null;
     const hit = rows.find((r) => {
       if (!r) return false;
-      const firstKey = parsedColumns[0]?.key;
-      const firstVal = Array.isArray(r) ? r[0] : r[firstKey];
+      const firstCol = parsedColumns[0];
+      const firstVal = Array.isArray(r) ? r[firstCol?.rawIdx ?? 0] : r[firstCol?.key];
       return String(firstVal || '').trim().toLowerCase() === 'total';
     });
     return hit || null;
@@ -455,8 +457,8 @@ export default function QueryReportPage() {
   const dataRowsWithoutServerTotal = useMemo(() => {
     return rows.filter((r) => {
       if (!r || (typeof r !== 'object' && !Array.isArray(r))) return false;
-      const firstKey = parsedColumns[0]?.key;
-      const firstVal = Array.isArray(r) ? r[0] : r[firstKey];
+      const firstCol = parsedColumns[0];
+      const firstVal = Array.isArray(r) ? r[firstCol?.rawIdx ?? 0] : r[firstCol?.key];
       return String(firstVal || '').trim().toLowerCase() !== 'total';
     });
   }, [rows, parsedColumns]);
@@ -469,7 +471,7 @@ export default function QueryReportPage() {
       parsedColumns.every((col, idx) => {
         const filterText = colFilters[col.key];
         if (!filterText || !String(filterText).trim()) return true;
-        const val = Array.isArray(r) ? r[idx] : r[col.key];
+        const val = Array.isArray(r) ? r[col.rawIdx ?? idx] : r[col.key];
         return matchesColumnFilter(val, filterText, col.fieldtype);
       })
     );
@@ -589,7 +591,7 @@ export default function QueryReportPage() {
       let sum = 0;
       let hasNum = false;
       for (const r of filteredRows) {
-        const raw = Array.isArray(r) ? r[cIdx] : r?.[col.key];
+        const raw = Array.isArray(r) ? r[col.rawIdx ?? cIdx] : r?.[col.key];
         const num = Number(raw);
         if (raw !== null && raw !== undefined && raw !== '' && !Number.isNaN(num)) {
           sum += num;
@@ -610,7 +612,7 @@ export default function QueryReportPage() {
       .map((r) =>
         parsedColumns
           .map((c, idx) => {
-            const raw = Array.isArray(r) ? r[idx] : r[c.key];
+            const raw = Array.isArray(r) ? r[c.rawIdx ?? idx] : r[c.key];
             const val = formatCellDisplay(raw, c.fieldtype);
             return `"${String(val ?? '').replace(/"/g, '""')}"`;
           })
@@ -1246,15 +1248,23 @@ export default function QueryReportPage() {
                         <tr key={rawIdx}>
                           <td className="fdt-idx-col">{rIdx + 1}</td>
                           {parsedColumns.map((c, cIdx) => {
-                            const raw = Array.isArray(r) ? r[cIdx] : r[c.key];
+                            const raw = Array.isArray(r) ? r[c.rawIdx ?? cIdx] : r[c.key];
                             const cleanRaw =
                               typeof raw === 'string' && isTreeReport
                                 ? raw.replace(/^['"]|['"]$/g, '')
                                 : raw;
+                            const resolvedRowCurr =
+                              c.fieldtype === 'Currency' && c.options
+                                ? String(c.options).toLowerCase() === 'currency'
+                                  ? (!Array.isArray(r) && r?.currency) || activeCurr
+                                  : String(c.options).trim().length === 3
+                                  ? c.options
+                                  : activeCurr
+                                : activeCurr;
                             const display = formatCellDisplay(
                               cleanRaw,
                               c.fieldtype,
-                              c.options || activeCurr
+                              resolvedRowCurr
                             );
                             let linkTargetDt = '';
                             if (!isTreeReport) {

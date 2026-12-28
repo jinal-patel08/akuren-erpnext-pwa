@@ -1,6 +1,30 @@
 import React, { useMemo, useState } from 'react';
 
-const DEFAULT_COLORS = ['#0b5394', '#69b7f5', '#2f9e44', '#f59f00', '#e03131'];
+const DEFAULT_COLORS = ['#0b5394', '#74d680', '#2f9e44', '#f59f00', '#e03131'];
+
+const FRAPPE_NAMED_COLORS = {
+  'light-blue': '#7cd6fd',
+  blue: '#1b72b5',
+  'dark-blue': '#0b5394',
+  green: '#29cd42',
+  'light-green': '#74d680',
+  red: '#ff5858',
+  orange: '#ffa00a',
+  purple: '#743ee2',
+  yellow: '#feef72',
+  pink: '#ff85c0',
+  grey: '#b8c2cc',
+};
+
+function resolveColor(raw, idx, fallbackColors) {
+  const c = String(raw || '').trim();
+  if (!c) return DEFAULT_COLORS[idx % DEFAULT_COLORS.length];
+  if (FRAPPE_NAMED_COLORS[c.toLowerCase()]) return FRAPPE_NAMED_COLORS[c.toLowerCase()];
+  if (fallbackColors[idx] && FRAPPE_NAMED_COLORS[String(fallbackColors[idx]).toLowerCase()]) {
+    return FRAPPE_NAMED_COLORS[String(fallbackColors[idx]).toLowerCase()];
+  }
+  return c;
+}
 
 function getSym(code) {
   const c = String(code || '').trim().toUpperCase();
@@ -41,7 +65,7 @@ export default function ReportChartView({ chartData, currency = 'INR' }) {
     const mappedDatasets = datasets.map((ds, i) => ({
       name: ds.name || `Series ${i + 1}`,
       values: labels.map((_, lIdx) => Number(ds.values?.[lIdx]) || 0),
-      color: ds.color || colors[i] || DEFAULT_COLORS[i % DEFAULT_COLORS.length],
+      color: resolveColor(ds.color || colors[i], i, colors),
     }));
 
     let minVal = 0;
@@ -102,6 +126,24 @@ export default function ReportChartView({ chartData, currency = 'INR' }) {
   const barW = Math.min(maxBarW, Math.max(10, (groupW * 0.42) / Math.max(nSeries, 1)));
   const totalBarsW = nSeries * barW + (nSeries - 1) * barGap;
 
+  const pickHoverIndexFromEvent = (e, allowToggle = false) => {
+    const svgEl = e.currentTarget;
+    if (!svgEl || labels.length === 0) return;
+    const rect = svgEl.getBoundingClientRect();
+    if (!rect.width) return;
+    const relX = ((e.clientX - rect.left) / rect.width) * vbW;
+    if (relX < padL || relX > vbW - padR) {
+      if (allowToggle) setHoverIdx(null);
+      return;
+    }
+    const idx = Math.min(labels.length - 1, Math.max(0, Math.floor((relX - padL) / groupW)));
+    setHoverIdx((cur) => (allowToggle && cur === idx ? null : idx));
+  };
+
+  const hoverCenterXPct =
+    hoverIdx !== null ? ((padL + groupW * (hoverIdx + 0.5)) / vbW) * 100 : 50;
+  const placeTooltipLeft = hoverCenterXPct > 62;
+
   return (
     <div className="qrp-chart-card">
       <div className="qrp-chart-svg-wrap" onMouseLeave={() => setHoverIdx(null)}>
@@ -110,6 +152,13 @@ export default function ReportChartView({ chartData, currency = 'INR' }) {
           className="qrp-chart-svg"
           role="img"
           aria-label="Financial Statement Chart"
+          onMouseMove={(e) => pickHoverIndexFromEvent(e, false)}
+          onPointerMove={(e) => {
+            if (e.pointerType !== 'touch') pickHoverIndexFromEvent(e, false);
+          }}
+          onPointerDown={(e) => {
+            if (e.pointerType === 'touch') pickHoverIndexFromEvent(e, true);
+          }}
         >
           {ticks.map((tVal, tIdx) => {
             const y = yFor(tVal);
@@ -162,8 +211,6 @@ export default function ReportChartView({ chartData, currency = 'INR' }) {
             return (
               <g
                 key={lbl + lIdx}
-                onMouseEnter={() => setHoverIdx(lIdx)}
-                onClick={() => setHoverIdx((cur) => (cur === lIdx ? null : lIdx))}
                 style={{ cursor: 'pointer' }}
               >
                 <rect
@@ -236,9 +283,11 @@ export default function ReportChartView({ chartData, currency = 'INR' }) {
         {hoverIdx !== null && labels[hoverIdx] !== undefined && (
           <div
             className="qrp-chart-tooltip"
-            style={{
-              left: `${Math.min(54, Math.max(8, ((hoverIdx + 0.5) / labels.length) * 76 + 8))}%`,
-            }}
+            style={
+              placeTooltipLeft
+                ? { right: `${Math.min(62, Math.max(4, 100 - hoverCenterXPct + 2))}%` }
+                : { left: `${Math.min(58, Math.max(8, hoverCenterXPct + 2.5))}%` }
+            }
           >
             <div className="qrp-chart-tooltip-title">{labels[hoverIdx]}</div>
             {datasets.map((ds, idx) => (

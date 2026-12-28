@@ -410,6 +410,18 @@ export default function MySettingsModal({ isOpen, onClose, initialTab = 'profile
                 onChange={(v) => updateSection('preferences', { showSearchBar: v })}
               />
               <ToggleRow
+                title={t('mySettings.showForkAssistant')}
+                desc={t('mySettings.showForkAssistantDesc')}
+                checked={prefs.preferences.showForkAssistant}
+                onChange={(v) => updateSection('preferences', { showForkAssistant: v })}
+              />
+              <ToggleRow
+                title={t('mySettings.showLanguageSelector')}
+                desc={t('mySettings.showLanguageSelectorDesc')}
+                checked={prefs.preferences.showLanguageSelector}
+                onChange={(v) => updateSection('preferences', { showLanguageSelector: v })}
+              />
+              <ToggleRow
                 title={t('mySettings.showMySpace')}
                 desc={t('mySettings.showMySpaceDesc')}
                 checked={prefs.preferences.showMySpace}

@@ -18,6 +18,8 @@ const DEFAULT_PREFS = {
   preferences: {
     allowNotifications: true,
     showSearchBar: true,
+    showForkAssistant: false,
+    showLanguageSelector: false,
     showMySpace: false,
     muteSounds: false,
     timezone: 'Asia/Kolkata',

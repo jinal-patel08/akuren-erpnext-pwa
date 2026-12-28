@@ -615,14 +615,16 @@ export default function AppShell({ title, titleBadge = null, subtitle, showBack 
           {unreadCount > 0 && <span className="rail-dot" />}
         </button>
 
-        <button
-          type="button"
-          className={`rail-item ${assistantOpen ? 'active' : ''}`}
-          title={t('desk.aiAssistant')}
-          onClick={() => setAssistantOpen((v) => !v)}
-        >
-          <Bot size={18} />
-        </button>
+        {prefs.preferences.showForkAssistant && (
+          <button
+            type="button"
+            className={`rail-item ${assistantOpen ? 'active' : ''}`}
+            title={t('desk.aiAssistant')}
+            onClick={() => setAssistantOpen((v) => !v)}
+          >
+            <Bot size={18} />
+          </button>
+        )}
 
         <div className="rail-divider" />
 
@@ -967,14 +969,16 @@ export default function AppShell({ title, titleBadge = null, subtitle, showBack 
               </button>
             )}
 
-            <button
-              type="button"
-              className={`icon-btn mobile-only ${assistantOpen ? 'active' : ''}`}
-              onClick={() => setAssistantOpen((v) => !v)}
-              title={t('desk.aiAssistant')}
-            >
-              <Bot size={16} />
-            </button>
+            {prefs.preferences.showForkAssistant && (
+              <button
+                type="button"
+                className={`icon-btn mobile-only ${assistantOpen ? 'active' : ''}`}
+                onClick={() => setAssistantOpen((v) => !v)}
+                title={t('desk.aiAssistant')}
+              >
+                <Bot size={16} />
+              </button>
+            )}
 
             <UserAvatarMenu
               initialChar={initialChar}
@@ -991,18 +995,20 @@ export default function AppShell({ title, titleBadge = null, subtitle, showBack 
               }}
             />
 
-            <select
-              aria-label={t('settings.language')}
-              className="lang-pill"
-              value={i18n.language}
-              onChange={handleLangChange}
-            >
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
+            {prefs.preferences.showLanguageSelector && (
+              <select
+                aria-label={t('settings.language')}
+                className="lang-pill"
+                value={i18n.language}
+                onChange={handleLangChange}
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            )}
 
             {headerActions}
           </div>

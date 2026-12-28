@@ -1399,6 +1399,15 @@
     "statementPasswordHelp": "આ ખાતાના પાસવર્ડ-સંરક્ષિત PDF સ્ટેટમેન્ટ ખોલવા વપરાતો પાસવર્ડ. એન્ક્રિપ્ટેડ સાચવવામાં આવે છે.",
     "lastIntegrationDateHelp": "આગામી સિંક્રનાઇઝેશન શરૂઆતની તારીખ સેટ કરવા માટે આ તારીખ જાતે બદલો"
   },
+  "bankClearanceModule": {
+    "bankAccountHelp": "સમાધાન કરવા માટે બેંક ખાતું પસંદ કરો.",
+    "getPaymentEntries": "પેમેન્ટ એન્ટ્રીઝ મેળવો",
+    "updateClearanceDate": "ક્લિયરન્સ તારીખ અપડેટ કરો",
+    "messageTitle": "સંદેશ (Message)",
+    "accountMandatoryMsg": "પેમેન્ટ એન્ટ્રીઝ મેળવવા માટે Account ફરજિયાત છે",
+    "datesMandatoryMsg": "From Date અને To Date ફરજિયાત છે",
+    "clearanceUpdatedMsg": "ક્લિયરન્સ તારીખ અપડેટ થઈ ગઈ છે"
+  },
   "bankingModule": {
     "themeSystem": "સિસ્ટમ",
     "sameDay": "તે જ દિવસે",

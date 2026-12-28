@@ -2221,7 +2221,16 @@ const ERP_TERM_TRANSLATIONS = {
   'Branch Code': { gu: 'બ્રાન્ચ કોડ', hi: 'शाखा कोड' },
   'Address and Contact': { gu: 'સરનામું અને સંપર્ક', hi: 'पता और संपर्क' },
   'Account Details': { gu: 'ખાતાની વિગતો', hi: 'खाते का विवरण' },
-  'Party Details': { gu: 'પાર્ટી વિગતો', hi: 'पार्टी विवरण' }
+  'Party Details': { gu: 'પાર્ટી વિગતો', hi: 'पार्टी विवरण' },
+  'Include Reconciled Entries': { gu: 'રિકન્સાઇલ્ડ એન્ટ્રીઝ સામેલ કરો', hi: 'समाधित प्रविष्टियाँ शामिल करें' },
+  'Include POS Transactions': { gu: 'POS વ્યવહારો સામેલ કરો', hi: 'POS लेनदेन शामिल करें' },
+  'Payment Entries': { gu: 'પેમેન્ટ એન્ટ્રીઝ', hi: 'भुगतान प्रविष्टियाँ' },
+  'Bank Clearance Detail': { gu: 'બેંક ક્લિયરન્સ વિગત', hi: 'बैंक क्लियरेंस विवरण' },
+  'Payment Document': { gu: 'પેમેન્ટ દસ્તાવેજ', hi: 'भुगतान दस्तावेज़' },
+  'Against Account': { gu: 'અગેઇન્સ્ટ ખાતું', hi: 'प्रति खाता' },
+  'Cheque Number': { gu: 'ચેક નંબર', hi: 'चेक संख्या' },
+  'Cheque Date': { gu: 'ચેક તારીખ', hi: 'चेक तिथि' },
+  'Clearance Date': { gu: 'ક્લિયરન્સ તારીખ', hi: 'क्लियरेंस तिथि' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

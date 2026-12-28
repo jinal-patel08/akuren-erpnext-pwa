@@ -1399,6 +1399,15 @@
     "statementPasswordHelp": "Password used to open password-protected PDF statements for this account. Stored encrypted.",
     "lastIntegrationDateHelp": "Change this date manually to setup the next synchronization start date"
   },
+  "bankClearanceModule": {
+    "bankAccountHelp": "Select the Bank Account to reconcile.",
+    "getPaymentEntries": "Get Payment Entries",
+    "updateClearanceDate": "Update Clearance Date",
+    "messageTitle": "Message",
+    "accountMandatoryMsg": "Account is mandatory to get payment entries",
+    "datesMandatoryMsg": "From Date and To Date are Mandatory",
+    "clearanceUpdatedMsg": "Clearance Date updated"
+  },
   "bankingModule": {
     "themeSystem": "System",
     "sameDay": "Same day",

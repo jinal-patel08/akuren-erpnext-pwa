@@ -1399,6 +1399,15 @@
     "statementPasswordHelp": "इस खाते के पासवर्ड-सुरक्षित PDF स्टेटमेंट खोलने के लिए उपयोग किया जाने वाला पासवर्ड। एन्क्रिप्टेड संग्रहीत।",
     "lastIntegrationDateHelp": "अगली सिंक्रनाइज़ेशन प्रारंभ तिथि सेट करने के लिए यह तिथि मैन्युअल रूप से बदलें"
   },
+  "bankClearanceModule": {
+    "bankAccountHelp": "समाधान करने के लिए बैंक खाता चुनें।",
+    "getPaymentEntries": "भुगतान प्रविष्टियाँ प्राप्त करें",
+    "updateClearanceDate": "क्लियरेंस तिथि अपडेट करें",
+    "messageTitle": "संदेश (Message)",
+    "accountMandatoryMsg": "भुगतान प्रविष्टियाँ प्राप्त करने के लिए Account अनिवार्य है",
+    "datesMandatoryMsg": "From Date और To Date अनिवार्य हैं",
+    "clearanceUpdatedMsg": "क्लियरेंस तिथि अपडेट हो गई है"
+  },
   "bankingModule": {
     "themeSystem": "सिस्टम",
     "sameDay": "उसी दिन",

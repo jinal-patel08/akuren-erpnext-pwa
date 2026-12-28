@@ -219,6 +219,17 @@ export function AddMultipleRowsModal({
   );
 }
 
+const BANK_CLEARANCE_DETAIL_FIELDS = [
+  { fieldname: 'payment_document', label: 'Payment Document', fieldtype: 'Link', options: 'DocType' },
+  { fieldname: 'payment_entry', label: 'Payment Entry', fieldtype: 'Dynamic Link', options: 'payment_document', in_list_view: 1 },
+  { fieldname: 'against_account', label: 'Against Account', fieldtype: 'Data', in_list_view: 1 },
+  { fieldname: 'amount', label: 'Amount', fieldtype: 'Data', in_list_view: 1 },
+  { fieldname: 'posting_date', label: 'Posting Date', fieldtype: 'Date' },
+  { fieldname: 'cheque_number', label: 'Cheque Number', fieldtype: 'Data', in_list_view: 1 },
+  { fieldname: 'cheque_date', label: 'Cheque Date', fieldtype: 'Date', in_list_view: 1 },
+  { fieldname: 'clearance_date', label: 'Clearance Date', fieldtype: 'Date', in_list_view: 1 },
+];
+
 export default function GridImportModal({
   isOpen,
   doctype,
@@ -238,11 +249,16 @@ export default function GridImportModal({
   );
 
   const importableFields = useMemo(() => {
-    const raw = (childMeta?.fields || []).filter(
+    const rawList =
+      childMeta?.fields?.length > 0
+        ? childMeta.fields
+        : tableField?.options === 'Bank Clearance Detail'
+        ? BANK_CLEARANCE_DETAIL_FIELDS
+        : [];
+    return rawList.filter(
       (f) => f?.fieldname && !IGNORED_FIELD_TYPES.has(f.fieldtype) && !f.hidden
     );
-    return raw;
-  }, [childMeta]);
+  }, [childMeta, tableField?.options]);
 
   const [view, setView] = useState('source'); // 'source' | 'template' | 'mapping'
   const [importType, setImportType] = useState('Insert New Records');
@@ -751,11 +767,11 @@ export default function GridImportModal({
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, flexWrap: 'wrap', gap: 6 }}>
               <label className="form-label" style={{ marginBottom: 0 }}>
                 {t('gridImport.selectColumns')}
               </label>
-              <div style={{ display: 'flex', gap: 6 }}>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
@@ -766,12 +782,25 @@ export default function GridImportModal({
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
+                  onClick={() => setTplSelectedCols(importableFields.filter((f) => f.reqd).map((f) => f.fieldname))}
+                >
+                  {t('listTools.selectMandatory')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
                   onClick={() => setTplSelectedCols([])}
                 >
                   {t('gridImport.unselectAll')}
                 </button>
               </div>
             </div>
+
+            {tableField?.options && (
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)', marginTop: 4 }}>
+                {translateErpLabel(tableField.options, i18n.language)}
+              </div>
+            )}
 
             <div className="grid-multi-list" style={{ maxHeight: 220 }}>
               {importableFields.map((cf) => {

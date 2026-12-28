@@ -1003,6 +1003,12 @@ function getGridTableConfig(doctype, field) {
   ) {
     return { isGrid: true, hasUpload: false, hasMultiple: false };
   }
+  if (
+    doctype === 'Bank Clearance' &&
+    (field?.fieldname === 'payment_entries' || normalizeLabelText(field?.label) === 'payment entries')
+  ) {
+    return { isGrid: true, hasUpload: true, hasMultiple: false };
+  }
   if (field?.isGridTable || (ITEMS_MODULE_DOCTYPES.has(doctype) && ITEMS_CHILD_TABLE_COLUMNS[field?.fieldname])) {
     return { isGrid: true, hasUpload: false, hasMultiple: false, hasClearTable: Boolean(field?.hasClearTable) };
   }
@@ -1163,6 +1169,7 @@ function DocFormPageInner({ isSingleMode = false }) {
   const [roleViewOpen, setRoleViewOpen] = useState(false);
   const [roleActionOpen, setRoleActionOpen] = useState(false);
   const [singleMoreOpen, setSingleMoreOpen] = useState(false);
+  const [bankClearanceMsg, setBankClearanceMsg] = useState('');
   const [undoStack, setUndoStack] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
   const [jumpModalOpen, setJumpModalOpen] = useState(false);
@@ -1367,7 +1374,24 @@ function DocFormPageInner({ isSingleMode = false }) {
         setAttachments([]);
       } else {
         const loaded = await getDoc(doctype, docName);
-        setDoc(loaded || {});
+        if (doctype === 'Bank Clearance') {
+          const now = new Date();
+          const mStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+          const endDateObj = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+          const mEnd = `${endDateObj.getFullYear()}-${String(endDateObj.getMonth() + 1).padStart(2, '0')}-${String(endDateObj.getDate()).padStart(2, '0')}`;
+          setDoc({
+            ...(loaded || {}),
+            doctype: 'Bank Clearance',
+            name: 'Bank Clearance',
+            from_date: loaded?.from_date || mStart,
+            to_date: loaded?.to_date || mEnd,
+            include_reconciled_entries: Number(loaded?.include_reconciled_entries || 0),
+            include_pos_transactions: Number(loaded?.include_pos_transactions || 0),
+            payment_entries: Array.isArray(loaded?.payment_entries) ? loaded.payment_entries : [],
+          });
+        } else {
+          setDoc(loaded || {});
+        }
         if (!dtMeta?.issingle || ['System Settings', 'Global Defaults'].includes(doctype)) {
           const targetName = dtMeta?.issingle ? doctype : docName;
           const [files, cmts] = await Promise.all([
@@ -1903,6 +1927,82 @@ function DocFormPageInner({ isSingleMode = false }) {
       });
       return withSalesDocTotals(prev, tableField.fieldname, [...existing, ...prepared]);
     });
+  };
+
+  const handleBankClearanceGetEntries = async () => {
+    setError('');
+    setSuccess('');
+    if (!String(doc.account || '').trim()) {
+      setBankClearanceMsg(t('bankClearanceModule.accountMandatoryMsg'));
+      return;
+    }
+    if (!doc.from_date || !doc.to_date) {
+      setBankClearanceMsg(t('bankClearanceModule.datesMandatoryMsg'));
+      return;
+    }
+    setSaving(true);
+    try {
+      const payloadDoc = {
+        doctype: 'Bank Clearance',
+        name: 'Bank Clearance',
+        account: doc.account,
+        account_currency: doc.account_currency || 'INR',
+        from_date: doc.from_date,
+        to_date: doc.to_date,
+        bank_account: doc.bank_account || '',
+        include_reconciled_entries: Number(doc.include_reconciled_entries || 0),
+        include_pos_transactions: Number(doc.include_pos_transactions || 0),
+        payment_entries: Array.isArray(doc.payment_entries) ? doc.payment_entries : [],
+      };
+      const res = await apiRequest('/api/method/run_doc_method', {
+        method: 'POST',
+        body: {
+          docs: payloadDoc,
+          method: 'get_payment_entries',
+        },
+      });
+      const nextDoc = res?.docs?.[0];
+      if (nextDoc) {
+        setDoc((prev) => ({
+          ...prev,
+          payment_entries: Array.isArray(nextDoc.payment_entries) ? nextDoc.payment_entries : [],
+        }));
+      }
+    } catch (err) {
+      if (err?.message) {
+        setBankClearanceMsg(err.message);
+      } else {
+        setError(t('common.loadError'));
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleBankClearanceUpdateDates = async () => {
+    setError('');
+    setSuccess('');
+    setSaving(true);
+    try {
+      const payloadDoc = {
+        doctype: 'Bank Clearance',
+        name: 'Bank Clearance',
+        ...doc,
+      };
+      await apiRequest('/api/method/run_doc_method', {
+        method: 'POST',
+        body: {
+          docs: payloadDoc,
+          method: 'update_clearance_date',
+        },
+      });
+      setSuccess(t('bankClearanceModule.clearanceUpdatedMsg'));
+      await handleBankClearanceGetEntries();
+    } catch (err) {
+      setBankClearanceMsg(err?.message || t('common.saveError'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const applyImportedGridRows = (tableField, importedRows, importType) => {
@@ -3329,6 +3429,9 @@ function DocFormPageInner({ isSingleMode = false }) {
               </strong>
               {badge && <span className={`badge ${badge.className}`}>{t(badge.labelKey)}</span>}
               {!isSingle && isNew && <span className="badge badge-warning">{t('desk.notSaved')}</span>}
+              {doctype === 'Bank Clearance' && (
+                <span className="badge badge-warning">{t('desk.notSaved')}</span>
+              )}
               {doctype === 'Letter Head' && !isNew && (
                 <span className={`dlv-status-pill ${!Number(doc.disabled) ? 'enabled' : 'disabled'}`}>
                   {!Number(doc.disabled) ? t('common.enabled') : t('common.disabled')}
@@ -3794,7 +3897,34 @@ function DocFormPageInner({ isSingleMode = false }) {
                 </>
               )}
 
-              {!isSubmitted && !isCancelled && (
+              {doctype === 'Bank Clearance' && (
+                <>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${
+                      Array.isArray(doc.payment_entries) && doc.payment_entries.length > 0
+                        ? 'btn-secondary'
+                        : 'btn-primary'
+                    }`}
+                    disabled={saving}
+                    onClick={handleBankClearanceGetEntries}
+                  >
+                    <span>{t('bankClearanceModule.getPaymentEntries')}</span>
+                  </button>
+                  {Array.isArray(doc.payment_entries) && doc.payment_entries.length > 0 && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={saving}
+                      onClick={handleBankClearanceUpdateDates}
+                    >
+                      <span>{t('bankClearanceModule.updateClearanceDate')}</span>
+                    </button>
+                  )}
+                </>
+              )}
+
+              {!isSubmitted && !isCancelled && doctype !== 'Bank Clearance' && (
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
@@ -5131,7 +5261,14 @@ Details
         doctype={doctype}
         docname={doc.name || ''}
         tableField={gridImportField}
-        childMeta={gridImportField ? childMetas[gridImportField.options] : null}
+        childMeta={
+          gridImportField
+            ? childMetas[gridImportField.options] ||
+              (gridImportField.options === 'Bank Clearance Detail'
+                ? { name: 'Bank Clearance Detail', fields: [] }
+                : null)
+            : null
+        }
         existingRows={
           gridImportField && Array.isArray(doc[gridImportField.fieldname])
             ? doc[gridImportField.fieldname]
@@ -5351,6 +5488,50 @@ Details
           </div>
         );
       })()}
+
+      {bankClearanceMsg && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setBankClearanceMsg('')}
+        >
+          <div
+            className="erp-card modal-card"
+            style={{ maxWidth: 460, width: '92vw', padding: 0, overflow: 'hidden' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className="row-between"
+              style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-color)' }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: '50%',
+                    background: '#dc2626',
+                    display: 'inline-block',
+                  }}
+                />
+                <strong style={{ fontSize: 14 }}>{t('bankClearanceModule.messageTitle')}</strong>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setBankClearanceMsg('')}
+                aria-label={t('common.close')}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div style={{ padding: '16px', fontSize: 13.5, color: 'var(--text-secondary)' }}>
+              {bankClearanceMsg}
+            </div>
+          </div>
+        </div>
+      )}
 
       <BarcodeScannerModal
         isOpen={scannerOpen}

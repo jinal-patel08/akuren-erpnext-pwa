@@ -32,6 +32,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'System Settings',
   'Global Defaults',
   'Journal Entry',
+  'Bank Clearance',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -151,6 +152,14 @@ export const ITEMS_CHILD_TABLE_COLUMNS = {
     { fieldname: 'link_doctype', label: 'Link Document Type', fieldtype: 'Link', options: 'DocType', reqd: 1 },
     { fieldname: 'link_name', label: 'Link Name', fieldtype: 'Dynamic Link', options: 'link_doctype', reqd: 1 },
     { fieldname: 'link_title', label: 'Link Title', fieldtype: 'Data', read_only: 1 },
+  ],
+  payment_entries: [
+    { fieldname: 'payment_entry', label: 'Payment Entry', fieldtype: 'Dynamic Link', options: 'payment_document', read_only: 1 },
+    { fieldname: 'against_account', label: 'Against Account', fieldtype: 'Data', read_only: 1 },
+    { fieldname: 'amount', label: 'Amount', fieldtype: 'Data', read_only: 1 },
+    { fieldname: 'cheque_number', label: 'Cheque Number', fieldtype: 'Data', read_only: 1 },
+    { fieldname: 'cheque_date', label: 'Cheque Date', fieldtype: 'Date', read_only: 1 },
+    { fieldname: 'clearance_date', label: 'Clearance Date', fieldtype: 'Date' },
   ],
 };
 
@@ -3691,6 +3700,47 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Bank Clearance') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            left: [
+              { fieldname: 'account', label: 'Account', fieldtype: 'Link', options: 'Account', reqd: 1 },
+              { fieldname: 'from_date', label: 'From Date', fieldtype: 'Date', reqd: 1 },
+              { fieldname: 'to_date', label: 'To Date', fieldtype: 'Date', reqd: 1 },
+            ],
+            right: [
+              {
+                fieldname: 'bank_account',
+                label: 'Bank Account',
+                fieldtype: 'Link',
+                options: 'Bank Account',
+                helperKey: 'bankClearanceModule.bankAccountHelp',
+              },
+              { fieldname: 'include_reconciled_entries', label: 'Include Reconciled Entries', fieldtype: 'Check' },
+              { fieldname: 'include_pos_transactions', label: 'Include POS Transactions', fieldtype: 'Check' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            top: [
+              {
+                fieldname: 'payment_entries',
+                label: 'Payment Entries',
+                fieldtype: 'Table',
+                options: 'Bank Clearance Detail',
+                isGridTable: true,
+                hasUpload: true,
+              },
             ],
           }, metaFields),
         ],

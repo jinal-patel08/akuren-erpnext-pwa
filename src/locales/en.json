@@ -1413,6 +1413,10 @@
     "emptySubtitle": "The taxes and charges, like shipping or insurance, to add to sales.",
     "taxesTableNote": "* Will be calculated in the transaction."
   },
+  "purchaseTaxTemplateModule": {
+    "emptyTitle": "No Purchase Taxes and Charges Template created",
+    "emptySubtitle": "The taxes and charges, like shipping or insurance, to add to purchases."
+  },
   "bankingModule": {
     "themeSystem": "System",
     "sameDay": "Same day",

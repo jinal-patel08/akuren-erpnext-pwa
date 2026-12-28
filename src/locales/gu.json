@@ -1413,6 +1413,10 @@
     "emptySubtitle": "વેચાણમાં ઉમેરવા માટેના કર અને શુલ્ક, જેમ કે શિપિંગ અથવા વીમો.",
     "taxesTableNote": "* વ્યવહારમાં ગણતરી કરવામાં આવશે."
   },
+  "purchaseTaxTemplateModule": {
+    "emptyTitle": "કોઈ Purchase Taxes and Charges Template બનાવેલ નથી",
+    "emptySubtitle": "ખરીદીમાં ઉમેરવા માટેના કર અને શુલ્ક, જેમ કે શિપિંગ અથવા વીમો."
+  },
   "bankingModule": {
     "themeSystem": "સિસ્ટમ",
     "sameDay": "તે જ દિવસે",

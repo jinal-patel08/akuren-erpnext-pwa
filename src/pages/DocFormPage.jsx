@@ -205,7 +205,7 @@ function isPriceScheduleTable(doctype, field) {
 }
 
 function isSalesTaxesTable(doctype, field) {
-  if (!['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Sales Taxes and Charges Template'].includes(doctype) || !field) return false;
+  if (!['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template'].includes(doctype) || !field) return false;
   return (
     field.fieldname === 'taxes' ||
     field.options === 'Sales Taxes and Charges' ||
@@ -992,7 +992,7 @@ function getGridTableConfig(doctype, field) {
   if (isPaymentScheduleTable(doctype, field)) {
     return { isGrid: true, hasUpload: false, hasMultiple: false };
   }
-  if (['Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Sales Taxes and Charges Template'].includes(doctype) && isSalesTaxesTable(doctype, field)) {
+  if (['Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template'].includes(doctype) && isSalesTaxesTable(doctype, field)) {
     return { isGrid: true, hasUpload: false, hasMultiple: false };
   }
   if (
@@ -1316,7 +1316,7 @@ function DocFormPageInner({ isSingleMode = false }) {
               initial[k] = v;
             }
           });
-          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
+          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
             initial.company = defaultCompanyRef.current;
           }
         }
@@ -2771,7 +2771,7 @@ function DocFormPageInner({ isSingleMode = false }) {
         const picked = customGridCols[tableField.fieldname];
         return pool.filter((cf) => picked.includes(cf.fieldname));
       }
-      if (doctype === 'Sales Invoice' || doctype === 'Purchase Invoice' || doctype === 'Payment Entry' || doctype === 'Sales Taxes and Charges Template') {
+      if (doctype === 'Sales Invoice' || doctype === 'Purchase Invoice' || doctype === 'Payment Entry' || doctype === 'Sales Taxes and Charges Template' || doctype === 'Purchase Taxes and Charges Template') {
         const siTaxOrder = ['charge_type', 'account_head', 'rate', 'net_amount', 'tax_amount', 'total'];
         const ordered = [];
         siTaxOrder.forEach((fn) => {
@@ -2779,6 +2779,16 @@ function DocFormPageInner({ isSingleMode = false }) {
           if (found) ordered.push(found);
         });
         if (ordered.length > 0) return ordered;
+        if (doctype === 'Sales Taxes and Charges Template' || doctype === 'Purchase Taxes and Charges Template') {
+          return [
+            { fieldname: 'charge_type', label: 'Type', fieldtype: 'Select', reqd: 1, options: '\nActual\nOn Net Total\nOn Previous Row Amount\nOn Previous Row Total\nOn Item Quantity' },
+            { fieldname: 'account_head', label: 'Account Head', fieldtype: 'Link', options: 'Account', reqd: 1 },
+            { fieldname: 'rate', label: 'Tax Rate', fieldtype: 'Float' },
+            { fieldname: 'net_amount', label: 'Net Amount', fieldtype: 'Currency', read_only: 1 },
+            { fieldname: 'tax_amount', label: 'Amount', fieldtype: 'Currency' },
+            { fieldname: 'total', label: 'Total', fieldtype: 'Currency', read_only: 1 },
+          ];
+        }
       }
       const cols = pool.filter((cf) => cf.in_list_view || cf.reqd).slice(0, 5);
       if (!cols.some((c) => c.fieldname === 'total')) {

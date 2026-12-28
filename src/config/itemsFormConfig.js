@@ -34,6 +34,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Journal Entry',
   'Bank Clearance',
   'Sales Taxes and Charges Template',
+  'Purchase Taxes and Charges Template',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -229,7 +230,10 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       auto_err_frequency: 'Daily',
     };
   }
-  if (doctype === 'Sales Taxes and Charges Template') {
+  if (
+    doctype === 'Sales Taxes and Charges Template' ||
+    doctype === 'Purchase Taxes and Charges Template'
+  ) {
     return {
       is_default: 0,
       disabled: 0,
@@ -3715,7 +3719,11 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
     ];
   }
 
-  if (doctype === 'Sales Taxes and Charges Template') {
+  if (
+    doctype === 'Sales Taxes and Charges Template' ||
+    doctype === 'Purchase Taxes and Charges Template'
+  ) {
+    const isPurchaseTaxTemplate = doctype === 'Purchase Taxes and Charges Template';
     return [
       {
         label: 'Details',
@@ -3736,11 +3744,11 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
             top: [
               {
                 fieldname: 'taxes',
-                label: 'Sales Taxes and Charges',
+                label: isPurchaseTaxTemplate ? 'Purchase Taxes and Charges' : 'Sales Taxes and Charges',
                 fieldtype: 'Table',
-                options: 'Sales Taxes and Charges',
+                options: isPurchaseTaxTemplate ? 'Purchase Taxes and Charges' : 'Sales Taxes and Charges',
                 isGridTable: true,
-                subtitleKey: 'salesTaxTemplateModule.taxesTableNote',
+                subtitleKey: isPurchaseTaxTemplate ? '' : 'salesTaxTemplateModule.taxesTableNote',
               },
             ],
           }, metaFields),

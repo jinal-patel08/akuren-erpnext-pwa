@@ -662,7 +662,10 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
-    if (doctype === 'Sales Taxes and Charges Template') {
+    if (
+      doctype === 'Sales Taxes and Charges Template' ||
+      doctype === 'Purchase Taxes and Charges Template'
+    ) {
       const stOrder = [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
         { fieldname: 'title', label: 'Title', fieldtype: 'Data' },
@@ -1070,7 +1073,14 @@ export default function ListFilterBar({
       });
       return list;
     }
-    if (doctype === 'Sales Taxes and Charges Template') {
+    if (
+      doctype === 'Sales Taxes and Charges Template' ||
+      doctype === 'Purchase Taxes and Charges Template'
+    ) {
+      const childGroupName =
+        doctype === 'Purchase Taxes and Charges Template'
+          ? 'Purchase Taxes and Charges'
+          : 'Sales Taxes and Charges';
       return [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
         { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
@@ -1086,27 +1096,27 @@ export default function ListFilterBar({
         { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
         { fieldname: 'tax_category', label: 'Tax Category', fieldtype: 'Link', options: 'Tax Category' },
         { fieldname: 'title', label: 'Title', fieldtype: 'Data' },
-        { fieldname: 'account_currency', label: 'Account Currency', fieldtype: 'Link', options: 'Currency', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'account_head', label: 'Account Head', fieldtype: 'Link', options: 'Account', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'tax_amount', label: 'Amount', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'base_tax_amount', label: 'Amount (Company Currency)', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'included_in_paid_amount', label: 'Considered In Paid Amount', fieldtype: 'Check', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'cost_center', label: 'Cost Center', fieldtype: 'Link', options: 'Cost Center', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'description', label: 'Description', fieldtype: 'Data', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'dont_recompute_tax', label: "Don't Recompute Tax", fieldtype: 'Check', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'is_tax_withholding_account', label: 'Is Tax Withholding Account', fieldtype: 'Check', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'included_in_print_rate', label: 'Is this Tax included in Basic Rate?', fieldtype: 'Check', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'net_amount', label: 'Net Amount', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'base_net_amount', label: 'Net Amount (Company Currency)', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'project', label: 'Project', fieldtype: 'Link', options: 'Project', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'row_id', label: 'Reference Row #', fieldtype: 'Data', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'set_by_item_tax_template', label: 'Set by Item Tax Template', fieldtype: 'Check', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'tax_amount_after_discount_amount', label: 'Tax Amount After Discount Amount', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'base_tax_amount_after_discount_amount', label: 'Tax Amount After Discount Amount (Company Currency)', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'rate', label: 'Tax Rate', fieldtype: 'Float', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'total', label: 'Total', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'base_total', label: 'Total (Company Currency)', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
-        { fieldname: 'charge_type', label: 'Type', fieldtype: 'Select', options: '\nActual\nOn Net Total\nOn Previous Row Amount\nOn Previous Row Total\nOn Item Quantity', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'account_currency', label: 'Account Currency', fieldtype: 'Link', options: 'Currency', groupName: childGroupName },
+        { fieldname: 'account_head', label: 'Account Head', fieldtype: 'Link', options: 'Account', groupName: childGroupName },
+        { fieldname: 'tax_amount', label: 'Amount', fieldtype: 'Currency', groupName: childGroupName },
+        { fieldname: 'base_tax_amount', label: 'Amount (Company Currency)', fieldtype: 'Currency', groupName: childGroupName },
+        { fieldname: 'included_in_paid_amount', label: 'Considered In Paid Amount', fieldtype: 'Check', groupName: childGroupName },
+        { fieldname: 'cost_center', label: 'Cost Center', fieldtype: 'Link', options: 'Cost Center', groupName: childGroupName },
+        { fieldname: 'description', label: 'Description', fieldtype: 'Data', groupName: childGroupName },
+        { fieldname: 'dont_recompute_tax', label: "Don't Recompute Tax", fieldtype: 'Check', groupName: childGroupName },
+        { fieldname: 'is_tax_withholding_account', label: 'Is Tax Withholding Account', fieldtype: 'Check', groupName: childGroupName },
+        { fieldname: 'included_in_print_rate', label: 'Is this Tax included in Basic Rate?', fieldtype: 'Check', groupName: childGroupName },
+        { fieldname: 'net_amount', label: 'Net Amount', fieldtype: 'Currency', groupName: childGroupName },
+        { fieldname: 'base_net_amount', label: 'Net Amount (Company Currency)', fieldtype: 'Currency', groupName: childGroupName },
+        { fieldname: 'project', label: 'Project', fieldtype: 'Link', options: 'Project', groupName: childGroupName },
+        { fieldname: 'row_id', label: 'Reference Row #', fieldtype: 'Data', groupName: childGroupName },
+        { fieldname: 'set_by_item_tax_template', label: 'Set by Item Tax Template', fieldtype: 'Check', groupName: childGroupName },
+        { fieldname: 'tax_amount_after_discount_amount', label: 'Tax Amount After Discount Amount', fieldtype: 'Currency', groupName: childGroupName },
+        { fieldname: 'base_tax_amount_after_discount_amount', label: 'Tax Amount After Discount Amount (Company Currency)', fieldtype: 'Currency', groupName: childGroupName },
+        { fieldname: 'rate', label: 'Tax Rate', fieldtype: 'Float', groupName: childGroupName },
+        { fieldname: 'total', label: 'Total', fieldtype: 'Currency', groupName: childGroupName },
+        { fieldname: 'base_total', label: 'Total (Company Currency)', fieldtype: 'Currency', groupName: childGroupName },
+        { fieldname: 'charge_type', label: 'Type', fieldtype: 'Select', options: '\nActual\nOn Net Total\nOn Previous Row Amount\nOn Previous Row Total\nOn Item Quantity', groupName: childGroupName },
       ];
     }
     if (doctype === 'Bank Account') {
@@ -1150,6 +1160,18 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Purchase Taxes and Charges Template') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'title', label: translateErpLabel('Title', i18n.language), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'is_default', label: translateErpLabel('Default', i18n.language), translated: true },
+        { fieldname: 'disabled', label: translateErpLabel('Disabled', i18n.language), translated: true },
+        { fieldname: 'company', label: translateErpLabel('Company', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Sales Taxes and Charges Template') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

@@ -2206,7 +2206,22 @@ const ERP_TERM_TRANSLATIONS = {
   'Payable Account': { gu: 'દેવું ખાતું', hi: 'देय खाता' },
   'Group By Supplier': { gu: 'સપ્લાયર મુજબ જૂથ બનાવો', hi: 'आपूर्तिकर्ता के अनुसार समूहित करें' },
   'Handle Employee Advances': { gu: 'કર્મચારી એડવાન્સ સંભાળો', hi: 'कर्मचारी अग्रिम संभालें' },
-  'Show GL Balance': { gu: 'GL બેલેન્સ બતાવો', hi: 'GL शेष दिखाएं' }
+  'Show GL Balance': { gu: 'GL બેલેન્સ બતાવો', hi: 'GL शेष दिखाएं' },
+  'Account Name': { gu: 'ખાતાનું નામ', hi: 'खाते का नाम' },
+  'Is Company Account': { gu: 'કંપનીનું ખાતું છે', hi: 'कंपनी का खाता है' },
+  'Is Default Account': { gu: 'ડિફોલ્ટ ખાતું છે', hi: 'डिफ़ॉल्ट खाता है' },
+  'Is Credit Card': { gu: 'ક્રેડિટ કાર્ડ છે', hi: 'क्रेडिट कार्ड है' },
+  'IBAN': { gu: 'IBAN', hi: 'IBAN' },
+  'Bank Account No': { gu: 'બેંક ખાતા નંબર', hi: 'बैंक खाता संख्या' },
+  'Statement PDF Password': { gu: 'સ્ટેટમેન્ટ PDF પાસવર્ડ', hi: 'स्टेटमेंट PDF पासवर्ड' },
+  'Integration Details': { gu: 'ઇન્ટિગ્રેશન વિગતો', hi: 'एकीकरण विवरण' },
+  'Integration ID': { gu: 'ઇન્ટિગ્રેશન ID', hi: 'एकीकरण ID' },
+  'Last Integration Date': { gu: 'છેલ્લી ઇન્ટિગ્રેશન તારીખ', hi: 'अंतिम एकीकरण तिथि' },
+  'Mask': { gu: 'માસ્ક', hi: 'मास्क' },
+  'Branch Code': { gu: 'બ્રાન્ચ કોડ', hi: 'शाखा कोड' },
+  'Address and Contact': { gu: 'સરનામું અને સંપર્ક', hi: 'पता और संपर्क' },
+  'Account Details': { gu: 'ખાતાની વિગતો', hi: 'खाते का विवरण' },
+  'Party Details': { gu: 'પાર્ટી વિગતો', hi: 'पार्टी विवरण' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

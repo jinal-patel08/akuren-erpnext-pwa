@@ -467,6 +467,18 @@ export default function ListFilterBar({
         return fromMeta ? { ...fromMeta, ...fallback } : fallback;
       });
     }
+    if (doctype === 'Bank Account') {
+      const baOrder = [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
+        { fieldname: 'account_name', label: 'Account Name', fieldtype: 'Data' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+      ];
+      return baOrder.map((fallback) => {
+        if (fallback.fieldname === 'name') return fallback;
+        const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
+        return fromMeta ? { ...fromMeta, ...fallback } : fallback;
+      });
+    }
     if (doctype === 'Journal Entry') {
       const jeOrder = [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
@@ -1523,6 +1535,30 @@ export default function ListFilterBar({
         { fieldname: 'received_amount', label: 'Received Amount' },
       ];
       extraPaymentEntrySorts.forEach(({ fieldname, label }) => {
+        if (seen.has(fieldname)) return;
+        seen.add(fieldname);
+        base.push({
+          fieldname,
+          label: translateErpLabel(label, i18n.language),
+          translated: true,
+        });
+      });
+    }
+
+    if (doctype === 'Bank Account') {
+      const extraBankAccountSorts = [
+        { fieldname: 'account_name', label: 'Account Name' },
+        { fieldname: 'company', label: 'Company' },
+        { fieldname: 'account', label: 'Company Account' },
+        { fieldname: 'bank', label: 'Bank' },
+        { fieldname: 'account_type', label: 'Account Type' },
+        { fieldname: 'account_subtype', label: 'Account Subtype' },
+        { fieldname: 'is_company_account', label: 'Is Company Account' },
+        { fieldname: 'is_default', label: 'Is Default Account' },
+        { fieldname: 'is_credit_card', label: 'Is Credit Card' },
+        { fieldname: 'disabled', label: 'Disabled' },
+      ];
+      extraBankAccountSorts.forEach(({ fieldname, label }) => {
         if (seen.has(fieldname)) return;
         seen.add(fieldname);
         base.push({

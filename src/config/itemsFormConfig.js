@@ -3698,5 +3698,86 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
     ];
   }
 
+  if (doctype === 'Bank Account') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            left: [
+              { fieldname: 'account_name', label: 'Account Name', fieldtype: 'Data', reqd: 1 },
+              {
+                fieldname: 'account',
+                label: 'Company Account',
+                fieldtype: 'Link',
+                options: 'Account',
+                showWhenCheckedField: 'is_company_account',
+              },
+              { fieldname: 'bank', label: 'Bank', fieldtype: 'Link', options: 'Bank', reqd: 1 },
+              { fieldname: 'account_type', label: 'Account Type', fieldtype: 'Link', options: 'Bank Account Type' },
+              { fieldname: 'account_subtype', label: 'Account Subtype', fieldtype: 'Link', options: 'Bank Account Subtype' },
+            ],
+            right: [
+              { fieldname: 'is_default', label: 'Is Default Account', fieldtype: 'Check' },
+              { fieldname: 'is_company_account', label: 'Is Company Account', fieldtype: 'Check' },
+              {
+                fieldname: 'company',
+                label: 'Company',
+                fieldtype: 'Link',
+                options: 'Company',
+                showWhenCheckedField: 'is_company_account',
+              },
+              { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
+              { fieldname: 'is_credit_card', label: 'Is Credit Card', fieldtype: 'Check' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Party Details',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'party_type', label: 'Party Type', fieldtype: 'Link', options: 'DocType' },
+              { fieldname: 'party', label: 'Party', fieldtype: 'Dynamic Link', options: 'party_type' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Account Details',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'iban', label: 'IBAN', fieldtype: 'Data' },
+            ],
+            right: [
+              { fieldname: 'bank_account_no', label: 'Bank Account No', fieldtype: 'Data' },
+              { fieldname: 'statement_password', label: 'Statement PDF Password', fieldtype: 'Password' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Address and Contact',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'address_html', label: 'Address HTML', fieldtype: 'HTML' },
+            ],
+            right: [
+              { fieldname: 'contact_html', label: 'Contact HTML', fieldtype: 'HTML' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Integration Details',
+            collapsible: true,
+            twoColLayout: true,
+            left: [
+              { fieldname: 'integration_id', label: 'Integration ID', fieldtype: 'Data' },
+              { fieldname: 'last_integration_date', label: 'Last Integration Date', fieldtype: 'Date' },
+            ],
+            right: [
+              { fieldname: 'mask', label: 'Mask', fieldtype: 'Data' },
+              { fieldname: 'branch_code', label: 'Branch Code', fieldtype: 'Data' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
   return metaDerivedTabs;
 }

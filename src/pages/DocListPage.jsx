@@ -6,6 +6,7 @@ import {
   CalendarOff,
   ChevronDown,
   Code,
+  CreditCard,
   Download,
   ExternalLink,
   FileText,
@@ -204,6 +205,32 @@ export default function DocListPage() {
         { id: 'user-init-type', fieldname: 'user_type', op: '=', value: 'System User', valueTo: '' },
         { id: 'user-init-enabled', fieldname: 'enabled', op: '=', value: '1', valueTo: '' },
       ]);
+    } else if (doctype === 'Bank Account' && !location.state?.advFilters && searchParams.toString() !== '') {
+      const nextStd = {};
+      const nextAdv = [];
+      const paramCompany = searchParams.get('company');
+      const paramIsCompany = searchParams.get('is_company_account');
+      if (paramCompany) {
+        nextStd.company = { value: paramCompany, op: '=' };
+        nextAdv.push({
+          id: 'bank-init-company',
+          fieldname: 'company',
+          op: '=',
+          value: paramCompany,
+          valueTo: '',
+        });
+      }
+      if (paramIsCompany !== null && paramIsCompany !== '') {
+        nextAdv.push({
+          id: 'bank-init-is-company',
+          fieldname: 'is_company_account',
+          op: '=',
+          value: paramIsCompany,
+          valueTo: '',
+        });
+      }
+      setStdValues(nextStd);
+      setAdvFilters(nextAdv);
     } else {
       setStdValues(navStd);
       setAdvFilters(navAdv);
@@ -257,11 +284,12 @@ export default function DocListPage() {
   const queryFilters = useMemo(() => {
     const list = [];
     searchParams.forEach((val, key) => {
+      if (doctype === 'Bank Account' && (key === 'company' || key === 'is_company_account')) return;
       if (key && val) list.push([key, '=', val]);
     });
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParamsKey]);
+  }, [searchParamsKey, doctype]);
 
   const barFilters = useMemo(
     () => buildApiFiltersFromBar({ meta, stdValues, advFilters }),
@@ -290,7 +318,7 @@ export default function DocListPage() {
   const defaultSortField =
     doctype === 'Item'
       ? 'item_name'
-      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry'].includes(doctype)
+      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account'].includes(doctype)
       ? 'creation'
       : meta?.sort_field && meta.sort_field !== 'idx'
       ? meta.sort_field
@@ -300,7 +328,7 @@ export default function DocListPage() {
   const defaultSortOrder =
     doctype === 'Item'
       ? 'asc'
-      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry'].includes(doctype)
+      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account'].includes(doctype)
       ? 'desc'
       : meta?.sort_field && meta.sort_field !== 'idx'
       ? (meta.sort_order || 'desc').toLowerCase()
@@ -973,6 +1001,9 @@ export default function DocListPage() {
                   setDocstatusFilter('ALL');
                   setActiveLayout(null);
                   setLikedOnly(false);
+                  if (doctype === 'Bank Account' && searchParams.toString() !== '') {
+                    setSearchParams({}, { replace: true });
+                  }
                 }}
               />
             </div>
@@ -1034,10 +1065,12 @@ export default function DocListPage() {
         ) : loading && docs.length === 0 ? (
           <AkurenLoader size="md" label={t('common.loading')} />
         ) : docs.length === 0 ? (
-          ['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Branch', 'Holiday List', 'User Permission', 'Authorization Rule', 'Email Digest', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code'].includes(doctype) ? (
+          ['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Branch', 'Holiday List', 'User Permission', 'Authorization Rule', 'Email Digest', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code'].includes(doctype) ? (
             <div className="erp-card dlv-empty-state">
               <div className="dlv-empty-icon">
-                {doctype === 'Delivery Note' ? (
+                {doctype === 'Bank Account' ? (
+                  <CreditCard size={24} />
+                ) : doctype === 'Delivery Note' ? (
                   <Truck size={24} />
                 ) : doctype === 'Payment Entry' ? (
                   <Banknote size={24} />
@@ -1108,6 +1141,13 @@ export default function DocListPage() {
                     likedOnly
                     ? t('journalEntry.filteredEmptyTitle')
                     : t('journalEntry.emptyTitle')
+                  : doctype === 'Bank Account'
+                  ? barFilters.length > 0 ||
+                    queryFilters.length > 0 ||
+                    docstatusFilter !== 'ALL' ||
+                    likedOnly
+                    ? t('bankAccountModule.filteredEmptyTitle')
+                    : t('bankAccountModule.emptyTitle')
                   : doctype === 'Pricing Rule'
                   ? t('pricingRule.emptyTitle')
                   : doctype === 'POS Profile'
@@ -1177,6 +1217,13 @@ export default function DocListPage() {
                     likedOnly
                     ? t('journalEntry.filteredEmptySubtitle')
                     : t('journalEntry.emptySubtitle')
+                  : doctype === 'Bank Account'
+                  ? barFilters.length > 0 ||
+                    queryFilters.length > 0 ||
+                    docstatusFilter !== 'ALL' ||
+                    likedOnly
+                    ? t('bankAccountModule.filteredEmptySubtitle')
+                    : t('bankAccountModule.emptySubtitle')
                   : doctype === 'Pricing Rule'
                   ? t('pricingRule.emptySubtitle')
                   : doctype === 'POS Profile'
@@ -1251,6 +1298,8 @@ export default function DocListPage() {
                         ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/payment-entry'
                         : doctype === 'Journal Entry'
                         ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/journal-entry'
+                        : doctype === 'Bank Account'
+                        ? 'https://docs.frappe.io/erpnext/user/manual/en/bank-account'
                         : doctype === 'Pricing Rule'
                         ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/pricing-rule'
                         : doctype === 'POS Profile'

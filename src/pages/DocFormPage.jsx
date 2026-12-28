@@ -1348,7 +1348,13 @@ function DocFormPageInner({ isSingleMode = false }) {
           }
         }
         searchParams.forEach((val, key) => {
-          if (key && val) initial[key] = val;
+          if (key && val !== '') {
+            const fm = (dtMeta?.fields || []).find((f) => f.fieldname === key);
+            initial[key] =
+              fm?.fieldtype === 'Check' && (val === '0' || val === '1')
+                ? Number(val)
+                : val;
+          }
         });
         if (location.state?.prefill && typeof location.state.prefill === 'object') {
           Object.entries(location.state.prefill).forEach(([key, val]) => {

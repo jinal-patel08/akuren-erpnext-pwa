@@ -187,7 +187,7 @@ export const ERP_MODULES = [
         icon: 'Landmark',
         defaultOpen: false,
         items: [
-          { label: 'Banking', route: '/doctype/Bank%20Account', doctype: 'Bank Account' },
+          { label: 'Banking', route: '/banking', icon: 'Landmark' },
           { label: 'Bank Account', route: '/doctype/Bank%20Account', doctype: 'Bank Account' },
           { label: 'Bank Clearance', route: '/settings/Bank%20Clearance', doctype: 'Bank Clearance', isSingle: true },
         ],

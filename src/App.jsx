@@ -11,6 +11,7 @@ import WorkspacePage from './pages/WorkspacePage';
 import DashboardViewPage from './pages/DashboardViewPage';
 import SystemHealthPage from './pages/SystemHealthPage';
 import QueryReportPage from './pages/QueryReportPage';
+import BankingPage from './pages/BankingPage';
 import DocListPage from './pages/DocListPage';
 import DocFormPage from './pages/DocFormPage';
 import UserFormPage from './pages/UserFormPage';
@@ -61,6 +62,8 @@ function AppRoutes() {
 
       {/* Frappe v16 /desk Mirror Routes */}
       <Route path="/desk" element={<ProtectedRoute><WorkspacePage /></ProtectedRoute>} />
+      <Route path="/banking" element={<ProtectedRoute><BankingPage /></ProtectedRoute>} />
+      <Route path="/desk/banking" element={<ProtectedRoute><BankingPage /></ProtectedRoute>} />
       <Route path="/desk/system/system-health-report" element={<ProtectedRoute><SystemHealthPage /></ProtectedRoute>} />
       <Route path="/desk/query-report/:reportName" element={<ProtectedRoute><QueryReportPage /></ProtectedRoute>} />
       <Route path="/desk/point-of-sale" element={<ProtectedRoute><PointOfSalePage /></ProtectedRoute>} />

@@ -5462,8 +5462,17 @@ textarea {
   }
   .doclist-header-row:not(.doclist-header-account):not(.doclist-header-userperm):has(.dlv-split-wrap) .doclist-title-group {
     order: 1;
-    flex: 1 1 auto;
+    flex: 1 1 0%;
     min-width: 0;
+  }
+  .doclist-header-row:not(.doclist-header-account):not(.doclist-header-userperm):has(.dlv-split-wrap) .doclist-title-group .doclist-title {
+    white-space: normal;
+    overflow-wrap: break-word;
+    line-height: 1.25;
+  }
+  .doclist-header-row:not(.doclist-header-account):not(.doclist-header-userperm):has(.dlv-split-wrap) .doclist-title-group > .text-muted {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .doclist-header-row:not(.doclist-header-account):not(.doclist-header-userperm):has(.dlv-split-wrap) .dlv-toolbar-actions > * {
     order: 3;

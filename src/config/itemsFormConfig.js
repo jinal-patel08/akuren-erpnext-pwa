@@ -1650,13 +1650,6 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
     ];
   }
 
-  if (doctype === 'Sales Taxes and Charges Template') {
-    return {
-      is_default: 0,
-      disabled: 0,
-      taxes: [],
-    };
-  }
   if (doctype === 'Holiday List') {
     return [
       {

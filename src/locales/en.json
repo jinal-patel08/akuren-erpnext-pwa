@@ -1417,6 +1417,10 @@
     "emptyTitle": "No Purchase Taxes and Charges Template created",
     "emptySubtitle": "The taxes and charges, like shipping or insurance, to add to purchases."
   },
+  "itemTaxTemplateModule": {
+    "emptyTitle": "No Item Tax Template created",
+    "emptySubtitle": "Tax rates for items that are taxed differently from the rest."
+  },
   "bankingModule": {
     "themeSystem": "System",
     "sameDay": "Same day",

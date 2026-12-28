@@ -1417,6 +1417,10 @@
     "emptyTitle": "કોઈ Purchase Taxes and Charges Template બનાવેલ નથી",
     "emptySubtitle": "ખરીદીમાં ઉમેરવા માટેના કર અને શુલ્ક, જેમ કે શિપિંગ અથવા વીમો."
   },
+  "itemTaxTemplateModule": {
+    "emptyTitle": "કોઈ Item Tax Template બનાવેલ નથી",
+    "emptySubtitle": "બાકીના કરતાં અલગ રીતે કર લાગુ પડતી આઇટમ્સ માટેના કર દરો."
+  },
   "bankingModule": {
     "themeSystem": "સિસ્ટમ",
     "sameDay": "તે જ દિવસે",

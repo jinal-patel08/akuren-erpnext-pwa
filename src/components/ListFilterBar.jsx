@@ -662,6 +662,17 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
+    if (doctype === 'Item Tax Template') {
+      const itOrder = [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
+        { fieldname: 'title', label: 'Title', fieldtype: 'Data' },
+      ];
+      return itOrder.map((fallback) => {
+        if (fallback.fieldname === 'name') return fallback;
+        const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
+        return fromMeta ? { ...fallback, ...fromMeta } : fallback;
+      });
+    }
     if (
       doctype === 'Sales Taxes and Charges Template' ||
       doctype === 'Purchase Taxes and Charges Template'
@@ -1073,6 +1084,25 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Item Tax Template') {
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
+        { fieldname: 'idx', label: 'Index', fieldtype: 'Int' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
+        { fieldname: 'title', label: 'Title', fieldtype: 'Data' },
+        { fieldname: 'not_applicable', label: 'Not Applicable', fieldtype: 'Check', groupName: 'Item Tax Template Detail' },
+        { fieldname: 'tax_type', label: 'Tax', fieldtype: 'Link', options: 'Account', groupName: 'Item Tax Template Detail' },
+        { fieldname: 'tax_rate', label: 'Tax Rate', fieldtype: 'Float', groupName: 'Item Tax Template Detail' },
+      ];
+    }
     if (
       doctype === 'Sales Taxes and Charges Template' ||
       doctype === 'Purchase Taxes and Charges Template'
@@ -1160,6 +1190,16 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Item Tax Template') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'title', label: translateErpLabel('Title', i18n.language), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'company', label: translateErpLabel('Company', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Purchase Taxes and Charges Template') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

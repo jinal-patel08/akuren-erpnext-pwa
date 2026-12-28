@@ -35,6 +35,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Bank Clearance',
   'Sales Taxes and Charges Template',
   'Purchase Taxes and Charges Template',
+  'Item Tax Template',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -228,6 +229,19 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Item Tax Template') {
+    return {
+      disabled: 0,
+      taxes: [
+        {
+          doctype: 'Item Tax Template Detail',
+          tax_type: '',
+          tax_rate: 0,
+          not_applicable: 0,
+        },
+      ],
     };
   }
   if (
@@ -3712,6 +3726,40 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Item Tax Template') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              { fieldname: 'title', label: 'Title', fieldtype: 'Data', reqd: 1 },
+              { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', reqd: 1 },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            top: [
+              {
+                fieldname: 'taxes',
+                label: 'Tax Rates',
+                fieldtype: 'Table',
+                options: 'Item Tax Template Detail',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'tax_type', label: 'Tax', fieldtype: 'Link', options: 'Account', reqd: 1 },
+                  { fieldname: 'tax_rate', label: 'Tax Rate', fieldtype: 'Float' },
+                  { fieldname: 'not_applicable', label: 'Not Applicable', fieldtype: 'Check' },
+                ],
+              },
             ],
           }, metaFields),
         ],

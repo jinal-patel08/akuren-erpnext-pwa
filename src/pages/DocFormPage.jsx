@@ -1316,7 +1316,7 @@ function DocFormPageInner({ isSingleMode = false }) {
               initial[k] = v;
             }
           });
-          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
+          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
             initial.company = defaultCompanyRef.current;
           }
         }
@@ -2806,8 +2806,19 @@ function DocFormPageInner({ isSingleMode = false }) {
 
     if (Array.isArray(tableField?.gridColumns) && tableField.gridColumns.length > 0) {
       const resolved = tableField.gridColumns.map((spec) => {
-        const fromMeta = allFields.find((cf) => cf.fieldname === spec.fieldname);
-        return fromMeta ? { ...fromMeta, ...spec, options: spec.options ?? fromMeta.options } : spec;
+        const fromMeta = allFields.find(
+          (cf) =>
+            cf.fieldname === spec.fieldname ||
+            (spec.label && normalizeLabelText(cf.label) === normalizeLabelText(spec.label))
+        );
+        return fromMeta
+          ? {
+              ...fromMeta,
+              ...spec,
+              fieldname: fromMeta.fieldname,
+              options: spec.options ?? fromMeta.options,
+            }
+          : spec;
       });
       if (Array.isArray(customGridCols[tableField.fieldname])) {
         const picked = customGridCols[tableField.fieldname];

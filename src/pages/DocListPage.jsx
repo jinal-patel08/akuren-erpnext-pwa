@@ -318,7 +318,7 @@ export default function DocListPage() {
   const defaultSortField =
     doctype === 'Item'
       ? 'item_name'
-      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account'].includes(doctype)
+      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Sales Taxes and Charges Template'].includes(doctype)
       ? 'creation'
       : meta?.sort_field && meta.sort_field !== 'idx'
       ? meta.sort_field
@@ -328,7 +328,7 @@ export default function DocListPage() {
   const defaultSortOrder =
     doctype === 'Item'
       ? 'asc'
-      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account'].includes(doctype)
+      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Sales Taxes and Charges Template'].includes(doctype)
       ? 'desc'
       : meta?.sort_field && meta.sort_field !== 'idx'
       ? (meta.sort_order || 'desc').toLowerCase()
@@ -1065,11 +1065,13 @@ export default function DocListPage() {
         ) : loading && docs.length === 0 ? (
           <AkurenLoader size="md" label={t('common.loading')} />
         ) : docs.length === 0 ? (
-          ['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Branch', 'Holiday List', 'User Permission', 'Authorization Rule', 'Email Digest', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code'].includes(doctype) ? (
+          ['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Sales Taxes and Charges Template', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Branch', 'Holiday List', 'User Permission', 'Authorization Rule', 'Email Digest', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code'].includes(doctype) ? (
             <div className="erp-card dlv-empty-state">
               <div className="dlv-empty-icon">
                 {doctype === 'Bank Account' ? (
                   <CreditCard size={24} />
+                ) : doctype === 'Pricing Rule' || doctype === 'Sales Taxes and Charges Template' ? (
+                  <BadgePercent size={24} />
                 ) : doctype === 'Delivery Note' ? (
                   <Truck size={24} />
                 ) : doctype === 'Payment Entry' ? (
@@ -1150,6 +1152,8 @@ export default function DocListPage() {
                     : t('bankAccountModule.emptyTitle')
                   : doctype === 'Pricing Rule'
                   ? t('pricingRule.emptyTitle')
+                  : doctype === 'Sales Taxes and Charges Template'
+                  ? t('salesTaxTemplateModule.emptyTitle')
                   : doctype === 'POS Profile'
                   ? t('posProfile.emptyTitle')
                   : doctype === 'POS Invoice'
@@ -1226,6 +1230,8 @@ export default function DocListPage() {
                     : t('bankAccountModule.emptySubtitle')
                   : doctype === 'Pricing Rule'
                   ? t('pricingRule.emptySubtitle')
+                  : doctype === 'Sales Taxes and Charges Template'
+                  ? t('salesTaxTemplateModule.emptySubtitle')
                   : doctype === 'POS Profile'
                   ? t('posProfile.emptySubtitle')
                   : doctype === 'POS Invoice'
@@ -1300,6 +1306,8 @@ export default function DocListPage() {
                         ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/journal-entry'
                         : doctype === 'Bank Account'
                         ? 'https://docs.frappe.io/erpnext/user/manual/en/bank-account'
+                        : doctype === 'Sales Taxes and Charges Template'
+                        ? 'https://docs.erpnext.com/docs/user/manual/en/selling/sales-taxes-and-charges-template'
                         : doctype === 'Pricing Rule'
                         ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/pricing-rule'
                         : doctype === 'POS Profile'

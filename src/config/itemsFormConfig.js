@@ -33,6 +33,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Global Defaults',
   'Journal Entry',
   'Bank Clearance',
+  'Sales Taxes and Charges Template',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -226,6 +227,13 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Sales Taxes and Charges Template') {
+    return {
+      is_default: 0,
+      disabled: 0,
+      taxes: [],
     };
   }
   if (doctype === 'Holiday List') {
@@ -1642,6 +1650,13 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
     ];
   }
 
+  if (doctype === 'Sales Taxes and Charges Template') {
+    return {
+      is_default: 0,
+      disabled: 0,
+      taxes: [],
+    };
+  }
   if (doctype === 'Holiday List') {
     return [
       {
@@ -3700,6 +3715,40 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Sales Taxes and Charges Template') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            left: [
+              { fieldname: 'title', label: 'Title', fieldtype: 'Data', reqd: 1 },
+              { fieldname: 'is_default', label: 'Default', fieldtype: 'Check' },
+              { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
+            ],
+            right: [
+              { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', reqd: 1 },
+              { fieldname: 'tax_category', label: 'Tax Category', fieldtype: 'Link', options: 'Tax Category' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            top: [
+              {
+                fieldname: 'taxes',
+                label: 'Sales Taxes and Charges',
+                fieldtype: 'Table',
+                options: 'Sales Taxes and Charges',
+                isGridTable: true,
+                subtitleKey: 'salesTaxTemplateModule.taxesTableNote',
+              },
             ],
           }, metaFields),
         ],

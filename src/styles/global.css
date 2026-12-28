@@ -10231,6 +10231,16 @@ textarea {
   font-size: 12px;
 }
 
+.flb-field-group-label {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-color);
+  margin-top: 4px;
+  pointer-events: none;
+}
+
 @media (max-width: 820px) {
   .banking-balance-panel {
     flex: 1 1 100%;

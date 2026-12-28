@@ -1408,6 +1408,11 @@
     "datesMandatoryMsg": "From Date અને To Date ફરજિયાત છે",
     "clearanceUpdatedMsg": "ક્લિયરન્સ તારીખ અપડેટ થઈ ગઈ છે"
   },
+  "salesTaxTemplateModule": {
+    "emptyTitle": "કોઈ Sales Taxes and Charges Template બનાવેલ નથી",
+    "emptySubtitle": "વેચાણમાં ઉમેરવા માટેના કર અને શુલ્ક, જેમ કે શિપિંગ અથવા વીમો.",
+    "taxesTableNote": "* વ્યવહારમાં ગણતરી કરવામાં આવશે."
+  },
   "bankingModule": {
     "themeSystem": "સિસ્ટમ",
     "sameDay": "તે જ દિવસે",

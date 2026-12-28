@@ -662,6 +662,18 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
+    if (doctype === 'Sales Taxes and Charges Template') {
+      const stOrder = [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
+        { fieldname: 'title', label: 'Title', fieldtype: 'Data' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+      ];
+      return stOrder.map((fallback) => {
+        if (fallback.fieldname === 'name') return fallback;
+        const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
+        return fromMeta ? { ...fallback, ...fromMeta } : fallback;
+      });
+    }
     if (doctype === 'Holiday List') {
       const hlOrder = [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
@@ -1058,6 +1070,45 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Sales Taxes and Charges Template') {
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'is_default', label: 'Default', fieldtype: 'Check' },
+        { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
+        { fieldname: 'idx', label: 'Index', fieldtype: 'Int' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
+        { fieldname: 'tax_category', label: 'Tax Category', fieldtype: 'Link', options: 'Tax Category' },
+        { fieldname: 'title', label: 'Title', fieldtype: 'Data' },
+        { fieldname: 'account_currency', label: 'Account Currency', fieldtype: 'Link', options: 'Currency', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'account_head', label: 'Account Head', fieldtype: 'Link', options: 'Account', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'tax_amount', label: 'Amount', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'base_tax_amount', label: 'Amount (Company Currency)', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'included_in_paid_amount', label: 'Considered In Paid Amount', fieldtype: 'Check', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'cost_center', label: 'Cost Center', fieldtype: 'Link', options: 'Cost Center', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'description', label: 'Description', fieldtype: 'Data', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'dont_recompute_tax', label: "Don't Recompute Tax", fieldtype: 'Check', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'is_tax_withholding_account', label: 'Is Tax Withholding Account', fieldtype: 'Check', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'included_in_print_rate', label: 'Is this Tax included in Basic Rate?', fieldtype: 'Check', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'net_amount', label: 'Net Amount', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'base_net_amount', label: 'Net Amount (Company Currency)', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'project', label: 'Project', fieldtype: 'Link', options: 'Project', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'row_id', label: 'Reference Row #', fieldtype: 'Data', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'set_by_item_tax_template', label: 'Set by Item Tax Template', fieldtype: 'Check', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'tax_amount_after_discount_amount', label: 'Tax Amount After Discount Amount', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'base_tax_amount_after_discount_amount', label: 'Tax Amount After Discount Amount (Company Currency)', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'rate', label: 'Tax Rate', fieldtype: 'Float', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'total', label: 'Total', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'base_total', label: 'Total (Company Currency)', fieldtype: 'Currency', groupName: 'Sales Taxes and Charges' },
+        { fieldname: 'charge_type', label: 'Type', fieldtype: 'Select', options: '\nActual\nOn Net Total\nOn Previous Row Amount\nOn Previous Row Total\nOn Item Quantity', groupName: 'Sales Taxes and Charges' },
+      ];
+    }
     if (doctype === 'Bank Account') {
       return [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
@@ -1099,6 +1150,17 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Sales Taxes and Charges Template') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'title', label: translateErpLabel('Title', i18n.language), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'is_default', label: translateErpLabel('Default', i18n.language), translated: true },
+        { fieldname: 'company', label: translateErpLabel('Company', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Bank Account') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
@@ -1638,8 +1700,8 @@ export default function ListFilterBar({
 
   const sortedFilterFields = useMemo(() => {
     const idField = filterableFields.find((f) => f.fieldname === 'name');
-    const others = filterableFields
-      .filter((f) => f.fieldname !== 'name')
+    const mainOthers = filterableFields
+      .filter((f) => f.fieldname !== 'name' && !f.groupName)
       .map((f) => ({
         ...f,
         displayLabel: f.noTranslate
@@ -1647,9 +1709,30 @@ export default function ListFilterBar({
           : translateErpLabel(f.label || f.fieldname, i18n.language),
       }))
       .sort((a, b) => a.displayLabel.localeCompare(b.displayLabel));
-    return idField
-      ? [{ ...idField, displayLabel: translateErpLabel('ID', i18n.language) }, ...others]
-      : others;
+    const grouped = filterableFields
+      .filter((f) => f.fieldname !== 'name' && Boolean(f.groupName))
+      .map((f) => ({
+        ...f,
+        displayLabel: f.noTranslate
+          ? f.label
+          : translateErpLabel(f.label || f.fieldname, i18n.language),
+      }));
+    const groupedSorted = [];
+    const seenGroups = [];
+    grouped.forEach((f) => {
+      if (!seenGroups.includes(f.groupName)) seenGroups.push(f.groupName);
+    });
+    seenGroups.forEach((g) => {
+      const items = grouped
+        .filter((f) => f.groupName === g)
+        .sort((a, b) => a.displayLabel.localeCompare(b.displayLabel));
+      groupedSorted.push(...items);
+    });
+    return [
+      ...(idField ? [{ ...idField, displayLabel: translateErpLabel('ID', i18n.language) }] : []),
+      ...mainOthers,
+      ...groupedSorted,
+    ];
   }, [filterableFields, i18n.language]);
 
   const handleOpenFilterPopover = () => {
@@ -2266,20 +2349,30 @@ export default function ListFilterBar({
                             {t('common.noRecords')}
                           </div>
                         ) : (
-                          filteredChoices.map((f) => (
-                            <button
-                              key={f.fieldname}
-                              type="button"
-                              className={`flb-menu-item ${row.fieldname === f.fieldname ? 'active' : ''}`}
-                              onClick={() => {
-                                updateAdvRow(idx, { fieldname: f.fieldname, value: '', valueTo: '' });
-                                setOpenAdvFieldRow('');
-                                setAdvFieldQuery('');
-                              }}
-                            >
-                              {f.displayLabel}
-                            </button>
-                          ))
+                          filteredChoices.map((f, fIdx) => {
+                            const prevGroup = fIdx > 0 ? filteredChoices[fIdx - 1].groupName : '';
+                            const showGroupHdr = Boolean(f.groupName && f.groupName !== prevGroup);
+                            return (
+                              <React.Fragment key={`${f.groupName || 'main'}-${f.fieldname}`}>
+                                {showGroupHdr && (
+                                  <div className="flb-field-group-label">
+                                    {translateErpLabel(f.groupName, i18n.language)}
+                                  </div>
+                                )}
+                                <button
+                                  type="button"
+                                  className={`flb-menu-item ${row.fieldname === f.fieldname ? 'active' : ''}`}
+                                  onClick={() => {
+                                    updateAdvRow(idx, { fieldname: f.fieldname, value: '', valueTo: '' });
+                                    setOpenAdvFieldRow('');
+                                    setAdvFieldQuery('');
+                                  }}
+                                >
+                                  {f.displayLabel}
+                                </button>
+                              </React.Fragment>
+                            );
+                          })
                         )}
                       </div>
                     </div>

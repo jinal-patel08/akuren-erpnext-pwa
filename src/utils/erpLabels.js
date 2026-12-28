@@ -2230,7 +2230,20 @@ const ERP_TERM_TRANSLATIONS = {
   'Against Account': { gu: 'અગેઇન્સ્ટ ખાતું', hi: 'प्रति खाता' },
   'Cheque Number': { gu: 'ચેક નંબર', hi: 'चेक संख्या' },
   'Cheque Date': { gu: 'ચેક તારીખ', hi: 'चेक तिथि' },
-  'Clearance Date': { gu: 'ક્લિયરન્સ તારીખ', hi: 'क्लियरेंस तिथि' }
+  'Clearance Date': { gu: 'ક્લિયરન્સ તારીખ', hi: 'क्लियरेंस तिथि' },
+  'Account Currency': { gu: 'ખાતાનું ચલણ', hi: 'खाता मुद्रा' },
+  'Account Head': { gu: 'એકાઉન્ટ હેડ', hi: 'खाता शीर्ष (Account Head)' },
+  'Amount (Company Currency)': { gu: 'રકમ (કંપની ચલણ)', hi: 'राशि (कंपनी मुद्रा)' },
+  'Considered In Paid Amount': { gu: 'ચુકવેલ રકમમાં ગણતરી', hi: 'भुगतान राशि में शामिल' },
+  "Don't Recompute Tax": { gu: 'ટેક્સ ફરીથી ગણવો નહીં', hi: 'कर की पुनः गणना न करें' },
+  'Is Tax Withholding Account': { gu: 'ટેક્સ વિથહોલ્ડિંગ ખાતું છે', hi: 'कर कटौती (TDS) खाता है' },
+  'Is this Tax included in Basic Rate?': { gu: 'શું આ કર મૂળ દરમાં સામેલ છે?', hi: 'क्या यह कर मूल दर में शामिल है?' },
+  'Net Amount (Company Currency)': { gu: 'નેટ રકમ (કંપની ચલણ)', hi: 'शुद्ध राशि (कंपनी मुद्रा)' },
+  'Reference Row #': { gu: 'સંદર્ભ હરોળ #', hi: 'संदर्भ पंक्ति #' },
+  'Set by Item Tax Template': { gu: 'આઇટમ ટેક્સ ટેમ્પ્લેટ દ્વારા સેટ', hi: 'आइटम कर टेम्पलेट द्वारा सेट' },
+  'Tax Amount After Discount Amount': { gu: 'ડિસ્કાઉન્ટ પછીની કર રકમ', hi: 'छूट के बाद कर राशि' },
+  'Tax Amount After Discount Amount (Company Currency)': { gu: 'ડિસ્કાઉન્ટ પછીની કર રકમ (કંપની ચલણ)', hi: 'छूट के बाद कर राशि (कंपनी मुद्रा)' },
+  'Total (Company Currency)': { gu: 'કુલ (કંપની ચલણ)', hi: 'कुल (कंपनी मुद्रा)' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

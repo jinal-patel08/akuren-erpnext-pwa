@@ -205,7 +205,7 @@ function isPriceScheduleTable(doctype, field) {
 }
 
 function isSalesTaxesTable(doctype, field) {
-  if (!['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry'].includes(doctype) || !field) return false;
+  if (!['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Sales Taxes and Charges Template'].includes(doctype) || !field) return false;
   return (
     field.fieldname === 'taxes' ||
     field.options === 'Sales Taxes and Charges' ||
@@ -992,7 +992,7 @@ function getGridTableConfig(doctype, field) {
   if (isPaymentScheduleTable(doctype, field)) {
     return { isGrid: true, hasUpload: false, hasMultiple: false };
   }
-  if (['Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry'].includes(doctype) && isSalesTaxesTable(doctype, field)) {
+  if (['Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Sales Taxes and Charges Template'].includes(doctype) && isSalesTaxesTable(doctype, field)) {
     return { isGrid: true, hasUpload: false, hasMultiple: false };
   }
   if (
@@ -1316,7 +1316,7 @@ function DocFormPageInner({ isSingleMode = false }) {
               initial[k] = v;
             }
           });
-          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
+          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
             initial.company = defaultCompanyRef.current;
           }
         }
@@ -2771,7 +2771,7 @@ function DocFormPageInner({ isSingleMode = false }) {
         const picked = customGridCols[tableField.fieldname];
         return pool.filter((cf) => picked.includes(cf.fieldname));
       }
-      if (doctype === 'Sales Invoice' || doctype === 'Purchase Invoice' || doctype === 'Payment Entry') {
+      if (doctype === 'Sales Invoice' || doctype === 'Purchase Invoice' || doctype === 'Payment Entry' || doctype === 'Sales Taxes and Charges Template') {
         const siTaxOrder = ['charge_type', 'account_head', 'rate', 'net_amount', 'tax_amount', 'total'];
         const ordered = [];
         siTaxOrder.forEach((fn) => {

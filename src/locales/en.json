@@ -1408,6 +1408,11 @@
     "datesMandatoryMsg": "From Date and To Date are Mandatory",
     "clearanceUpdatedMsg": "Clearance Date updated"
   },
+  "salesTaxTemplateModule": {
+    "emptyTitle": "No Sales Taxes and Charges Template created",
+    "emptySubtitle": "The taxes and charges, like shipping or insurance, to add to sales.",
+    "taxesTableNote": "* Will be calculated in the transaction."
+  },
   "bankingModule": {
     "themeSystem": "System",
     "sameDay": "Same day",

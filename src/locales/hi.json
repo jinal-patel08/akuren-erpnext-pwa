@@ -1408,6 +1408,11 @@
     "datesMandatoryMsg": "From Date और To Date अनिवार्य हैं",
     "clearanceUpdatedMsg": "क्लियरेंस तिथि अपडेट हो गई है"
   },
+  "salesTaxTemplateModule": {
+    "emptyTitle": "कोई Sales Taxes and Charges Template नहीं बनाया गया है",
+    "emptySubtitle": "बिक्री में जोड़ने के लिए कर और शुल्क, जैसे शिपिंग या बीमा।",
+    "taxesTableNote": "* लेनदेन में गणना की जाएगी।"
+  },
   "bankingModule": {
     "themeSystem": "सिस्टम",
     "sameDay": "उसी दिन",

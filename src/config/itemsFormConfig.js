@@ -41,6 +41,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Budget',
   'Cost Center Allocation',
   'Monthly Distribution',
+  'Fiscal Year',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -234,6 +235,16 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Fiscal Year') {
+    const yr = new Date().getFullYear();
+    return {
+      disabled: 0,
+      is_short_year: 0,
+      year_start_date: `${yr}-01-01`,
+      year_end_date: `${yr}-12-31`,
+      companies: [],
     };
   }
   if (doctype === 'Monthly Distribution') {
@@ -3823,6 +3834,44 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Fiscal Year') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              { fieldname: 'year', label: 'Year Name', fieldtype: 'Data', reqd: 1 },
+              { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
+              {
+                fieldname: 'is_short_year',
+                label: 'Is Short/Long Year',
+                fieldtype: 'Check',
+                helperKey: 'fiscalYearModule.shortLongYearHelp',
+              },
+              { fieldname: 'year_start_date', label: 'Year Start Date', fieldtype: 'Date', reqd: 1 },
+              { fieldname: 'year_end_date', label: 'Year End Date', fieldtype: 'Date', reqd: 1 },
+            ],
+            full: [
+              {
+                fieldname: 'companies',
+                label: 'Companies',
+                fieldtype: 'Table',
+                options: 'Fiscal Year Company',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', reqd: 1 },
+                ],
+              },
             ],
           }, metaFields),
         ],

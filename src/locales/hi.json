@@ -1446,6 +1446,9 @@
     "emptyTitle": "कोई Monthly Distribution नहीं बनाया गया है",
     "emptySubtitle": "मौसमी व्यवसायों के लिए वार्षिक बजट या लक्ष्य को महीनों में विभाजित करता है।"
   },
+  "fiscalYearModule": {
+    "shortLongYearHelp": "12 महीनों से अधिक/कम।"
+  },
   "bankingModule": {
     "themeSystem": "सिस्टम",
     "sameDay": "उसी दिन",

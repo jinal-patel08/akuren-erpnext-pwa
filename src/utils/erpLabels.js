@@ -2309,7 +2309,14 @@ const ERP_TERM_TRANSLATIONS = {
   'Monthly Distribution Percentage': { gu: 'માસિક વહેંચણી ટકાવારી', hi: 'मासिक वितरण प्रतिशत' },
   'Month': { gu: 'મહિનો', hi: 'माह' },
   'Percentage Allocation': { gu: 'ટકાવારી ફાળવણી', hi: 'प्रतिशत आवंटन' },
-  'Budget Variance Report': { gu: 'બજેટ તફાવત રિપોર્ટ', hi: 'बजट विचलन रिपोर्ट' }
+  'Budget Variance Report': { gu: 'બજેટ તફાવત રિપોર્ટ', hi: 'बजट विचलन रिपोर्ट' },
+  'Year Name': { gu: 'વર્ષનું નામ', hi: 'वर्ष का नाम' },
+  'Year Start Date': { gu: 'વર્ષ શરૂઆત તારીખ', hi: 'वर्ष प्रारंभ तिथि' },
+  'Year End Date': { gu: 'વર્ષ અંતિમ તારીખ', hi: 'वर्ष समाप्ति तिथि' },
+  'Auto Created': { gu: 'આપમેળે બનાવેલ', hi: 'स्वतः निर्मित' },
+  'Is Short/Long Year': { gu: 'ટૂંકું/લાંબું વર્ષ છે', hi: 'क्या छोटा/लंबा वर्ष है' },
+  'Companies': { gu: 'કંપનીઓ', hi: 'कंपनियाँ' },
+  'Fiscal Year Company': { gu: 'નાણાકીય વર્ષ કંપની', hi: 'वित्तीय वर्ष कंपनी' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

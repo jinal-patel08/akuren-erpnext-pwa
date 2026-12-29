@@ -1446,6 +1446,9 @@
     "emptyTitle": "કોઈ Monthly Distribution બનાવેલ નથી",
     "emptySubtitle": "મોસમી વ્યવસાયો માટે વાર્ષિક બજેટ અથવા લક્ષ્યને મહિનાઓમાં વહેંચે છે."
   },
+  "fiscalYearModule": {
+    "shortLongYearHelp": "૧૨ મહિનાથી વધુ/ઓછું."
+  },
   "bankingModule": {
     "themeSystem": "સિસ્ટમ",
     "sameDay": "તે જ દિવસે",

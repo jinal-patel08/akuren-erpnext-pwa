@@ -662,6 +662,9 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
+    if (doctype === 'Fiscal Year') {
+      return [{ fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true }];
+    }
     if (doctype === 'Monthly Distribution') {
       const mdOrder = [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
@@ -1126,6 +1129,26 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Fiscal Year') {
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'auto_created', label: 'Auto Created', fieldtype: 'Check' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
+        { fieldname: 'idx', label: 'Index', fieldtype: 'Int' },
+        { fieldname: 'is_short_year', label: 'Is Short/Long Year', fieldtype: 'Check' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
+        { fieldname: 'year_end_date', label: 'Year End Date', fieldtype: 'Date' },
+        { fieldname: 'year', label: 'Year Name', fieldtype: 'Data' },
+        { fieldname: 'year_start_date', label: 'Year Start Date', fieldtype: 'Date' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', groupName: 'Companies' },
+      ];
+    }
     if (doctype === 'Monthly Distribution') {
       return [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
@@ -1381,6 +1404,17 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Fiscal Year') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'year', label: translateErpLabel('Year Name', i18n.language), translated: true },
+        { fieldname: 'year_start_date', label: translateErpLabel('Year Start Date', i18n.language), translated: true },
+        { fieldname: 'year_end_date', label: translateErpLabel('Year End Date', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Monthly Distribution') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

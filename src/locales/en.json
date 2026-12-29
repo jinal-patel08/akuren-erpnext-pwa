@@ -1446,6 +1446,9 @@
     "emptyTitle": "No Monthly Distribution created",
     "emptySubtitle": "Spreads a yearly budget or target across months for seasonal businesses."
   },
+  "fiscalYearModule": {
+    "shortLongYearHelp": "More/Less than 12 months."
+  },
   "bankingModule": {
     "themeSystem": "System",
     "sameDay": "Same day",

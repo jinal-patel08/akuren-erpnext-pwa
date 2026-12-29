@@ -662,6 +662,17 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
+    if (doctype === 'Mode of Payment') {
+      const mopOrder = [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
+        { fieldname: 'type', label: 'Type', fieldtype: 'Select', options: '\nCash\nBank\nGeneral\nPhone' },
+      ];
+      return mopOrder.map((fallback) => {
+        if (fallback.fieldname === 'name') return fallback;
+        const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
+        return fromMeta ? { ...fallback, ...fromMeta } : fallback;
+      });
+    }
     if (doctype === 'Financial Report Template') {
       const frtOrder = [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
@@ -1161,6 +1172,24 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Mode of Payment') {
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'enabled', label: 'Enabled', fieldtype: 'Check' },
+        { fieldname: 'idx', label: 'Index', fieldtype: 'Int' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Data' },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
+        { fieldname: 'type', label: 'Type', fieldtype: 'Select', options: '\nCash\nBank\nGeneral\nPhone' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', groupName: 'Mode of Payment Account' },
+        { fieldname: 'default_account', label: 'Default Account', fieldtype: 'Link', options: 'Account', groupName: 'Mode of Payment Account' },
+      ];
+    }
     if (doctype === 'Financial Report Template') {
       return [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
@@ -1512,6 +1541,15 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Mode of Payment') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'mode_of_payment', label: translateErpLabel('Mode of Payment', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Financial Report Template') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

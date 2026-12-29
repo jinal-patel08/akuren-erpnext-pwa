@@ -255,6 +255,11 @@ export function pickListFields(meta) {
     frtPreferred.forEach((fn) => {
       if (metaFieldMap.has(fn)) fields.add(fn);
     });
+  } else if (meta?.name === 'Mode of Payment') {
+    const mopPreferred = ['mode_of_payment', 'enabled', 'type'];
+    mopPreferred.forEach((fn) => {
+      if (metaFieldMap.has(fn)) fields.add(fn);
+    });
   } else {
     const listCandidates = metaFields.filter(
       (f) =>

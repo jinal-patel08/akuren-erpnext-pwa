@@ -45,6 +45,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Accounting Dimension',
   'Account Category',
   'Financial Report Template',
+  'Mode of Payment',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -238,6 +239,13 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Mode of Payment') {
+    return {
+      enabled: 1,
+      type: 'Cash',
+      accounts: [],
     };
   }
   if (doctype === 'Financial Report Template') {
@@ -3855,6 +3863,49 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Mode of Payment') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'mode_of_payment',
+                label: 'Mode of Payment',
+                fieldtype: 'Data',
+                reqd: 1,
+                hideWhenSaved: true,
+              },
+              { fieldname: 'enabled', label: 'Enabled', fieldtype: 'Check' },
+              {
+                fieldname: 'type',
+                label: 'Type',
+                fieldtype: 'Select',
+                options: '\nCash\nBank\nGeneral\nPhone',
+              },
+            ],
+            full: [
+              {
+                fieldname: 'accounts',
+                label: 'Accounts',
+                fieldtype: 'Table',
+                options: 'Mode of Payment Account',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', reqd: 1 },
+                  { fieldname: 'default_account', label: 'Default Account', fieldtype: 'Link', options: 'Account' },
+                ],
+              },
             ],
           }, metaFields),
         ],

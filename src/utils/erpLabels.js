@@ -2365,7 +2365,11 @@ const ERP_TERM_TRANSLATIONS = {
   'All Accounts': { gu: 'બધા ખાતા', hi: 'सभी खाते' },
   'Done': { gu: 'પૂર્ણ', hi: 'पूर्ण' },
   'First': { gu: 'પ્રથમ', hi: 'प्रथम' },
-  'Last': { gu: 'છેલ્લું', hi: 'अंतिम' }
+  'Last': { gu: 'છેલ્લું', hi: 'अंतिम' },
+  'Mode of Payment Account': { gu: 'ચુકવણી પદ્ધતિ ખાતું', hi: 'भुगतान का तरीका खाता' },
+  'Default Account': { gu: 'ડિફોલ્ટ ખાતું', hi: 'डिफ़ॉल्ट खाता' },
+  'Cash': { gu: 'રોકડ', hi: 'नकद' },
+  'General': { gu: 'સામાન્ય', hi: 'सामान्य' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

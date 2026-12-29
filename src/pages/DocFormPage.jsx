@@ -3491,6 +3491,11 @@ function DocFormPageInner({ isSingleMode = false }) {
                   {!Number(doc.disabled) ? t('common.enabled') : t('common.disabled')}
                 </span>
               )}
+              {doctype === 'Mode of Payment' && !isNew && (
+                <span className={`dlv-status-pill ${Number(doc.enabled) !== 0 ? 'enabled' : 'disabled'}`}>
+                  {Number(doc.enabled) !== 0 ? t('common.enabled') : t('common.disabled')}
+                </span>
+              )}
               {doctype === 'Email Account' && !isNew && (() => {
                 const eaLabel = Number(doc.default_outgoing)
                   ? 'Default Sending'

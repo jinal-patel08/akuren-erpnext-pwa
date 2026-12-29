@@ -9,6 +9,7 @@ function SingleFieldQuickEntryModal({
   titleLabel,
   fieldLabel,
   fieldname,
+  extraDefaults = {},
   initialValues = {},
   onClose,
   onSaved,
@@ -20,6 +21,7 @@ function SingleFieldQuickEntryModal({
   const [error, setError] = useState('');
 
   const buildPayload = () => ({
+    ...extraDefaults,
     doctype,
     [fieldname]: value.trim(),
   });
@@ -130,7 +132,21 @@ export function RoleQuickEntryModal(props) {
       titleLabel="New Role"
       fieldLabel="Role Name"
       fieldname="role_name"
+      extraDefaults={{ desk_access: 1 }}
       initialValues={{ ...(props.initialValues || {}), desk_access: 1 }}
+    />
+  );
+}
+
+export function ModeOfPaymentQuickEntryModal(props) {
+  return (
+    <SingleFieldQuickEntryModal
+      {...props}
+      doctype="Mode of Payment"
+      titleLabel="New Mode of Payment"
+      fieldLabel="Mode of Payment"
+      fieldname="mode_of_payment"
+      extraDefaults={{ enabled: 1, type: 'Cash' }}
     />
   );
 }

@@ -48,6 +48,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Mode of Payment',
   'Payment Terms Template',
   'Currency Exchange',
+  'Accounts Settings',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -241,6 +242,70 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Accounts Settings') {
+    return {
+      unlink_payment_on_cancellation_of_invoice: 1,
+      unlink_advance_payment_on_cancellation_of_order: 1,
+      delete_accounting_ledger_entries_on_deletion: 0,
+      enable_immutable_ledger: 0,
+      check_supplier_invoice_uniqueness: 0,
+      automatically_fetch_payment_terms: 0,
+      enable_subscription: 1,
+      enable_common_party_accounting: 0,
+      allow_multi_currency_invoices_against_single_party_account: 0,
+      confirm_before_resetting_posting_date: 1,
+      book_stock_expense_gl_entries: 0,
+      enable_discounts_and_margin: 0,
+      enable_accounting_dimensions: 0,
+      merge_similar_account_heads: 0,
+      book_deferred_entries_based_on: 'Days',
+      automatically_process_deferred_accounting_entry: 1,
+      book_deferred_entries_via_journal_entry: 0,
+      determine_address_tax_category_from: 'Billing Address',
+      add_taxes_from_item_tax_template: 1,
+      add_taxes_from_taxes_and_charges_template: 0,
+      book_tax_loss_on_early_payment_discount: 0,
+      round_row_wise_tax: 0,
+      show_inclusive_tax_in_print: 0,
+      show_taxes_as_table_in_print: 0,
+      show_payment_schedule_in_print: 0,
+      maintain_same_internal_transaction_rate: 0,
+      fetch_valuation_rate_for_internal_transaction: 0,
+      allow_stale: 1,
+      allow_pegged_currencies_exchange_rates: 0,
+      auto_reconcile_payments: 0,
+      posting_date_inheritance: 'Payment',
+      auto_reconciliation_job_trigger: 15,
+      reconciliation_queue_size: 5,
+      repost_allowed_types: [
+        { doctype: 'Repost Allowed Types', document_type: 'Sales Invoice' },
+        { doctype: 'Repost Allowed Types', document_type: 'Purchase Invoice' },
+        { doctype: 'Repost Allowed Types', document_type: 'Journal Entry' },
+        { doctype: 'Repost Allowed Types', document_type: 'Payment Entry' },
+        { doctype: 'Repost Allowed Types', document_type: 'Purchase Receipt' },
+      ],
+      fetch_payment_schedule_in_payment_request: 1,
+      enable_loyalty_point_program: 0,
+      over_billing_allowance: 0,
+      prevent_sales_invoice_when_customer_is_overdue: 0,
+      book_asset_depreciation_entry_automatically: 1,
+      calculate_depr_using_total_days: 0,
+      ignore_account_closing_balance: 0,
+      use_legacy_controller_for_pcv: 1,
+      disable_consider_accounting_dimension_filter: 0,
+      general_ledger_remarks_length: 0,
+      receivable_payable_fetch_method: 'Buffered Cursor',
+      default_ageing_range: '30, 60, 90, 120',
+      receivable_payable_remarks_length: 0,
+      ignore_is_opening_check_for_reporting: 0,
+      show_balances_in_coa: 1,
+      enable_party_matching: 0,
+      automatically_run_rules_on_unreconciled_transactions: 1,
+      match_transfers_within_n_days: 3,
+      create_pr_in_draft_status: 1,
+      use_legacy_budget_controller: 0,
     };
   }
   if (doctype === 'Currency Exchange') {
@@ -3893,6 +3958,522 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
             ],
           }, metaFields),
         ],
+      },
+    ];
+  }
+
+  if (doctype === 'Accounts Settings') {
+    return [
+      {
+        label: 'Invoice and Billing',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'Invoice Cancellation',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'unlink_payment_on_cancellation_of_invoice',
+                label: 'Unlink Payment on cancellation of invoice',
+                fieldtype: 'Check',
+                infoTipKey: 'accountsSettingsModule.unlinkPaymentTip',
+              },
+              {
+                fieldname: 'unlink_advance_payment_on_cancellation_of_order',
+                label: 'Unlink Advance Payment on cancellation of order',
+                fieldtype: 'Check',
+                infoTipKey: 'accountsSettingsModule.unlinkAdvanceTip',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'delete_accounting_ledger_entries_on_deletion',
+                label: 'Delete Accounting and Stock Ledger entries on deletion of transaction',
+                fieldtype: 'Check',
+              },
+              {
+                fieldname: 'enable_immutable_ledger',
+                label: 'Enable Immutable Ledger',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.immutableLedgerHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Invoicing Features',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'check_supplier_invoice_uniqueness',
+                label: 'Check Supplier invoice number uniqueness',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.supplierInvoiceUniqueHelp',
+              },
+              {
+                fieldname: 'automatically_fetch_payment_terms',
+                label: 'Automatically fetch Payment Terms from Order/Quotation',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.fetchPaymentTermsHelp',
+              },
+              {
+                fieldname: 'enable_subscription',
+                label: 'Enable Subscription',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.enableSubscriptionHelp',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'enable_common_party_accounting',
+                label: 'Enable Common Party Accounting',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.commonPartyHelp',
+              },
+              {
+                fieldname: 'allow_multi_currency_invoices_against_single_party_account',
+                label: 'Allow multi-currency invoices against single party account',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.multiCurrencyHelp',
+              },
+              {
+                fieldname: 'confirm_before_resetting_posting_date',
+                label: 'Confirm before resetting posting date',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.confirmResetDateHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Stock Expense Accounting',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'book_stock_expense_gl_entries',
+                label: 'Book Stock Expense GL Entries',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.stockExpenseGlHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Analytical Accounting',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'enable_discounts_and_margin',
+                label: 'Enable Discounts and Margin',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.discountsMarginHelp',
+              },
+              {
+                fieldname: 'enable_accounting_dimensions',
+                label: 'Enable Accounting Dimensions',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.accountingDimensionsHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Journals',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'merge_similar_account_heads',
+                label: 'Merge similar Account Heads',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.mergeAccountsHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Deferred Accounting Settings',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'book_deferred_entries_based_on',
+                label: 'Book Deferred entries based on',
+                fieldtype: 'Select',
+                options: 'Days\nMonths',
+                helperKey: 'accountsSettingsModule.deferredBasedOnHelp',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'automatically_process_deferred_accounting_entry',
+                label: 'Automatically process deferred Accounting entry',
+                fieldtype: 'Check',
+              },
+              {
+                fieldname: 'book_deferred_entries_via_journal_entry',
+                label: 'Book deferred entries via Journal Entry',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.deferredViaJeHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Tax Settings',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'determine_address_tax_category_from',
+                label: 'Determine Address Tax Category from',
+                fieldtype: 'Select',
+                options: 'Billing Address\nShipping Address',
+                helperKey: 'accountsSettingsModule.addressTaxCategoryHelp',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'add_taxes_from_item_tax_template',
+                label: 'Automatically add Taxes and Charges from Item Tax Template',
+                fieldtype: 'Check',
+              },
+              {
+                fieldname: 'add_taxes_from_taxes_and_charges_template',
+                label: 'Automatically add taxes from Taxes and Charges Template',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.addTaxesTemplateHelp',
+              },
+              {
+                fieldname: 'book_tax_loss_on_early_payment_discount',
+                label: 'Book tax loss on early payment discount',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.bookTaxLossHelp',
+              },
+              {
+                fieldname: 'round_row_wise_tax',
+                label: 'Round tax amount row-wise',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.roundTaxRowWiseHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Print Settings',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'show_inclusive_tax_in_print', label: 'Show inclusive tax in print', fieldtype: 'Check' },
+              { fieldname: 'show_taxes_as_table_in_print', label: 'Show taxes as table in print', fieldtype: 'Check' },
+              { fieldname: 'show_payment_schedule_in_print', label: 'Show Payment Schedule in print', fieldtype: 'Check' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Item Price Settings',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'maintain_same_internal_transaction_rate',
+                label: 'Maintain same rate throughout internal Transaction',
+                fieldtype: 'Check',
+              },
+              {
+                fieldname: 'fetch_valuation_rate_for_internal_transaction',
+                label: 'Fetch valuation rate for internal Transaction',
+                fieldtype: 'Check',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Currency Exchange Settings',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'allow_stale',
+                label: 'Allow Stale Exchange Rates',
+                fieldtype: 'Check',
+                infoTipKey: 'accountsSettingsModule.allowStaleTip',
+              },
+              {
+                fieldname: 'allow_pegged_currencies_exchange_rates',
+                label: 'Allow Implicit Pegged Currency Conversion',
+                fieldtype: 'Check',
+                infoTipKey: 'accountsSettingsModule.peggedCurrencyTip',
+                helperKey: 'accountsSettingsModule.peggedCurrencyHelp',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Payments',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'Payment Reconciliation Settings',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'auto_reconcile_payments', label: 'Auto reconcile Payments', fieldtype: 'Check' },
+              {
+                fieldname: 'posting_date_inheritance',
+                label: 'Posting Date inheritance for exchange gain / loss',
+                fieldtype: 'Select',
+                options: 'Payment\nInvoice',
+                helperKey: 'accountsSettingsModule.postingDateInheritanceHelp',
+              },
+              {
+                fieldname: 'auto_reconciliation_job_trigger',
+                label: 'Auto Reconciliation job trigger',
+                fieldtype: 'Int',
+                helperKey: 'accountsSettingsModule.reconcileTriggerHelp',
+              },
+              {
+                fieldname: 'reconciliation_queue_size',
+                label: 'Reconciliation queue size',
+                fieldtype: 'Int',
+                helperKey: 'accountsSettingsModule.reconcileQueueHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Repost',
+            subtitleKey: 'accountsSettingsModule.repostSubtitle',
+            twoColLayout: true,
+            full: [
+              {
+                fieldname: 'repost_allowed_types',
+                label: 'Allowed DocTypes',
+                fieldtype: 'Table',
+                options: 'Repost Allowed Types',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'document_type', label: 'Document Type', fieldtype: 'Link', options: 'DocType', reqd: 1 },
+                ],
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Payment Options',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'fetch_payment_schedule_in_payment_request',
+                label: 'Fetch Payment Schedule in Payment Request',
+                fieldtype: 'Check',
+              },
+              {
+                fieldname: 'enable_loyalty_point_program',
+                label: 'Enable Loyalty Point Program',
+                fieldtype: 'Check',
+                infoTipKey: 'accountsSettingsModule.loyaltyPointTip',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Credit Limits',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'over_billing_allowance',
+                label: 'Over Billing Allowance (%)',
+                fieldtype: 'Float',
+                helperKey: 'accountsSettingsModule.overBillingHelp',
+              },
+              {
+                fieldname: 'role_allowed_to_over_bill',
+                label: 'Role allowed to bypass credit limit',
+                fieldtype: 'Link',
+                options: 'Role',
+              },
+              {
+                fieldname: 'prevent_sales_invoice_when_customer_is_overdue',
+                label: 'Prevent Sales Invoice when Customer is Overdue',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.preventOverdueHelp',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Assets',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'Asset Settings',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'book_asset_depreciation_entry_automatically',
+                label: 'Book Asset Depreciation entry automatically',
+                fieldtype: 'Check',
+              },
+              {
+                fieldname: 'calculate_depr_using_total_days',
+                label: 'Calculate daily depreciation using total days in depreciation period',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.dailyDeprHelp',
+              },
+              {
+                fieldname: 'role_to_notify_on_depreciation_failure',
+                label: 'Role to Notify on Depreciation Failure',
+                fieldtype: 'Link',
+                options: 'Role',
+                helperKey: 'accountsSettingsModule.notifyDeprFailureHelp',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Accounts Closing',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'ignore_account_closing_balance',
+                label: 'Ignore Account closing balance',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.ignoreClosingBalanceHelp',
+              },
+              {
+                fieldname: 'use_legacy_controller_for_pcv',
+                label: 'Use legacy controller for Period Closing Voucher',
+                fieldtype: 'Check',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Reports',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'General Ledger Report',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'disable_consider_accounting_dimension_filter',
+                label: 'Disable "Consider Accounting Dimension" Filter',
+                fieldtype: 'Check',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'general_ledger_remarks_length',
+                label: 'General Ledger remarks length',
+                fieldtype: 'Int',
+                helperKey: 'accountsSettingsModule.glRemarksLengthHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Accounts Receivable / Payable Report',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'receivable_payable_fetch_method',
+                label: 'Data fetch method',
+                fieldtype: 'Select',
+                options: 'Buffered Cursor\nRaw SQL\nUnBuffered Cursor',
+              },
+              {
+                fieldname: 'default_ageing_range',
+                label: 'Default Ageing Range',
+                fieldtype: 'Data',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'receivable_payable_remarks_length',
+                label: 'Accounts Receivable / Payable remarks length',
+                fieldtype: 'Int',
+                helperKey: 'accountsSettingsModule.arApRemarksLengthHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Legacy Fields',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'ignore_is_opening_check_for_reporting',
+                label: 'Ignore Is Opening check for reporting',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.ignoreIsOpeningHelp',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Others',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'Chart of Accounts',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'show_balances_in_coa',
+                label: 'Show balances in Chart of Accounts',
+                fieldtype: 'Check',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Banking',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'enable_party_matching',
+                label: 'Enable Automatic Party Matching',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.autoPartyMatchingHelp',
+              },
+              {
+                fieldname: 'automatically_run_rules_on_unreconciled_transactions',
+                label: 'Automatically run rules on unreconciled transactions',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.autoRunRulesHelp',
+              },
+              {
+                fieldname: 'match_transfers_within_n_days',
+                label: "Match transfers within 'N' days",
+                fieldtype: 'Int',
+                helperKey: 'accountsSettingsModule.matchTransfersDaysHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Payment Request',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'create_pr_in_draft_status',
+                label: 'Create payment requests in Draft status',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.createPrDraftHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Budget',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'use_legacy_budget_controller',
+                label: 'Use legacy Budget Controller',
+                fieldtype: 'Check',
+                helperKey: 'accountsSettingsModule.legacyBudgetHelp',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Document Naming',
+        isDividedCard: true,
+        isDocumentNamingTab: true,
+        sections: [],
       },
     ];
   }

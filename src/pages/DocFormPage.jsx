@@ -1408,10 +1408,20 @@ function DocFormPageInner({ isSingleMode = false }) {
             include_pos_transactions: Number(loaded?.include_pos_transactions || 0),
             payment_entries: Array.isArray(loaded?.payment_entries) ? loaded.payment_entries : [],
           });
+        } else if (doctype === 'Accounts Settings') {
+          const defs = getItemsModuleDefaults('Accounts Settings');
+          setDoc({
+            ...defs,
+            ...(loaded || {}),
+            repost_allowed_types:
+              Array.isArray(loaded?.repost_allowed_types) && loaded.repost_allowed_types.length > 0
+                ? loaded.repost_allowed_types
+                : defs.repost_allowed_types,
+          });
         } else {
           setDoc(loaded || {});
         }
-        if (!dtMeta?.issingle || ['System Settings', 'Global Defaults'].includes(doctype)) {
+        if (!dtMeta?.issingle || ['System Settings', 'Global Defaults', 'Accounts Settings'].includes(doctype)) {
           const targetName = dtMeta?.issingle ? doctype : docName;
           const [files, cmts] = await Promise.all([
             getDocAttachments(doctype, targetName).catch(() => []),
@@ -1646,7 +1656,7 @@ function DocFormPageInner({ isSingleMode = false }) {
 
   const setField = (fieldname, value) => {
     setDoc((prev) => {
-      if (['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template'].includes(doctype)) {
+      if (['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template', 'Accounts Settings'].includes(doctype)) {
         setUndoStack((u) => [...u.slice(-24), prev]);
         setRedoStack([]);
       }
@@ -1706,7 +1716,7 @@ function DocFormPageInner({ isSingleMode = false }) {
   }, [singleMoreOpen]);
 
   useEffect(() => {
-    if (!['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template'].includes(doctype)) return undefined;
+    if (!['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template', 'Accounts Settings'].includes(doctype)) return undefined;
     const onKey = (e) => {
       const tag = String(e.target?.tagName || '').toLowerCase();
       const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
@@ -3998,7 +4008,7 @@ function DocFormPageInner({ isSingleMode = false }) {
                 </button>
               )}
 
-              {['Print Settings', 'System Settings', 'Global Defaults'].includes(doctype) && (
+              {['Print Settings', 'System Settings', 'Global Defaults', 'Accounts Settings'].includes(doctype) && (
                 <div style={{ position: 'relative' }} ref={singleMoreRef}>
                   <button
                     type="button"
@@ -4113,7 +4123,11 @@ function DocFormPageInner({ isSingleMode = false }) {
                       <div className="ps-menu-divider" />
 
                       <a
-                        href="https://docs.erpnext.com/docs/user/manual/en/print-settings"
+                        href={
+                          doctype === 'Accounts Settings'
+                            ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/accounts-settings'
+                            : 'https://docs.erpnext.com/docs/user/manual/en/print-settings'
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                         className="dlv-menu-row"
@@ -4824,13 +4838,23 @@ function DocFormPageInner({ isSingleMode = false }) {
             };
 
             if (currentTabObj?.isDocumentNamingTab) {
-              const namingRows = [
-                { doctypeName: 'Quotation', series: ['SAL-QTN-.YYYY.-'] },
-                { doctypeName: 'Sales Order', series: ['SAL-ORD-.YYYY.-'] },
-                { doctypeName: 'Sales Invoice', series: ['ACC-SINV-.YYYY.-', 'ACC-SINV-RET-.YYYY.-'] },
-                { doctypeName: 'Delivery Note', series: ['MAT-DN-.YYYY.-', 'MAT-DN-RET-.YYYY.-'] },
-                { doctypeName: 'Proforma Invoice', series: ['PRO-.YYYY.-'] },
-              ];
+              const namingRows =
+                doctype === 'Accounts Settings'
+                  ? [
+                      { doctypeName: 'Journal Entry', series: ['ACC-JV-.YYYY.-'] },
+                      { doctypeName: 'Payment Entry', series: ['ACC-PAY-.YYYY.-'] },
+                      { doctypeName: 'Purchase Invoice', series: ['ACC-PINV-.YYYY.-', 'ACC-PINV-RET-.YYYY.-'] },
+                      { doctypeName: 'Purchase Order', series: ['PUR-ORD-.YYYY.-'] },
+                      { doctypeName: 'Purchase Receipt', series: ['MAT-PRE-.YYYY.-', 'MAT-PR-RET-.YYYY.-'] },
+                      { doctypeName: 'Sales Invoice', series: ['ACC-SINV-.YYYY.-', 'ACC-SINV-RET-.YYYY.-'] },
+                    ]
+                  : [
+                      { doctypeName: 'Quotation', series: ['SAL-QTN-.YYYY.-'] },
+                      { doctypeName: 'Sales Order', series: ['SAL-ORD-.YYYY.-'] },
+                      { doctypeName: 'Sales Invoice', series: ['ACC-SINV-.YYYY.-', 'ACC-SINV-RET-.YYYY.-'] },
+                      { doctypeName: 'Delivery Note', series: ['MAT-DN-.YYYY.-', 'MAT-DN-RET-.YYYY.-'] },
+                      { doctypeName: 'Proforma Invoice', series: ['PRO-.YYYY.-'] },
+                    ];
               return (
                 <div className="erp-card qtn-addr-card">
                   <div className="qtn-addr-section">
@@ -5573,7 +5597,7 @@ Details
           )}
 
           {/* Comments / Timeline */}
-          {(!isSingle || ['Print Settings', 'System Settings', 'Global Defaults'].includes(doctype)) && !isNew && (doc.name || isSingle) && (
+          {(!isSingle || ['Print Settings', 'System Settings', 'Global Defaults', 'Accounts Settings'].includes(doctype)) && !isNew && (doc.name || isSingle) && (
             <div className="erp-card stack-sm">
               <div className="section-header">
                 <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

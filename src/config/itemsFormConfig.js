@@ -46,6 +46,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Account Category',
   'Financial Report Template',
   'Mode of Payment',
+  'Payment Terms Template',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -239,6 +240,21 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Payment Terms Template') {
+    return {
+      allocate_payment_based_on_payment_terms: 0,
+      terms: [
+        {
+          doctype: 'Payment Terms Template Detail',
+          payment_term: '',
+          description: '',
+          invoice_portion: 0,
+          due_date_based_on: 'Day(s) after invoice date',
+          credit_days: 0,
+        },
+      ],
     };
   }
   if (doctype === 'Mode of Payment') {
@@ -3863,6 +3879,52 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Payment Terms Template') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              { fieldname: 'template_name', label: 'Template Name', fieldtype: 'Data' },
+              {
+                fieldname: 'allocate_payment_based_on_payment_terms',
+                label: 'Allocate Payment Based On Payment Terms',
+                fieldtype: 'Check',
+                helperKey: 'paymentTermsTemplateModule.allocateHelp',
+              },
+            ],
+            full: [
+              {
+                fieldname: 'terms',
+                label: 'Payment Terms',
+                fieldtype: 'Table',
+                options: 'Payment Terms Template Detail',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'payment_term', label: 'Payment Term', fieldtype: 'Link', options: 'Payment Term' },
+                  { fieldname: 'description', label: 'Description', fieldtype: 'Data' },
+                  { fieldname: 'invoice_portion', label: 'Invoice Portion (%)', fieldtype: 'Float', reqd: 1 },
+                  {
+                    fieldname: 'due_date_based_on',
+                    label: 'Due Date Based On',
+                    fieldtype: 'Select',
+                    options:
+                      'Day(s) after invoice date\nDay(s) after the end of the invoice month\nMonth(s) after the end of the invoice month',
+                    reqd: 1,
+                  },
+                  { fieldname: 'credit_days', label: 'Credit Days', fieldtype: 'Int' },
+                ],
+              },
             ],
           }, metaFields),
         ],

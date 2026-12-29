@@ -1931,6 +1931,13 @@ function DocFormPageInner({ isSingleMode = false }) {
       blankRow.mandatory_for_bs = 0;
       blankRow.mandatory_for_pl = 0;
     }
+    if (doctype === 'Payment Terms Template' && tableField.fieldname === 'terms') {
+      blankRow.payment_term = '';
+      blankRow.description = '';
+      blankRow.invoice_portion = 0;
+      blankRow.due_date_based_on = 'Day(s) after invoice date';
+      blankRow.credit_days = 0;
+    }
     setDoc((prev) => withSalesDocTotals(prev, tableField.fieldname, [...existing, blankRow]));
   };
 
@@ -2087,6 +2094,32 @@ function DocFormPageInner({ isSingleMode = false }) {
       rows[rowIdx] = updated;
       return withSalesDocTotals(prev, tableFieldname, rows);
     });
+    if (
+      doctype === 'Payment Terms Template' &&
+      tableFieldname === 'terms' &&
+      cellName === 'payment_term' &&
+      String(val || '').trim()
+    ) {
+      getDoc('Payment Term', String(val).trim())
+        .then((pt) => {
+          if (!pt) return;
+          setDoc((prev) => {
+            const rows = Array.isArray(prev[tableFieldname]) ? [...prev[tableFieldname]] : [];
+            if (!rows[rowIdx] || rows[rowIdx].payment_term !== val) return prev;
+            rows[rowIdx] = {
+              ...rows[rowIdx],
+              description: pt.description ?? rows[rowIdx].description ?? '',
+              invoice_portion: pt.invoice_portion ?? rows[rowIdx].invoice_portion ?? 0,
+              due_date_based_on: pt.due_date_based_on || rows[rowIdx].due_date_based_on || 'Day(s) after invoice date',
+              credit_days: pt.credit_days ?? rows[rowIdx].credit_days ?? 0,
+              credit_months: pt.credit_months ?? rows[rowIdx].credit_months ?? 0,
+              mode_of_payment: pt.mode_of_payment ?? rows[rowIdx].mode_of_payment ?? '',
+            };
+            return { ...prev, [tableFieldname]: rows };
+          });
+        })
+        .catch(() => {});
+    }
   };
 
   const removeChildRow = (tableFieldname, rowIdx) => {

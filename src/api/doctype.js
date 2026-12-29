@@ -260,6 +260,11 @@ export function pickListFields(meta) {
     mopPreferred.forEach((fn) => {
       if (metaFieldMap.has(fn)) fields.add(fn);
     });
+  } else if (meta?.name === 'Payment Terms Template') {
+    const pttPreferred = ['template_name', 'allocate_payment_based_on_payment_terms'];
+    pttPreferred.forEach((fn) => {
+      if (metaFieldMap.has(fn)) fields.add(fn);
+    });
   } else {
     const listCandidates = metaFields.filter(
       (f) =>

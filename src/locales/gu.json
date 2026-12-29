@@ -1461,6 +1461,11 @@
     "missingCompanyMsg": "કંપની જરૂરી છે",
     "coverageTip": "ટિપ: તેમના ખાતા જોવા માટે રિપોર્ટ લાઇનો પસંદ કરો"
   },
+  "paymentTermsTemplateModule": {
+    "emptyTitle": "કોઈ Payment Terms Template બનાવેલ નથી",
+    "emptySubtitle": "ઇન્વોઇસ અને ઓર્ડર્સ પર લાગુ કરવા માટે ચુકવણી શરતોનો સમૂહ.",
+    "allocateHelp": "જો આ ચેકબોક્સ ચેક કરેલ હોય, તો ચુકવેલ રકમ દરેક ચુકવણી શરત સામે ચુકવણી શેડ્યૂલમાંની રકમ મુજબ વિભાજિત અને ફાળવવામાં આવશે"
+  },
   "costCenterModule": {
     "treeRebuilt": "કોસ્ટ સેન્ટર ટ્રી ફરીથી બનાવવામાં આવ્યું.",
     "newCostCenterTitle": "નવું કોસ્ટ સેન્ટર",

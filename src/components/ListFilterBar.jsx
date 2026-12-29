@@ -662,6 +662,9 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
+    if (doctype === 'Payment Terms Template') {
+      return [{ fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true }];
+    }
     if (doctype === 'Mode of Payment') {
       const mopOrder = [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
@@ -1172,6 +1175,34 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Payment Terms Template') {
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
+        { fieldname: 'allocate_payment_based_on_payment_terms', label: 'Allocate Payment Based On Payment Terms', fieldtype: 'Check' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'idx', label: 'Index', fieldtype: 'Int' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
+        { fieldname: 'template_name', label: 'Template Name', fieldtype: 'Data' },
+        { fieldname: 'payment_term', label: 'Payment Term', fieldtype: 'Link', options: 'Payment Term', groupName: 'Payment Terms Template Detail' },
+        { fieldname: 'description', label: 'Description', fieldtype: 'Data', groupName: 'Payment Terms Template Detail' },
+        { fieldname: 'invoice_portion', label: 'Invoice Portion (%)', fieldtype: 'Float', groupName: 'Payment Terms Template Detail' },
+        {
+          fieldname: 'due_date_based_on',
+          label: 'Due Date Based On',
+          fieldtype: 'Select',
+          options: '\nDay(s) after invoice date\nDay(s) after the end of the invoice month\nMonth(s) after the end of the invoice month',
+          groupName: 'Payment Terms Template Detail',
+        },
+        { fieldname: 'credit_days', label: 'Credit Days', fieldtype: 'Int', groupName: 'Payment Terms Template Detail' },
+        { fieldname: 'credit_months', label: 'Credit Months', fieldtype: 'Int', groupName: 'Payment Terms Template Detail' },
+        { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment', groupName: 'Payment Terms Template Detail' },
+      ];
+    }
     if (doctype === 'Mode of Payment') {
       return [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
@@ -1541,6 +1572,14 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Payment Terms Template') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+      ];
+    }
     if (doctype === 'Mode of Payment') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

@@ -2369,7 +2369,16 @@ const ERP_TERM_TRANSLATIONS = {
   'Mode of Payment Account': { gu: 'ચુકવણી પદ્ધતિ ખાતું', hi: 'भुगतान का तरीका खाता' },
   'Default Account': { gu: 'ડિફોલ્ટ ખાતું', hi: 'डिफ़ॉल्ट खाता' },
   'Cash': { gu: 'રોકડ', hi: 'नकद' },
-  'General': { gu: 'સામાન્ય', hi: 'सामान्य' }
+  'General': { gu: 'સામાન્ય', hi: 'सामान्य' },
+  'Allocate Payment Based On Payment Terms': { gu: 'ચુકવણી શરતોના આધારે ચુકવણી ફાળવો', hi: 'भुगतान शर्तों के आधार पर भुगतान आवंटित करें' },
+  'Payment Terms Template Detail': { gu: 'ચુકવણી શરત ટેમ્પ્લેટ વિગત', hi: 'भुगतान शर्तें टेम्पलेट विवरण' },
+  'Invoice Portion (%)': { gu: 'ઇન્વોઇસ ભાગ (%)', hi: 'चालान भाग (%)' },
+  'Due Date Based On': { gu: 'નિયત તારીખ આધાર', hi: 'नियत तिथि आधारित' },
+  'Credit Days': { gu: 'ક્રેડિટ દિવસો', hi: 'क्रेडिट दिन' },
+  'Credit Months': { gu: 'ક્રેડિટ મહિનાઓ', hi: 'क्रेडिट माह' },
+  'Day(s) after invoice date': { gu: 'ઇન્વોઇસ તારીખ પછીના દિવસો', hi: 'चालान तिथि के बाद दिन' },
+  'Day(s) after the end of the invoice month': { gu: 'ઇન્વોઇસ મહિનાના અંત પછીના દિવસો', hi: 'चालान माह के अंत के बाद दिन' },
+  'Month(s) after the end of the invoice month': { gu: 'ઇન્વોઇસ મહિનાના અંત પછીના મહિનાઓ', hi: 'चालान माह के अंत के बाद माह' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

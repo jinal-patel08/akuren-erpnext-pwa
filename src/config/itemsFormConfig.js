@@ -39,6 +39,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Tax Rule',
   'Tax Withholding Category',
   'Budget',
+  'Cost Center Allocation',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -232,6 +233,18 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Cost Center Allocation') {
+    return {
+      valid_from: todayIso,
+      allocation_percentages: [
+        {
+          doctype: 'Cost Center Allocation Percentage',
+          cost_center: '',
+          percentage: 0,
+        },
+      ],
     };
   }
   if (doctype === 'Budget') {
@@ -3780,6 +3793,41 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Cost Center Allocation') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            left: [
+              { fieldname: 'main_cost_center', label: 'Main Cost Center', fieldtype: 'Link', options: 'Cost Center', reqd: 1 },
+              { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', reqd: 1 },
+            ],
+            right: [
+              { fieldname: 'valid_from', label: 'Valid From', fieldtype: 'Date', reqd: 1 },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            top: [
+              {
+                fieldname: 'allocation_percentages',
+                label: 'Cost Center Allocation Percentages',
+                fieldtype: 'Table',
+                options: 'Cost Center Allocation Percentage',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'cost_center', label: 'Cost Center', fieldtype: 'Link', options: 'Cost Center', reqd: 1 },
+                  { fieldname: 'percentage', label: 'Percentage (%)', fieldtype: 'Percent', reqd: 1 },
+                ],
+              },
             ],
           }, metaFields),
         ],

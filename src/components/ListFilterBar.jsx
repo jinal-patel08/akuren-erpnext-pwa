@@ -662,6 +662,9 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
+    if (doctype === 'Cost Center Allocation') {
+      return [{ fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true }];
+    }
     if (doctype === 'Budget') {
       const bdOrder = [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
@@ -1112,6 +1115,26 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Cost Center Allocation') {
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
+        { fieldname: 'amended_from', label: 'Amended From', fieldtype: 'Link', options: 'Cost Center Allocation' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'docstatus', label: 'Document Status', fieldtype: 'Select', options: '\nDraft\nSubmitted\nCancelled' },
+        { fieldname: 'idx', label: 'Index', fieldtype: 'Int' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        { fieldname: 'main_cost_center', label: 'Main Cost Center', fieldtype: 'Link', options: 'Cost Center' },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
+        { fieldname: 'valid_from', label: 'Valid From', fieldtype: 'Date' },
+        { fieldname: 'cost_center', label: 'Cost Center', fieldtype: 'Link', options: 'Cost Center', groupName: 'Cost Center Allocation Percentages' },
+        { fieldname: 'percentage', label: 'Percentage (%)', fieldtype: 'Percent', groupName: 'Cost Center Allocation Percentages' },
+      ];
+    }
     if (doctype === 'Budget') {
       const actionOpts = '\nStop\nWarn\nIgnore';
       return [
@@ -1330,6 +1353,17 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Cost Center Allocation') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'main_cost_center', label: translateErpLabel('Main Cost Center', i18n.language), translated: true },
+        { fieldname: 'company', label: translateErpLabel('Company', i18n.language), translated: true },
+        { fieldname: 'valid_from', label: translateErpLabel('Valid From', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Budget') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

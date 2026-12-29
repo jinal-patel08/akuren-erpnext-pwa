@@ -2299,7 +2299,11 @@ const ERP_TERM_TRANSLATIONS = {
   'Action if Annual Budget Exceeded': { gu: 'વાર્ષિક બજેટ વધે તો ક્રિયા', hi: 'वार्षिक बजट अधिक होने पर कार्रवाई' },
   'Action if Accumulated Monthly Budget Exceeded': { gu: 'સંચિત માસિક બજેટ વધે તો ક્રિયા', hi: 'संचयी मासिक बजट अधिक होने पर कार्रवाई' },
   'Action if Anual Budget Exceeded': { gu: 'વાર્ષિક બજેટ વધે તો ક્રિયા', hi: 'वार्षिक बजट अधिक होने पर कार्रवाई' },
-  'Action if Accumulative Monthly Budget Exceeded': { gu: 'સંચિત માસિક બજેટ વધે તો ક્રિયા', hi: 'संचयी मासिक बजट अधिक होने पर कार्रवाई' }
+  'Action if Accumulative Monthly Budget Exceeded': { gu: 'સંચિત માસિક બજેટ વધે તો ક્રિયા', hi: 'संचयी मासिक बजट अधिक होने पर कार्रवाई' },
+  'Main Cost Center': { gu: 'મુખ્ય કોસ્ટ સેન્ટર', hi: 'मुख्य लागत केंद्र' },
+  'Cost Center Allocation Percentages': { gu: 'કોસ્ટ સેન્ટર ફાળવણી ટકાવારી', hi: 'कॉस्ट सेंटर आवंटन प्रतिशत' },
+  'Cost Center Allocation Percentage': { gu: 'કોસ્ટ સેન્ટર ફાળવણી ટકાવારી', hi: 'कॉस्ट सेंटर आवंटन प्रतिशत' },
+  'Percentage (%)': { gu: 'ટકાવારી (%)', hi: 'प्रतिशत (%)' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

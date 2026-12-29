@@ -1438,6 +1438,10 @@
     "emptySubtitle": "How much a cost center or project may spend over a fiscal year.",
     "cumulativeExpenseHelp": "(Purchase Order + Material Request + Actual Expense)"
   },
+  "costCenterAllocationModule": {
+    "emptyTitle": "No Cost Center Allocation created",
+    "emptySubtitle": "Splits one cost center's amounts across others by percentage."
+  },
   "bankingModule": {
     "themeSystem": "System",
     "sameDay": "Same day",

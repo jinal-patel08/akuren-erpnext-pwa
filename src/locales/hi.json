@@ -1438,6 +1438,10 @@
     "emptySubtitle": "एक वित्तीय वर्ष में लागत केंद्र या प्रोजेक्ट कितना खर्च कर सकता है।",
     "cumulativeExpenseHelp": "(Purchase Order + Material Request + Actual Expense)"
   },
+  "costCenterAllocationModule": {
+    "emptyTitle": "कोई Cost Center Allocation नहीं बनाया गया है",
+    "emptySubtitle": "एक लागत केंद्र की राशि को प्रतिशत के आधार पर अन्य में विभाजित करता है।"
+  },
   "bankingModule": {
     "themeSystem": "सिस्टम",
     "sameDay": "उसी दिन",

@@ -44,6 +44,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Fiscal Year',
   'Accounting Dimension',
   'Account Category',
+  'Financial Report Template',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -237,6 +238,13 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Financial Report Template') {
+    return {
+      disabled: 0,
+      report_type: '',
+      rows: [],
     };
   }
   if (doctype === 'Account Category') {
@@ -3847,6 +3855,74 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Financial Report Template') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'template_name',
+                label: 'Template Name',
+                fieldtype: 'Data',
+                reqd: 1,
+                hideWhenSaved: true,
+                helperKey: 'financialReportTemplateModule.templateNameHelp',
+              },
+              {
+                fieldname: 'report_type',
+                label: 'Report Type',
+                fieldtype: 'Select',
+                options: '\nProfit and Loss Statement\nBalance Sheet\nCash Flow\nCustom Financial Statement',
+                reqd: 1,
+                helperKey: 'financialReportTemplateModule.reportTypeHelp',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'disabled',
+                label: 'Disabled',
+                fieldtype: 'Check',
+                helperKey: 'financialReportTemplateModule.disabledHelp',
+              },
+            ],
+            full: [
+              {
+                fieldname: 'rows',
+                label: 'Report Line Items',
+                fieldtype: 'Table',
+                options: 'Financial Report Row',
+                isGridTable: true,
+                hasUpload: true,
+                gridColumns: [
+                  { fieldname: 'reference_code', label: 'Line Reference Code', fieldtype: 'Data' },
+                  { fieldname: 'display_name', label: 'Display Name', fieldtype: 'Data' },
+                  { fieldname: 'indentation_level', label: 'Indent Level', fieldtype: 'Int' },
+                  {
+                    fieldname: 'data_source',
+                    label: 'Data Source',
+                    fieldtype: 'Select',
+                    options: '\nAccount Data\nCalculated Amount\nSection Break\nColumn Break\nBlank Line',
+                  },
+                  {
+                    fieldname: 'balance_type',
+                    label: 'Balance Type',
+                    fieldtype: 'Select',
+                    options: '\nClosing Balance\nOpening Balance\nPeriod Movement\nPeriod Movement (Debit)\nPeriod Movement (Credit)',
+                  },
+                  { fieldname: 'reverse_sign', label: 'Reverse Sign', fieldtype: 'Check' },
+                ],
+              },
             ],
           }, metaFields),
         ],

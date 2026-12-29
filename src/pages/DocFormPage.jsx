@@ -34,6 +34,7 @@ import GridImportModal, { AddMultipleRowsModal } from '../components/GridImportM
 import RichTextEditor from '../components/RichTextEditor';
 import FrappeDatePicker from '../components/FrappeDatePicker';
 import QuickJournalEntryModal from '../components/QuickJournalEntryModal';
+import AccountCoverageModal from '../components/AccountCoverageModal';
 import DataImportFormPage from './DataImportFormPage';
 import RenameToolPage from './RenameToolPage';
 import {
@@ -1010,7 +1011,7 @@ function getGridTableConfig(doctype, field) {
     return { isGrid: true, hasUpload: true, hasMultiple: false };
   }
   if (field?.isGridTable || (ITEMS_MODULE_DOCTYPES.has(doctype) && ITEMS_CHILD_TABLE_COLUMNS[field?.fieldname])) {
-    return { isGrid: true, hasUpload: false, hasMultiple: false, hasClearTable: Boolean(field?.hasClearTable) };
+    return { isGrid: true, hasUpload: Boolean(field?.hasUpload), hasMultiple: false, hasClearTable: Boolean(field?.hasClearTable) };
   }
   return { isGrid: false, hasUpload: false, hasMultiple: false, hasClearTable: false };
 }
@@ -1169,6 +1170,8 @@ function DocFormPageInner({ isSingleMode = false }) {
   const [roleViewOpen, setRoleViewOpen] = useState(false);
   const [roleActionOpen, setRoleActionOpen] = useState(false);
   const [singleMoreOpen, setSingleMoreOpen] = useState(false);
+  const [accountCoverageOpen, setAccountCoverageOpen] = useState(false);
+  const [gridPageMap, setGridPageMap] = useState({});
   const [bankClearanceMsg, setBankClearanceMsg] = useState('');
   const [undoStack, setUndoStack] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
@@ -1638,7 +1641,7 @@ function DocFormPageInner({ isSingleMode = false }) {
 
   const setField = (fieldname, value) => {
     setDoc((prev) => {
-      if (['Print Settings', 'System Settings', 'Global Defaults'].includes(doctype)) {
+      if (['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template'].includes(doctype)) {
         setUndoStack((u) => [...u.slice(-24), prev]);
         setRedoStack([]);
       }
@@ -1698,7 +1701,7 @@ function DocFormPageInner({ isSingleMode = false }) {
   }, [singleMoreOpen]);
 
   useEffect(() => {
-    if (!['Print Settings', 'System Settings', 'Global Defaults'].includes(doctype)) return undefined;
+    if (!['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template'].includes(doctype)) return undefined;
     const onKey = (e) => {
       const tag = String(e.target?.tagName || '').toLowerCase();
       const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
@@ -3483,7 +3486,7 @@ function DocFormPageInner({ isSingleMode = false }) {
               {doctype === 'Bank Clearance' && (
                 <span className="badge badge-warning">{t('desk.notSaved')}</span>
               )}
-              {doctype === 'Letter Head' && !isNew && (
+              {['Letter Head', 'Financial Report Template'].includes(doctype) && !isNew && (
                 <span className={`dlv-status-pill ${!Number(doc.disabled) ? 'enabled' : 'disabled'}`}>
                   {!Number(doc.disabled) ? t('common.enabled') : t('common.disabled')}
                 </span>
@@ -3740,6 +3743,206 @@ function DocFormPageInner({ isSingleMode = false }) {
                 >
                   <span>{t('userPermissionModule.viewPermittedDocuments')}</span>
                 </button>
+              )}
+
+              {doctype === 'Financial Report Template' && !isNew && (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setAccountCoverageOpen(true)}
+                  >
+                    <span>{translateErpLabel('View Account Coverage', i18n.language)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      const rt = doc.report_type;
+                      const reportName =
+                        rt === 'Balance Sheet'
+                          ? 'Balance Sheet'
+                          : rt === 'Cash Flow'
+                          ? 'Cash Flow'
+                          : 'Profit and Loss Statement';
+                      navigate(
+                        `/desk/query-report/${encodeURIComponent(reportName)}?report_template=${encodeURIComponent(
+                          doc.name || ''
+                        )}`
+                      );
+                    }}
+                  >
+                    <span>{translateErpLabel('View Report', i18n.language)}</span>
+                  </button>
+                  <div style={{ position: 'relative' }} ref={singleMoreRef}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      style={{ width: 34, padding: 0 }}
+                      onClick={() => setSingleMoreOpen((v) => !v)}
+                      title={t('common.moreOptions')}
+                      aria-label={t('common.moreOptions')}
+                    >
+                      <MoreHorizontal size={15} />
+                    </button>
+                    {singleMoreOpen && (
+                      <div className="dlv-popover ps-more-popover">
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setSingleMoreOpen(false);
+                            window.dispatchEvent(new CustomEvent('akuren:toggle-sidebar'));
+                          }}
+                        >
+                          <span>{translateErpLabel('Toggle Sidebar', i18n.language)}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setSingleMoreOpen(false);
+                            setEmailForm((p) => ({ ...p, subject: p.subject || doc.name || doctype }));
+                            setEmailModalOpen(true);
+                          }}
+                        >
+                          <span>{translateErpLabel('Email', i18n.language)}</span>
+                          <span className="ps-shortcut-hint">Ctrl+E</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setSingleMoreOpen(false);
+                            loadForm();
+                          }}
+                        >
+                          <span>{translateErpLabel('Reload', i18n.language)}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setSingleMoreOpen(false);
+                            handleDelete();
+                          }}
+                        >
+                          <span>{t('common.delete')}</span>
+                          <span className="ps-shortcut-hint">Shift+Ctrl+D</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setSingleMoreOpen(false);
+                            const { name: _dropName, creation: _c, modified: _m, ...cloneFields } = doc || {};
+                            navigate(`/doctype/${encodeURIComponent(doctype)}/new`, {
+                              state: { prefill: { ...cloneFields, template_name: '' } },
+                            });
+                          }}
+                        >
+                          <span>{translateErpLabel('Duplicate', i18n.language)}</span>
+                          <span className="ps-shortcut-hint">Shift+D</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setSingleMoreOpen(false);
+                            navigate(`/doctype/${encodeURIComponent(doctype)}/new`);
+                          }}
+                        >
+                          <span>{translateErpLabel(`New ${doctype}`, i18n.language)}</span>
+                          <span className="ps-shortcut-hint">Ctrl+B</span>
+                        </button>
+                        <div className="ps-menu-divider" />
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setSingleMoreOpen(false);
+                            setJumpQuery('');
+                            setJumpModalOpen(true);
+                          }}
+                        >
+                          <span>{translateErpLabel('Jump to field', i18n.language)}</span>
+                          <span className="ps-shortcut-hint">Ctrl+J</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setSingleMoreOpen(false);
+                            if (navigator.clipboard?.writeText) {
+                              navigator.clipboard
+                                .writeText(JSON.stringify(doc || {}, null, 2))
+                                .then(() => setSuccess(t('listTools.actionCopy')))
+                                .catch(() => {});
+                            }
+                          }}
+                        >
+                          <span>{t('listTools.actionCopy')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setSingleMoreOpen(false);
+                            setRemindModalOpen(true);
+                          }}
+                        >
+                          <span>{translateErpLabel('Remind Me', i18n.language)}</span>
+                          <span className="ps-shortcut-hint">Shift+R</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`dlv-menu-row ${undoStack.length === 0 ? 'disabled' : ''}`}
+                          onClick={() => {
+                            if (undoStack.length === 0) return;
+                            setSingleMoreOpen(false);
+                            handleUndo();
+                          }}
+                        >
+                          <span>{translateErpLabel('Undo', i18n.language)}</span>
+                          <span className="ps-shortcut-hint">Ctrl+Z</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`dlv-menu-row ${redoStack.length === 0 ? 'disabled' : ''}`}
+                          onClick={() => {
+                            if (redoStack.length === 0) return;
+                            setSingleMoreOpen(false);
+                            handleRedo();
+                          }}
+                        >
+                          <span>{translateErpLabel('Redo', i18n.language)}</span>
+                          <span className="ps-shortcut-hint">Ctrl+Y</span>
+                        </button>
+                        <div className="ps-menu-divider" />
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setSingleMoreOpen(false);
+                            navigate(`/settings/Customize%20Form?doc_type=${encodeURIComponent(doctype)}`);
+                          }}
+                        >
+                          <span>{translateErpLabel('Customize', i18n.language)}</span>
+                        </button>
+                        <a
+                          href="https://docs.erpnext.com/docs/user/manual/en/accounts/financial-report-template"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="dlv-menu-row"
+                          onClick={() => setSingleMoreOpen(false)}
+                        >
+                          <span>{t('quotation.documentationBtn')}</span>
+                          <ExternalLink size={13} />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </>
               )}
 
               {doctype === 'Letter Head' && !isNew && (
@@ -4054,6 +4257,14 @@ function DocFormPageInner({ isSingleMode = false }) {
                 const tableDisplayTitle = field.label
                   ? translateErpLabel(field.label, i18n.language)
                   : '';
+                const gridPageSize = 50;
+                const gridPageCount = rows.length > gridPageSize ? Math.ceil(rows.length / gridPageSize) : 1;
+                const safeGridPage = Math.min(Math.max(1, gridPageMap[field.fieldname] || 1), gridPageCount);
+                const gridStart = (safeGridPage - 1) * gridPageSize;
+                const visibleGridRows =
+                  rows.length > gridPageSize
+                    ? rows.slice(gridStart, gridStart + gridPageSize).map((r, i) => ({ r, rIdx: gridStart + i }))
+                    : rows.map((r, rIdx) => ({ r, rIdx }));
                 return (
                   <div key={field.fieldname} className="grid-import-section">
                     {tableDisplayTitle && <div className="grid-import-title">{tableDisplayTitle}</div>}
@@ -4142,7 +4353,7 @@ function DocFormPageInner({ isSingleMode = false }) {
                           </button>
                         </>
                       ) : (
-                            rows.map((r, rIdx) => (
+                            visibleGridRows.map(({ r, rIdx }) => (
                               <tr key={r.name || rIdx}>
                                 <td className="grid-col-check">
                                   <input
@@ -4335,6 +4546,45 @@ function DocFormPageInner({ isSingleMode = false }) {
                             </button>
                           )}
                         </div>
+                        {gridPageCount > 1 && (
+                          <div className="frt-grid-pager">
+                            <button
+                              type="button"
+                              className="grid-action-btn"
+                              disabled={safeGridPage <= 1}
+                              onClick={() => setGridPageMap((p) => ({ ...p, [field.fieldname]: 1 }))}
+                            >
+                              {translateErpLabel('First', i18n.language)}
+                            </button>
+                            <button
+                              type="button"
+                              className="grid-action-btn"
+                              disabled={safeGridPage <= 1}
+                              onClick={() => setGridPageMap((p) => ({ ...p, [field.fieldname]: safeGridPage - 1 }))}
+                            >
+                              ‹
+                            </button>
+                            <span className="frt-grid-page-label">
+                              {safeGridPage} {t('listTools.ofCount')} {gridPageCount}
+                            </span>
+                            <button
+                              type="button"
+                              className="grid-action-btn"
+                              disabled={safeGridPage >= gridPageCount}
+                              onClick={() => setGridPageMap((p) => ({ ...p, [field.fieldname]: safeGridPage + 1 }))}
+                            >
+                              ›
+                            </button>
+                            <button
+                              type="button"
+                              className="grid-action-btn"
+                              disabled={safeGridPage >= gridPageCount}
+                              onClick={() => setGridPageMap((p) => ({ ...p, [field.fieldname]: gridPageCount }))}
+                            >
+                              {translateErpLabel('Last', i18n.language)}
+                            </button>
+                          </div>
+                        )}
                         {gridCfg.hasUpload && (
                           <button
                             type="button"
@@ -4458,6 +4708,9 @@ function DocFormPageInner({ isSingleMode = false }) {
                 return null;
               }
               if (field.showWhenSaved && isNew) {
+                return null;
+              }
+              if (field.hideWhenSaved && !isNew) {
                 return null;
               }
               if (
@@ -6001,6 +6254,14 @@ Details
           </div>
         </div>
       )}
+      <AccountCoverageModal
+        isOpen={accountCoverageOpen}
+        templateName={!isNew ? doc.name : ''}
+        reportType={doc.report_type || ''}
+        defaultCompany={defaultCompanyRef.current || ''}
+        templateRows={Array.isArray(doc.rows) ? doc.rows : []}
+        onClose={() => setAccountCoverageOpen(false)}
+      />
       <QuickJournalEntryModal
         isOpen={quickJeOpen}
         company={doc.company || defaultCompanyRef.current || ''}

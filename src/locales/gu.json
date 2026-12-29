@@ -1453,6 +1453,14 @@
     "emptyTitle": "કોઈ Accounting Dimension બનાવેલ નથી",
     "emptySubtitle": "કોસ્ટ સેન્ટર્સ ઉપરાંત શાખા કે વિસ્તાર જેવી રીતે એન્ટ્રીઓ ટેગ કરવાની વધારાની રીત."
   },
+  "financialReportTemplateModule": {
+    "templateNameHelp": "તમારા ટેમ્પ્લેટ માટે વર્ણનાત્મક નામ (દા.ત., 'Standard P&L', 'Detailed Balance Sheet')",
+    "reportTypeHelp": "આ ટેમ્પ્લેટ જે પ્રકારનું નાણાકીય નિવેદન બનાવે છે",
+    "disabledHelp": "રિપોર્ટ્સમાં ઉપયોગ અટકાવવા માટે ટેમ્પ્લેટ નિષ્ક્રિય કરો",
+    "missingCompanyTitle": "કંપની ખૂટે છે",
+    "missingCompanyMsg": "કંપની જરૂરી છે",
+    "coverageTip": "ટિપ: તેમના ખાતા જોવા માટે રિપોર્ટ લાઇનો પસંદ કરો"
+  },
   "costCenterModule": {
     "treeRebuilt": "કોસ્ટ સેન્ટર ટ્રી ફરીથી બનાવવામાં આવ્યું.",
     "newCostCenterTitle": "નવું કોસ્ટ સેન્ટર",

@@ -1453,6 +1453,14 @@
     "emptyTitle": "No Accounting Dimension created",
     "emptySubtitle": "An extra way to tag entries, like branch or region, beyond cost centers."
   },
+  "financialReportTemplateModule": {
+    "templateNameHelp": "Descriptive name for your template (e.g., 'Standard P&L', 'Detailed Balance Sheet')",
+    "reportTypeHelp": "Type of financial statement this template generates",
+    "disabledHelp": "Disable template to prevent use in reports",
+    "missingCompanyTitle": "Missing Company",
+    "missingCompanyMsg": "Company is required",
+    "coverageTip": "Tip: Select report lines to view their accounts"
+  },
   "costCenterModule": {
     "treeRebuilt": "Cost Center tree rebuilt.",
     "newCostCenterTitle": "New Cost Center",

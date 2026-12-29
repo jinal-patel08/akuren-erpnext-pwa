@@ -1453,6 +1453,14 @@
     "emptyTitle": "कोई Accounting Dimension नहीं बनाया गया है",
     "emptySubtitle": "कॉस्ट सेंटर से परे, शाखा या क्षेत्र जैसी प्रविष्टियों को टैग करने का एक अतिरिक्त तरीका।"
   },
+  "financialReportTemplateModule": {
+    "templateNameHelp": "आपके टेम्पलेट के लिए वर्णनात्मक नाम (उदा., 'Standard P&L', 'Detailed Balance Sheet')",
+    "reportTypeHelp": "यह टेम्पलेट किस प्रकार का वित्तीय विवरण बनाता है",
+    "disabledHelp": "रिपोर्ट में उपयोग रोकने के लिए टेम्पलेट निष्क्रिय करें",
+    "missingCompanyTitle": "कंपनी अनुपस्थित",
+    "missingCompanyMsg": "कंपनी आवश्यक है",
+    "coverageTip": "सुझाव: उनके खाते देखने के लिए रिपोर्ट पंक्तियाँ चुनें"
+  },
   "costCenterModule": {
     "treeRebuilt": "कॉस्ट सेंटर ट्री फिर से बनाया गया।",
     "newCostCenterTitle": "नया कॉस्ट सेंटर",

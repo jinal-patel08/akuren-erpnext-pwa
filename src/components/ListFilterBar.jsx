@@ -662,6 +662,23 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
+    if (doctype === 'Financial Report Template') {
+      const frtOrder = [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
+        { fieldname: 'template_name', label: 'Template Name', fieldtype: 'Data' },
+        {
+          fieldname: 'report_type',
+          label: 'Report Type',
+          fieldtype: 'Select',
+          options: '\nProfit and Loss Statement\nBalance Sheet\nCash Flow\nCustom Financial Statement',
+        },
+      ];
+      return frtOrder.map((fallback) => {
+        if (fallback.fieldname === 'name') return fallback;
+        const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
+        return fromMeta ? { ...fallback, ...fromMeta } : fallback;
+      });
+    }
     if (doctype === 'Account Category') {
       const acOrder = [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
@@ -1144,6 +1161,45 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Financial Report Template') {
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
+        { fieldname: 'idx', label: 'Index', fieldtype: 'Int' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        {
+          fieldname: 'report_type',
+          label: 'Report Type',
+          fieldtype: 'Select',
+          options: '\nProfit and Loss Statement\nBalance Sheet\nCash Flow\nCustom Financial Statement',
+        },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
+        { fieldname: 'template_name', label: 'Template Name', fieldtype: 'Data' },
+        { fieldname: 'reference_code', label: 'Line Reference Code', fieldtype: 'Data', groupName: 'Financial Report Row' },
+        { fieldname: 'display_name', label: 'Display Name', fieldtype: 'Data', groupName: 'Financial Report Row' },
+        { fieldname: 'indentation_level', label: 'Indent Level', fieldtype: 'Int', groupName: 'Financial Report Row' },
+        {
+          fieldname: 'data_source',
+          label: 'Data Source',
+          fieldtype: 'Select',
+          options: '\nAccount Data\nCalculated Amount\nSection Break\nColumn Break\nBlank Line',
+          groupName: 'Financial Report Row',
+        },
+        {
+          fieldname: 'balance_type',
+          label: 'Balance Type',
+          fieldtype: 'Select',
+          options: '\nClosing Balance\nOpening Balance\nPeriod Movement\nPeriod Movement (Debit)\nPeriod Movement (Credit)',
+          groupName: 'Financial Report Row',
+        },
+        { fieldname: 'reverse_sign', label: 'Reverse Sign', fieldtype: 'Check', groupName: 'Financial Report Row' },
+      ];
+    }
     if (doctype === 'Account Category') {
       return [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
@@ -1456,6 +1512,16 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Financial Report Template') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'template_name', label: translateErpLabel('Template Name', i18n.language), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'report_type', label: translateErpLabel('Report Type', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Account Category') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

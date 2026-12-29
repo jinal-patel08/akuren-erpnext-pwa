@@ -250,6 +250,11 @@ export function pickListFields(meta) {
     acPreferred.forEach((fn) => {
       if (metaFieldMap.has(fn)) fields.add(fn);
     });
+  } else if (meta?.name === 'Financial Report Template') {
+    const frtPreferred = ['template_name', 'report_type', 'disabled'];
+    frtPreferred.forEach((fn) => {
+      if (metaFieldMap.has(fn)) fields.add(fn);
+    });
   } else {
     const listCandidates = metaFields.filter(
       (f) =>

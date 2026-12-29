@@ -40,6 +40,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Tax Withholding Category',
   'Budget',
   'Cost Center Allocation',
+  'Monthly Distribution',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -233,6 +234,29 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Monthly Distribution') {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return {
+      percentages: months.map((month) => ({
+        doctype: 'Monthly Distribution Percentage',
+        month,
+        percentage_allocation: 8.333,
+      })),
     };
   }
   if (doctype === 'Cost Center Allocation') {
@@ -3793,6 +3817,37 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Monthly Distribution') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              { fieldname: 'distribution_id', label: 'Distribution Name', fieldtype: 'Data', reqd: 1 },
+              { fieldname: 'fiscal_year', label: 'Fiscal Year', fieldtype: 'Link', options: 'Fiscal Year' },
+            ],
+            full: [
+              {
+                fieldname: 'percentages',
+                label: 'Monthly Distribution Percentages',
+                fieldtype: 'Table',
+                options: 'Monthly Distribution Percentage',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'month', label: 'Month', fieldtype: 'Data', reqd: 1 },
+                  { fieldname: 'percentage_allocation', label: 'Percentage Allocation', fieldtype: 'Float' },
+                ],
+              },
             ],
           }, metaFields),
         ],

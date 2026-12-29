@@ -1442,6 +1442,10 @@
     "emptyTitle": "कोई Cost Center Allocation नहीं बनाया गया है",
     "emptySubtitle": "एक लागत केंद्र की राशि को प्रतिशत के आधार पर अन्य में विभाजित करता है।"
   },
+  "monthlyDistributionModule": {
+    "emptyTitle": "कोई Monthly Distribution नहीं बनाया गया है",
+    "emptySubtitle": "मौसमी व्यवसायों के लिए वार्षिक बजट या लक्ष्य को महीनों में विभाजित करता है।"
+  },
   "bankingModule": {
     "themeSystem": "सिस्टम",
     "sameDay": "उसी दिन",

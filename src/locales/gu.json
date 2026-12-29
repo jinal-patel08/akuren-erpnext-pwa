@@ -1442,6 +1442,10 @@
     "emptyTitle": "કોઈ Cost Center Allocation બનાવેલ નથી",
     "emptySubtitle": "એક કોસ્ટ સેન્ટરની રકમને ટકાવારી મુજબ અન્ય કોસ્ટ સેન્ટરોમાં વહેંચે છે."
   },
+  "monthlyDistributionModule": {
+    "emptyTitle": "કોઈ Monthly Distribution બનાવેલ નથી",
+    "emptySubtitle": "મોસમી વ્યવસાયો માટે વાર્ષિક બજેટ અથવા લક્ષ્યને મહિનાઓમાં વહેંચે છે."
+  },
   "bankingModule": {
     "themeSystem": "સિસ્ટમ",
     "sameDay": "તે જ દિવસે",

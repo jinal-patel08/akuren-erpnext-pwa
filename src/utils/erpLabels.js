@@ -2303,7 +2303,12 @@ const ERP_TERM_TRANSLATIONS = {
   'Main Cost Center': { gu: 'મુખ્ય કોસ્ટ સેન્ટર', hi: 'मुख्य लागत केंद्र' },
   'Cost Center Allocation Percentages': { gu: 'કોસ્ટ સેન્ટર ફાળવણી ટકાવારી', hi: 'कॉस्ट सेंटर आवंटन प्रतिशत' },
   'Cost Center Allocation Percentage': { gu: 'કોસ્ટ સેન્ટર ફાળવણી ટકાવારી', hi: 'कॉस्ट सेंटर आवंटन प्रतिशत' },
-  'Percentage (%)': { gu: 'ટકાવારી (%)', hi: 'प्रतिशत (%)' }
+  'Percentage (%)': { gu: 'ટકાવારી (%)', hi: 'प्रतिशत (%)' },
+  'Distribution Name': { gu: 'વિતરણનું નામ', hi: 'वितरण का नाम' },
+  'Monthly Distribution Percentages': { gu: 'માસિક વહેંચણી ટકાવારી', hi: 'मासिक वितरण प्रतिशत' },
+  'Monthly Distribution Percentage': { gu: 'માસિક વહેંચણી ટકાવારી', hi: 'मासिक वितरण प्रतिशत' },
+  'Month': { gu: 'મહિનો', hi: 'माह' },
+  'Percentage Allocation': { gu: 'ટકાવારી ફાળવણી', hi: 'प्रतिशत आवंटन' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

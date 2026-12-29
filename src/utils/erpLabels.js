@@ -2378,7 +2378,11 @@ const ERP_TERM_TRANSLATIONS = {
   'Credit Months': { gu: 'ક્રેડિટ મહિનાઓ', hi: 'क्रेडिट माह' },
   'Day(s) after invoice date': { gu: 'ઇન્વોઇસ તારીખ પછીના દિવસો', hi: 'चालान तिथि के बाद दिन' },
   'Day(s) after the end of the invoice month': { gu: 'ઇન્વોઇસ મહિનાના અંત પછીના દિવસો', hi: 'चालान माह के अंत के बाद दिन' },
-  'Month(s) after the end of the invoice month': { gu: 'ઇન્વોઇસ મહિનાના અંત પછીના મહિનાઓ', hi: 'चालान माह के अंत के बाद माह' }
+  'Month(s) after the end of the invoice month': { gu: 'ઇન્વોઇસ મહિનાના અંત પછીના મહિનાઓ', hi: 'चालान माह के अंत के बाद माह' },
+  'From Currency': { gu: 'મૂળ ચલણ (From)', hi: 'स्रोत मुद्रा (From)' },
+  'To Currency': { gu: 'લક્ષ્ય ચલણ (To)', hi: 'लक्ष्य मुद्रा (To)' },
+  'For Buying': { gu: 'ખરીદી માટે', hi: 'खरीद के लिए' },
+  'For Selling': { gu: 'વેચાણ માટે', hi: 'बिक्री के लिए' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

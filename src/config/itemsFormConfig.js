@@ -47,6 +47,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Financial Report Template',
   'Mode of Payment',
   'Payment Terms Template',
+  'Currency Exchange',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -240,6 +241,16 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Currency Exchange') {
+    return {
+      date: '',
+      from_currency: 'INR',
+      to_currency: 'INR',
+      exchange_rate: 0,
+      for_buying: 1,
+      for_selling: 1,
     };
   }
   if (doctype === 'Payment Terms Template') {
@@ -3879,6 +3890,30 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Currency Exchange') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              { fieldname: 'date', label: 'Date', fieldtype: 'Date', reqd: 1 },
+              { fieldname: 'from_currency', label: 'From Currency', fieldtype: 'Link', options: 'Currency', reqd: 1 },
+              { fieldname: 'to_currency', label: 'To Currency', fieldtype: 'Link', options: 'Currency', reqd: 1 },
+              { fieldname: 'exchange_rate', label: 'Exchange Rate', fieldtype: 'Float', reqd: 1 },
+            ],
+            right: [
+              { fieldname: 'for_buying', label: 'For Buying', fieldtype: 'Check' },
+              { fieldname: 'for_selling', label: 'For Selling', fieldtype: 'Check' },
             ],
           }, metaFields),
         ],

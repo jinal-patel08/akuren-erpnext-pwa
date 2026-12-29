@@ -265,6 +265,11 @@ export function pickListFields(meta) {
     pttPreferred.forEach((fn) => {
       if (metaFieldMap.has(fn)) fields.add(fn);
     });
+  } else if (meta?.name === 'Currency Exchange') {
+    const cePreferred = ['date', 'from_currency', 'to_currency', 'exchange_rate', 'for_buying', 'for_selling'];
+    cePreferred.forEach((fn) => {
+      if (metaFieldMap.has(fn)) fields.add(fn);
+    });
   } else {
     const listCandidates = metaFields.filter(
       (f) =>

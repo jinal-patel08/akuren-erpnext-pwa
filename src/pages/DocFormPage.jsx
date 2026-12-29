@@ -1319,6 +1319,11 @@ function DocFormPageInner({ isSingleMode = false }) {
               initial[k] = v;
             }
           });
+          if (doctype === 'Currency Exchange') {
+            const compCurr = company?.default_currency || 'INR';
+            initial.from_currency = initial.from_currency || compCurr;
+            initial.to_currency = initial.to_currency || compCurr;
+          }
           if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Budget', 'Cost Center Allocation'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
             initial.company = defaultCompanyRef.current;
           }
@@ -4777,7 +4782,9 @@ function DocFormPageInner({ isSingleMode = false }) {
                   {field.fieldtype !== 'Check' ? (
                     <label className="form-label items-label-row">
                       <span>
-                        {translateErpLabel(field.label || field.fieldname, i18n.language)}
+                        {doctype === 'Currency Exchange' && field.fieldname === 'exchange_rate'
+                          ? `${translateErpLabel('Exchange Rate', i18n.language)} (1 ${doc.from_currency || 'INR'} = [?] ${doc.to_currency || 'INR'})`
+                          : translateErpLabel(field.label || field.fieldname, i18n.language)}
                         {field.reqd || (field.reqdWhenCheckedField && Number(doc[field.reqdWhenCheckedField])) ? (
                           <span className="grid-req-star"> *</span>
                         ) : null}

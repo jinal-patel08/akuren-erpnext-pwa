@@ -2477,7 +2477,17 @@ const ERP_TERM_TRANSLATIONS = {
   'Prorate': { gu: 'પ્રોરેટ', hi: 'प्रोरेट' },
   'New Email': { gu: 'નવો ઇમેઇલ', hi: 'नया ईमेल' },
   'Use template': { gu: 'ટેમ્પ્લેટ વાપરો', hi: 'टेम्पलेट उपयोग करें' },
-  'Discard': { gu: 'રદ કરો', hi: 'खारिज करें' }
+  'Discard': { gu: 'રદ કરો', hi: 'खारिज करें' },
+  'API Details': { gu: 'API વિગતો', hi: 'API विवरण' },
+  'Service Provider': { gu: 'સેવા પ્રદાતા', hi: 'सेवा प्रदाता' },
+  'API Endpoint': { gu: 'API એન્ડપોઇન્ટ', hi: 'API एंडपॉइंट' },
+  'Use HTTP Protocol': { gu: 'HTTP પ્રોટોકોલ વાપરો', hi: 'HTTP प्रोटोकॉल उपयोग करें' },
+  'Request Parameters': { gu: 'વિનંતી પરિમાણો', hi: 'अनुरोध पैरामीटर' },
+  'Parameters': { gu: 'પરિમાણો', hi: 'पैरामीटर' },
+  'Result Key': { gu: 'પરિણામ કી', hi: 'परिणाम कुंजी' },
+  'Key': { gu: 'કી', hi: 'कुंजी' },
+  'Currency Exchange Settings Details': { gu: 'ચલણ વિનિમય સેટિંગ્સ વિગતો', hi: 'मुद्रा विनिमय सेटिंग्स विवरण' },
+  'Currency Exchange Settings Result': { gu: 'ચલણ વિનિમય સેટિંગ્સ પરિણામ', hi: 'मुद्रा विनिमय सेटिंग्स परिणाम' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

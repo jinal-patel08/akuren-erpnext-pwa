@@ -10670,3 +10670,20 @@ textarea {
     border-radius: 14px 14px 0 0;
   }
 }
+
+.ces-help-box {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.ces-help-title {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ces-help-box p {
+  margin: 0 0 12px;
+}

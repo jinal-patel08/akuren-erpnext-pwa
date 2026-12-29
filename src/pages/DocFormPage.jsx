@@ -1425,10 +1425,24 @@ function DocFormPageInner({ isSingleMode = false }) {
             ...getItemsModuleDefaults('Subscription Settings'),
             ...(loaded || {}),
           });
+        } else if (doctype === 'Currency Exchange Settings') {
+          const defs = getItemsModuleDefaults('Currency Exchange Settings');
+          setDoc({
+            ...defs,
+            ...(loaded || {}),
+            req_params:
+              Array.isArray(loaded?.req_params) && loaded.req_params.length > 0
+                ? loaded.req_params
+                : defs.req_params,
+            result_key:
+              Array.isArray(loaded?.result_key) && loaded.result_key.length > 0
+                ? loaded.result_key
+                : defs.result_key,
+          });
         } else {
           setDoc(loaded || {});
         }
-        if (!dtMeta?.issingle || ['System Settings', 'Global Defaults', 'Accounts Settings', 'Subscription Settings'].includes(doctype)) {
+        if (!dtMeta?.issingle || ['System Settings', 'Global Defaults', 'Accounts Settings', 'Subscription Settings', 'Currency Exchange Settings'].includes(doctype)) {
           const targetName = dtMeta?.issingle ? doctype : docName;
           const [files, cmts] = await Promise.all([
             getDocAttachments(doctype, targetName).catch(() => []),
@@ -1663,9 +1677,48 @@ function DocFormPageInner({ isSingleMode = false }) {
 
   const setField = (fieldname, value) => {
     setDoc((prev) => {
-      if (['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template', 'Accounts Settings', 'Subscription Settings'].includes(doctype)) {
+      if (['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template', 'Accounts Settings', 'Subscription Settings', 'Currency Exchange Settings'].includes(doctype)) {
         setUndoStack((u) => [...u.slice(-24), prev]);
         setRedoStack([]);
+      }
+      if (doctype === 'Currency Exchange Settings' && fieldname === 'service_provider') {
+        if (value === 'frankfurter.dev - v2') {
+          return {
+            ...prev,
+            service_provider: value,
+            api_endpoint: 'https://api.frankfurter.dev/v2/rate/{from_currency}/{to_currency}',
+            req_params: [{ doctype: 'Currency Exchange Settings Details', key: 'date', value: '{transaction_date}' }],
+            result_key: [{ doctype: 'Currency Exchange Settings Result', key: 'rate' }],
+          };
+        }
+        if (value === 'frankfurter.dev') {
+          return {
+            ...prev,
+            service_provider: value,
+            api_endpoint: 'https://api.frankfurter.dev/v1/{transaction_date}',
+            req_params: [
+              { doctype: 'Currency Exchange Settings Details', key: 'base', value: '{from_currency}' },
+              { doctype: 'Currency Exchange Settings Details', key: 'symbols', value: '{to_currency}' },
+            ],
+            result_key: [
+              { doctype: 'Currency Exchange Settings Result', key: 'rates' },
+              { doctype: 'Currency Exchange Settings Result', key: '{to_currency}' },
+            ],
+          };
+        }
+        if (value === 'exchangerate.host') {
+          return {
+            ...prev,
+            service_provider: value,
+            api_endpoint: 'https://api.exchangerate.host/convert',
+            req_params: [
+              { doctype: 'Currency Exchange Settings Details', key: 'from', value: '{from_currency}' },
+              { doctype: 'Currency Exchange Settings Details', key: 'to', value: '{to_currency}' },
+              { doctype: 'Currency Exchange Settings Details', key: 'date', value: '{transaction_date}' },
+            ],
+            result_key: [{ doctype: 'Currency Exchange Settings Result', key: 'result' }],
+          };
+        }
       }
       if (doctype === 'Accounting Dimension' && fieldname === 'document_type') {
         const nextDefaults = Array.isArray(prev.dimension_defaults)
@@ -1723,7 +1776,7 @@ function DocFormPageInner({ isSingleMode = false }) {
   }, [singleMoreOpen]);
 
   useEffect(() => {
-    if (!['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template', 'Accounts Settings', 'Subscription Settings'].includes(doctype)) return undefined;
+    if (!['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template', 'Accounts Settings', 'Subscription Settings', 'Currency Exchange Settings'].includes(doctype)) return undefined;
     const onKey = (e) => {
       const tag = String(e.target?.tagName || '').toLowerCase();
       const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
@@ -3541,11 +3594,11 @@ function DocFormPageInner({ isSingleMode = false }) {
               {doctype === 'Bank Clearance' && (
                 <span className="badge badge-warning">{t('desk.notSaved')}</span>
               )}
-              {['Letter Head', 'Financial Report Template'].includes(doctype) && !isNew && (
+              {(['Letter Head', 'Financial Report Template'].includes(doctype) && !isNew) || doctype === 'Currency Exchange Settings' ? (
                 <span className={`dlv-status-pill ${!Number(doc.disabled) ? 'enabled' : 'disabled'}`}>
                   {!Number(doc.disabled) ? t('common.enabled') : t('common.disabled')}
                 </span>
-              )}
+              ) : null}
               {doctype === 'Mode of Payment' && !isNew && (
                 <span className={`dlv-status-pill ${Number(doc.enabled) !== 0 ? 'enabled' : 'disabled'}`}>
                   {Number(doc.enabled) !== 0 ? t('common.enabled') : t('common.disabled')}
@@ -4015,7 +4068,7 @@ function DocFormPageInner({ isSingleMode = false }) {
                 </button>
               )}
 
-              {['Print Settings', 'System Settings', 'Global Defaults', 'Accounts Settings', 'Subscription Settings'].includes(doctype) && (
+              {['Print Settings', 'System Settings', 'Global Defaults', 'Accounts Settings', 'Subscription Settings', 'Currency Exchange Settings'].includes(doctype) && (
                 <div style={{ position: 'relative' }} ref={singleMoreRef}>
                   <button
                     type="button"
@@ -4135,6 +4188,8 @@ function DocFormPageInner({ isSingleMode = false }) {
                             ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/accounts-settings'
                             : doctype === 'Subscription Settings'
                             ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/subscription-settings'
+                            : doctype === 'Currency Exchange Settings'
+                            ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/currency-exchange-settings'
                             : 'https://docs.erpnext.com/docs/user/manual/en/print-settings'
                         }
                         target="_blank"
@@ -4792,6 +4847,16 @@ function DocFormPageInner({ isSingleMode = false }) {
                 return null;
               }
               const disabled = !isFieldEditable(field, isSubmitted || isCancelled);
+              if (field.isCurrencyExchangeHelp) {
+                return (
+                  <div key={field.fieldname} className="ces-help-box">
+                    <h4 className="ces-help-title">{t('currencyExchangeSettingsModule.helpTitle')}</h4>
+                    <p>{t('currencyExchangeSettingsModule.helpLine1')}</p>
+                    <p>{t('currencyExchangeSettingsModule.helpLine2')}</p>
+                    <p>{t('currencyExchangeSettingsModule.helpLine3')}</p>
+                  </div>
+                );
+              }
               if (field.fieldtype === 'Table') {
                 return renderTableField(field, disabled);
               }
@@ -5474,7 +5539,17 @@ Details
                     )}
                     {section.fields.map((field) => {
                       const disabled = !isFieldEditable(field, isSubmitted || isCancelled);
-                      if (field.fieldtype === 'Table') {
+                      if (field.isCurrencyExchangeHelp) {
+                return (
+                  <div key={field.fieldname} className="ces-help-box">
+                    <h4 className="ces-help-title">{t('currencyExchangeSettingsModule.helpTitle')}</h4>
+                    <p>{t('currencyExchangeSettingsModule.helpLine1')}</p>
+                    <p>{t('currencyExchangeSettingsModule.helpLine2')}</p>
+                    <p>{t('currencyExchangeSettingsModule.helpLine3')}</p>
+                  </div>
+                );
+              }
+              if (field.fieldtype === 'Table') {
                         return renderTableField(field, disabled);
                       }
                       return (
@@ -5606,7 +5681,7 @@ Details
           )}
 
           {/* Comments / Timeline */}
-          {(!isSingle || ['Print Settings', 'System Settings', 'Global Defaults', 'Accounts Settings', 'Subscription Settings'].includes(doctype)) && !isNew && (doc.name || isSingle) && (
+          {(!isSingle || ['Print Settings', 'System Settings', 'Global Defaults', 'Accounts Settings', 'Subscription Settings', 'Currency Exchange Settings'].includes(doctype)) && !isNew && (doc.name || isSingle) && (
             <div className="erp-card stack-sm">
               <div className="section-header">
                 <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

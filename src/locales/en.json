@@ -1527,6 +1527,12 @@
     "lastEditedEntry": "You last edited this",
     "recently": "recently"
   },
+  "currencyExchangeSettingsModule": {
+    "helpTitle": "Currency Exchange Settings Help",
+    "helpLine1": "There are 3 variables that could be used within the endpoint, result key and in values of the parameter.",
+    "helpLine2": "Exchange rate between {from_currency} and {to_currency} on {transaction_date} is fetched by the API.",
+    "helpLine3": "Example: If your endpoint is exchange.com/2021-08-01, then you will have to input exchange.com/{transaction_date}"
+  },
   "costCenterModule": {
     "treeRebuilt": "Cost Center tree rebuilt.",
     "newCostCenterTitle": "New Cost Center",

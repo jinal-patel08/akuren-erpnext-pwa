@@ -50,6 +50,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Currency Exchange',
   'Accounts Settings',
   'Subscription Settings',
+  'Currency Exchange Settings',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -243,6 +244,27 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Currency Exchange Settings') {
+    return {
+      disabled: 0,
+      service_provider: 'frankfurter.dev - v2',
+      api_endpoint: 'https://api.frankfurter.dev/v2/rate/{from_currency}/{to_currency}',
+      use_http: 0,
+      req_params: [
+        {
+          doctype: 'Currency Exchange Settings Details',
+          key: 'date',
+          value: '{transaction_date}',
+        },
+      ],
+      result_key: [
+        {
+          doctype: 'Currency Exchange Settings Result',
+          key: 'rate',
+        },
+      ],
     };
   }
   if (doctype === 'Subscription Settings') {
@@ -3963,6 +3985,70 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Currency Exchange Settings') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'API Details',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check' },
+              {
+                fieldname: 'service_provider',
+                label: 'Service Provider',
+                fieldtype: 'Select',
+                options: 'frankfurter.dev\nexchangerate.host\nfrankfurter.dev - v2\nCustom',
+                reqd: 1,
+              },
+              { fieldname: 'api_endpoint', label: 'API Endpoint', fieldtype: 'Data', reqd: 1 },
+              { fieldname: 'use_http', label: 'Use HTTP Protocol', fieldtype: 'Check' },
+            ],
+            right: [
+              {
+                fieldname: 'help',
+                label: 'Currency Exchange Settings Help',
+                fieldtype: 'HTML',
+                isCurrencyExchangeHelp: true,
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Request Parameters',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'req_params',
+                label: 'Parameters',
+                fieldtype: 'Table',
+                options: 'Currency Exchange Settings Details',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'key', label: 'Key', fieldtype: 'Data', reqd: 1 },
+                  { fieldname: 'value', label: 'Value', fieldtype: 'Data', reqd: 1 },
+                ],
+              },
+            ],
+            right: [
+              {
+                fieldname: 'result_key',
+                label: 'Result Key',
+                fieldtype: 'Table',
+                options: 'Currency Exchange Settings Result',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'key', label: 'Key', fieldtype: 'Data', reqd: 1 },
+                ],
+              },
             ],
           }, metaFields),
         ],

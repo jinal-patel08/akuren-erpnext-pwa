@@ -1527,6 +1527,12 @@
     "lastEditedEntry": "તમે છેલ્લે આ સંપાદિત કર્યું",
     "recently": "તાજેતરમાં"
   },
+  "currencyExchangeSettingsModule": {
+    "helpTitle": "ચલણ વિનિમય સેટિંગ્સ સહાય",
+    "helpLine1": "એન્ડપોઇન્ટ, પરિણામ કી અને પરિમાણના મૂલ્યોમાં 3 ચલોનો ઉપયોગ કરી શકાય છે.",
+    "helpLine2": "API દ્વારા {transaction_date} પર {from_currency} અને {to_currency} વચ્ચેનો વિનિમય દર લાવવામાં આવે છે.",
+    "helpLine3": "ઉદાહરણ: જો તમારો એન્ડપોઇન્ટ exchange.com/2021-08-01 છે, તો તમારે exchange.com/{transaction_date} દાખલ કરવું પડશે"
+  },
   "costCenterModule": {
     "treeRebuilt": "કોસ્ટ સેન્ટર ટ્રી ફરીથી બનાવવામાં આવ્યું.",
     "newCostCenterTitle": "નવું કોસ્ટ સેન્ટર",

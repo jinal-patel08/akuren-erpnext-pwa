@@ -1527,6 +1527,12 @@
     "lastEditedEntry": "आपने अंतिम बार इसे संपादित किया",
     "recently": "हाल ही में"
   },
+  "currencyExchangeSettingsModule": {
+    "helpTitle": "मुद्रा विनिमय सेटिंग्स सहायता",
+    "helpLine1": "एंडपॉइंट, परिणाम कुंजी और पैरामीटर के मानों में 3 वेरिएबल का उपयोग किया जा सकता है।",
+    "helpLine2": "API द्वारा {transaction_date} पर {from_currency} और {to_currency} के बीच की विनिमय दर प्राप्त की जाती है।",
+    "helpLine3": "उदाहरण: यदि आपका एंडपॉइंट exchange.com/2021-08-01 है, तो आपको exchange.com/{transaction_date} दर्ज करना होगा"
+  },
   "costCenterModule": {
     "treeRebuilt": "कॉस्ट सेंटर ट्री फिर से बनाया गया।",
     "newCostCenterTitle": "नया कॉस्ट सेंटर",

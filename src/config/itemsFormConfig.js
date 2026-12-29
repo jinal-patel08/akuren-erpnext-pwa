@@ -43,6 +43,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Monthly Distribution',
   'Fiscal Year',
   'Accounting Dimension',
+  'Account Category',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -236,6 +237,11 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Account Category') {
+    return {
+      root_type: '',
     };
   }
   if (doctype === 'Accounting Dimension') {
@@ -3841,6 +3847,32 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Account Category') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              { fieldname: 'account_category_name', label: 'Account Category Name', fieldtype: 'Data', reqd: 1 },
+              {
+                fieldname: 'root_type',
+                label: 'Root Type',
+                fieldtype: 'Select',
+                options: '\nAsset\nLiability\nIncome\nExpense\nEquity',
+              },
+            ],
+            right: [
+              { fieldname: 'description', label: 'Description', fieldtype: 'Small Text', rows: 5 },
             ],
           }, metaFields),
         ],

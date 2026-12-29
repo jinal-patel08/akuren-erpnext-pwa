@@ -662,6 +662,18 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
+    if (doctype === 'Account Category') {
+      const acOrder = [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
+        { fieldname: 'account_category_name', label: 'Account Category Name', fieldtype: 'Data' },
+        { fieldname: 'root_type', label: 'Root Type', fieldtype: 'Select', options: '\nAsset\nLiability\nIncome\nExpense\nEquity' },
+      ];
+      return acOrder.map((fallback) => {
+        if (fallback.fieldname === 'name') return fallback;
+        const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
+        return fromMeta ? { ...fallback, ...fromMeta } : fallback;
+      });
+    }
     if (doctype === 'Accounting Dimension') {
       return [{ fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true }];
     }
@@ -1132,6 +1144,22 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Account Category') {
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
+        { fieldname: 'account_category_name', label: 'Account Category Name', fieldtype: 'Data' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'description', label: 'Description', fieldtype: 'Small Text' },
+        { fieldname: 'idx', label: 'Index', fieldtype: 'Int' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        { fieldname: 'root_type', label: 'Root Type', fieldtype: 'Select', options: '\nAsset\nLiability\nIncome\nExpense\nEquity' },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
+      ];
+    }
     if (doctype === 'Accounting Dimension') {
       return [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
@@ -1428,6 +1456,16 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Account Category') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'account_category_name', label: translateErpLabel('Account Category Name', i18n.language), translated: true },
+        { fieldname: 'root_type', label: translateErpLabel('Root Type', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Accounting Dimension') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

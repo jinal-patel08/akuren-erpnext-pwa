@@ -2328,7 +2328,14 @@ const ERP_TERM_TRANSLATIONS = {
   'Default Dimension': { gu: 'ડિફોલ્ટ ડાયમેન્શન', hi: 'डिफ़ॉल्ट आयाम' },
   'Mandatory For Balance Sheet': { gu: 'બેલેન્સ શીટ માટે ફરજિયાત', hi: 'बैलेंस शीट के लिए अनिवार्य' },
   'Mandatory For Profit and Loss Statement': { gu: 'નફા અને નુકસાન પત્રક માટે ફરજિયાત', hi: 'लाभ और हानि विवरण के लिए अनिवार्य' },
-  'Offsetting Account': { gu: 'ઓફસેટિંગ ખાતું', hi: 'ऑफसेटिंग खाता' }
+  'Offsetting Account': { gu: 'ઓફસેટિંગ ખાતું', hi: 'ऑफसेटिंग खाता' },
+  'Account Category Name': { gu: 'એકાઉન્ટ કેટેગરીનું નામ', hi: 'खाता श्रेणी का नाम' },
+  'Root Type': { gu: 'મૂળ પ્રકાર', hi: 'मूल प्रकार' },
+  'Asset': { gu: 'મિલકત (Asset)', hi: 'संपत्ति (Asset)' },
+  'Liability': { gu: 'જવાબદારી (Liability)', hi: 'देनदारी (Liability)' },
+  'Income': { gu: 'આવક (Income)', hi: 'आय (Income)' },
+  'Equity': { gu: 'ઇક્વિટી (Equity)', hi: 'इक्विटी (Equity)' },
+  'Description': { gu: 'વર્ણન', hi: 'विवरण' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

@@ -245,6 +245,11 @@ export function pickListFields(meta) {
     adPreferred.forEach((fn) => {
       if (metaFieldMap.has(fn)) fields.add(fn);
     });
+  } else if (meta?.name === 'Account Category') {
+    const acPreferred = ['account_category_name', 'root_type', 'description'];
+    acPreferred.forEach((fn) => {
+      if (metaFieldMap.has(fn)) fields.add(fn);
+    });
   } else {
     const listCandidates = metaFields.filter(
       (f) =>

@@ -380,6 +380,7 @@ export function ListMoreActionsMenu({
   onOpenCustomize,
   onOpenUserPermissions,
   onOpenRolePermissions,
+  hideDocumentation = false,
 }) {
   const { t } = useTranslation();
   const rootRef = useRef(null);
@@ -492,17 +493,21 @@ export function ListMoreActionsMenu({
             <span>{t('listTools.rolePermissionsManager')}</span>
           </button>
 
-          <div className="dlv-menu-divider" />
-          <a
-            href={docsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="dlv-menu-item dlv-menu-item-between"
-            onClick={() => setOpen(false)}
-          >
-            <span>{t('listTools.documentation')}</span>
-            <ExternalLink size={13} className="dlv-muted-icon" />
-          </a>
+          {!hideDocumentation && (
+            <>
+              <div className="dlv-menu-divider" />
+              <a
+                href={docsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="dlv-menu-item dlv-menu-item-between"
+                onClick={() => setOpen(false)}
+              >
+                <span>{t('listTools.documentation')}</span>
+                <ExternalLink size={13} className="dlv-muted-icon" />
+              </a>
+            </>
+          )}
         </div>
       )}
     </div>

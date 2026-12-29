@@ -3377,7 +3377,7 @@ function DocFormPageInner({ isSingleMode = false }) {
     if (['Small Text', 'Text', 'Long Text', 'Text Editor', 'Code'].includes(field.fieldtype)) {
       return (
         <textarea
-          rows={2}
+          rows={field.rows || 2}
           className="form-textarea"
           value={value ?? ''}
           disabled={disabled}

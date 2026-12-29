@@ -43,6 +43,7 @@ import PrintFormatQuickModal from '../components/PrintFormatQuickModal';
 import { AddUserPermissionsModal, ClearUserPermissionsModal } from '../components/UserPermissionModals';
 import CustomerGroupTreeView, { CustomerGroupQuickModal } from '../components/CustomerGroupTreeView';
 import AccountTreeView, { AccountQuickModal, AccountTreeMoreMenu, AccountViewDropdown } from '../components/AccountTreeView';
+import CostCenterTreeView, { CostCenterBudgetDropdown, CostCenterQuickModal, CostCenterViewDropdown } from '../components/CostCenterTreeView';
 import DataImportModal from '../components/DataImportModal';
 import {
   BulkAddTagsModal,
@@ -155,12 +156,14 @@ export default function DocListPage() {
   const fallbackWorkspaceSlug = fallbackState.doctype === doctype ? fallbackState.slug : '';
 
   const [viewMode, setViewMode] = useState(
-    doctype === 'Customer Group' || doctype === 'Account' ? 'tree' : 'list'
+    doctype === 'Customer Group' || doctype === 'Account' || doctype === 'Cost Center' ? 'tree' : 'list'
   ); // 'list' | 'tree' | 'report' | 'dashboard' | 'kanban' | 'image'
   const [treeRefreshTick, setTreeRefreshTick] = useState(0);
   const [cgParentModal, setCgParentModal] = useState('');
   const [coaCompany, setCoaCompany] = useState('');
   const [coaParentAccount, setCoaParentAccount] = useState('');
+  const [ccCompany, setCcCompany] = useState('');
+  const [ccParentCostCenter, setCcParentCostCenter] = useState('');
   const [activeLayout, setActiveLayout] = useState(null);
   const [activeBoard, setActiveBoard] = useState(null);
   const [likedOnly, setLikedOnly] = useState(false);
@@ -245,9 +248,14 @@ export default function DocListPage() {
     }
     setDocstatusFilter('ALL');
     setUserSort(null);
-    setViewMode(doctype === 'Customer Group' || doctype === 'Account' ? 'tree' : 'list');
+    setViewMode(
+      doctype === 'Customer Group' || doctype === 'Account' || doctype === 'Cost Center'
+        ? 'tree'
+        : 'list'
+    );
     setCgParentModal('');
     setCoaParentAccount('');
+    setCcParentCostCenter('');
     setActiveLayout(null);
     setActiveBoard(null);
     setLikedOnly(false);
@@ -587,6 +595,8 @@ export default function DocListPage() {
   const isSalesPersonDocType = doctype === 'Sales Person';
   const isCustomerGroupDocType = doctype === 'Customer Group';
   const isAccountDocType = doctype === 'Account';
+  const isCostCenterDocType = doctype === 'Cost Center';
+  const isAccountingTree = (isAccountDocType || isCostCenterDocType) && viewMode === 'tree';
   const isSalesInvoiceDocType = doctype === 'Sales Invoice';
   const isPurchaseInvoiceDocType = doctype === 'Purchase Invoice';
   const isPaymentEntryDocType = doctype === 'Payment Entry';
@@ -681,6 +691,11 @@ export default function DocListPage() {
       setQuickEntryOpen(true);
       return;
     }
+    if (isCostCenterDocType) {
+      setCcParentCostCenter('');
+      setQuickEntryOpen(true);
+      return;
+    }
     if (isCustomerGroupDocType) {
       setCgParentModal('All Customer Groups');
       setQuickEntryOpen(true);
@@ -734,7 +749,7 @@ export default function DocListPage() {
       viewMode={viewMode}
       activeLayoutName={activeLayout?.name || ''}
       activeBoardName={activeBoard?.name || ''}
-      supportsTree={isCustomerGroupDocType || isAccountDocType}
+      supportsTree={isCustomerGroupDocType || isAccountDocType || isCostCenterDocType}
       onSelectTreeView={() => setViewMode('tree')}
       onSelectListView={(layout) => {
         setViewMode('list');
@@ -765,14 +780,22 @@ export default function DocListPage() {
   );
 
   return (
-    <AppShell title={isAccountDocType && viewMode === 'tree' ? translateErpLabel('Chart of Accounts', i18n.language) : dtLabel}>
+    <AppShell
+      title={
+        isAccountDocType && viewMode === 'tree'
+          ? translateErpLabel('Chart of Accounts', i18n.language)
+          : isCostCenterDocType && viewMode === 'tree'
+          ? translateErpLabel('Cost Center Tree', i18n.language)
+          : dtLabel
+      }
+    >
       <div className="stack-md">
         <div className="erp-card erp-card-amber doclist-top-card">
           <div
             className={`row-between doclist-header-row ${
               isUserPermissionDocType
                 ? 'doclist-header-userperm'
-                : isAccountDocType && viewMode === 'tree'
+                : isAccountingTree
                 ? 'doclist-header-account'
                 : ''
             }`}
@@ -822,11 +845,18 @@ export default function DocListPage() {
                   </div>
                   {listViewSwitcher}
                 </div>
-              ) : isAccountDocType && viewMode === 'tree' ? (
+              ) : isAccountingTree ? (
                 <div className="dlv-account-controls">
                   <div className="dlv-account-controls-left">
                     {listViewSwitcher}
-                    <AccountViewDropdown company={coaCompany} />
+                    {isCostCenterDocType ? (
+                      <>
+                        <CostCenterViewDropdown company={ccCompany} />
+                        <CostCenterBudgetDropdown />
+                      </>
+                    ) : (
+                      <AccountViewDropdown company={coaCompany} />
+                    )}
                   </div>
                   <div className="dlv-account-controls-right">
                     <button
@@ -839,9 +869,15 @@ export default function DocListPage() {
                       <RefreshCw size={15} className={loading ? 'spin' : undefined} />
                     </button>
                     <AccountTreeMoreMenu
+                      doctype={isCostCenterDocType ? 'Cost Center' : 'Account'}
+                      parentField={isCostCenterDocType ? 'parent_cost_center' : 'parent_account'}
                       onRebuildDone={(ok) => {
                         setTreeRefreshTick((n) => n + 1);
-                        if (ok) showNotice(t('accountModule.treeRebuilt'));
+                        if (ok) {
+                          showNotice(
+                            t(isCostCenterDocType ? 'costCenterModule.treeRebuilt' : 'accountModule.treeRebuilt')
+                          );
+                        }
                       }}
                     />
                   </div>
@@ -861,7 +897,7 @@ export default function DocListPage() {
                 </>
               )}
 
-              {!(isAccountDocType && viewMode === 'tree') && (
+              {!isAccountingTree && (
                 <>
                   <button
                     type="button"
@@ -913,7 +949,7 @@ export default function DocListPage() {
               ) : (
                 allowCreate &&
                 viewMode !== 'dashboard' && (
-                  isAccountDocType && viewMode === 'tree' ? (
+                  isAccountingTree ? (
                     <button
                       type="button"
                       className="btn btn-primary btn-sm dlv-account-add-btn"
@@ -1055,6 +1091,16 @@ export default function DocListPage() {
             onAddChildRequested={(parentAcc, comp) => {
               setCoaParentAccount(parentAcc || '');
               if (comp) setCoaCompany(comp);
+              setQuickEntryOpen(true);
+            }}
+          />
+        ) : viewMode === 'tree' && isCostCenterDocType ? (
+          <CostCenterTreeView
+            refreshSignal={treeRefreshTick}
+            onCompanyChange={(comp) => setCcCompany(comp)}
+            onAddChildRequested={(parentCc, comp) => {
+              setCcParentCostCenter(parentCc || '');
+              if (comp) setCcCompany(comp);
               setQuickEntryOpen(true);
             }}
           />
@@ -5416,6 +5462,19 @@ export default function DocListPage() {
         <AccountQuickModal
           company={coaCompany}
           parentAccount={coaParentAccount}
+          onClose={() => setQuickEntryOpen(false)}
+          onCreated={() => {
+            setQuickEntryOpen(false);
+            setTreeRefreshTick((n) => n + 1);
+            loadList();
+          }}
+        />
+      )}
+
+      {quickEntryOpen && isCostCenterDocType && (
+        <CostCenterQuickModal
+          company={ccCompany}
+          parentCostCenter={ccParentCostCenter}
           onClose={() => setQuickEntryOpen(false)}
           onCreated={() => {
             setQuickEntryOpen(false);

@@ -4273,6 +4273,7 @@ textarea {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
   }
   .doclist-header-account .dlv-switcher-btn,
   .doclist-header-account .dlv-view-btn {

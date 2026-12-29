@@ -1449,6 +1449,13 @@
   "fiscalYearModule": {
     "shortLongYearHelp": "૧૨ મહિનાથી વધુ/ઓછું."
   },
+  "costCenterModule": {
+    "treeRebuilt": "કોસ્ટ સેન્ટર ટ્રી ફરીથી બનાવવામાં આવ્યું.",
+    "newCostCenterTitle": "નવું કોસ્ટ સેન્ટર",
+    "newCostCenterName": "નવા કોસ્ટ સેન્ટરનું નામ",
+    "isGroupHelp": "ગ્રુપ હેઠળ વધુ કોસ્ટ સેન્ટર બનાવી શકાય છે પરંતુ એન્ટ્રી ફક્ત નોન-ગ્રુપ સામે જ કરી શકાય છે",
+    "numberHelp": "નવા કોસ્ટ સેન્ટરનો નંબર, તે કોસ્ટ સેન્ટરના નામમાં પ્રીફિક્સ તરીકે ઉમેરાશે"
+  },
   "bankingModule": {
     "themeSystem": "સિસ્ટમ",
     "sameDay": "તે જ દિવસે",

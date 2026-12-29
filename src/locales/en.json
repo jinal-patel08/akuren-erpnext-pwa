@@ -1449,6 +1449,13 @@
   "fiscalYearModule": {
     "shortLongYearHelp": "More/Less than 12 months."
   },
+  "costCenterModule": {
+    "treeRebuilt": "Cost Center tree rebuilt.",
+    "newCostCenterTitle": "New Cost Center",
+    "newCostCenterName": "New Cost Center Name",
+    "isGroupHelp": "Further cost centers can be made under Groups but entries can be made against non-Groups",
+    "numberHelp": "Number of new Cost Center, it will be included in the cost center name as a prefix"
+  },
   "bankingModule": {
     "themeSystem": "System",
     "sameDay": "Same day",

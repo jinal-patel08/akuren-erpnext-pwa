@@ -66,7 +66,7 @@ function formatAccountBalance(node, fallbackCurrency = 'INR') {
   return `${sym} ${formatted} ${drCr}`;
 }
 
-function AccountLinkInput({ doctype, value, onChange, disabled = false, lang = 'en' }) {
+export function AccountLinkInput({ doctype, value, onChange, disabled = false, lang = 'en' }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(value || '');
@@ -206,7 +206,11 @@ export function AccountViewDropdown({ company = '' }) {
   );
 }
 
-export function AccountTreeMoreMenu({ onRebuildDone }) {
+export function AccountTreeMoreMenu({
+  doctype = 'Account',
+  parentField = 'parent_account',
+  onRebuildDone,
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -229,7 +233,7 @@ export function AccountTreeMoreMenu({ onRebuildDone }) {
     try {
       await apiRequest('/api/method/frappe.utils.nestedset.rebuild_tree', {
         method: 'POST',
-        body: { doctype: 'Account', parent_field: 'parent_account' },
+        body: { doctype, parent_field: parentField },
       });
       onRebuildDone?.(true);
     } catch {

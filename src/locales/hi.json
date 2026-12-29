@@ -1449,6 +1449,13 @@
   "fiscalYearModule": {
     "shortLongYearHelp": "12 महीनों से अधिक/कम।"
   },
+  "costCenterModule": {
+    "treeRebuilt": "कॉस्ट सेंटर ट्री फिर से बनाया गया।",
+    "newCostCenterTitle": "नया कॉस्ट सेंटर",
+    "newCostCenterName": "नए कॉस्ट सेंटर का नाम",
+    "isGroupHelp": "समूह के अंतर्गत और कॉस्ट सेंटर बनाए जा सकते हैं लेकिन प्रविष्टियाँ केवल नॉन-ग्रुप के विरुद्ध की जा सकती हैं",
+    "numberHelp": "नए कॉस्ट सेंटर की संख्या, इसे कॉस्ट सेंटर के नाम में उपसर्ग के रूप में शामिल किया जाएगा"
+  },
   "bankingModule": {
     "themeSystem": "सिस्टम",
     "sameDay": "उसी दिन",

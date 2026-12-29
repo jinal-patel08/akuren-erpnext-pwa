@@ -2316,7 +2316,11 @@ const ERP_TERM_TRANSLATIONS = {
   'Auto Created': { gu: 'આપમેળે બનાવેલ', hi: 'स्वतः निर्मित' },
   'Is Short/Long Year': { gu: 'ટૂંકું/લાંબું વર્ષ છે', hi: 'क्या छोटा/लंबा वर्ष है' },
   'Companies': { gu: 'કંપનીઓ', hi: 'कंपनियाँ' },
-  'Fiscal Year Company': { gu: 'નાણાકીય વર્ષ કંપની', hi: 'वित्तीय वर्ष कंपनी' }
+  'Fiscal Year Company': { gu: 'નાણાકીય વર્ષ કંપની', hi: 'वित्तीय वर्ष कंपनी' },
+  'Cost Center Tree': { gu: 'કોસ્ટ સેન્ટર ટ્રી', hi: 'कॉस्ट सेंटर ट्री' },
+  'Chart of Cost Centers': { gu: 'કોસ્ટ સેન્ટર્સનો ચાર્ટ', hi: 'कॉस्ट सेंटर्स का चार्ट' },
+  'Budget List': { gu: 'બજેટ લિસ્ટ', hi: 'बजट सूची' },
+  'Cost Center Number': { gu: 'કોસ્ટ સેન્ટર નંબર', hi: 'कॉस्ट सेंटर संख्या' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

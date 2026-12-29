@@ -2308,7 +2308,8 @@ const ERP_TERM_TRANSLATIONS = {
   'Monthly Distribution Percentages': { gu: 'માસિક વહેંચણી ટકાવારી', hi: 'मासिक वितरण प्रतिशत' },
   'Monthly Distribution Percentage': { gu: 'માસિક વહેંચણી ટકાવારી', hi: 'मासिक वितरण प्रतिशत' },
   'Month': { gu: 'મહિનો', hi: 'माह' },
-  'Percentage Allocation': { gu: 'ટકાવારી ફાળવણી', hi: 'प्रतिशत आवंटन' }
+  'Percentage Allocation': { gu: 'ટકાવારી ફાળવણી', hi: 'प्रतिशत आवंटन' },
+  'Budget Variance Report': { gu: 'બજેટ તફાવત રિપોર્ટ', hi: 'बजट विचलन रिपोर्ट' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

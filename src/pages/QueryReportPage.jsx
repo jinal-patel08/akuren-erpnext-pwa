@@ -814,7 +814,18 @@ export default function QueryReportPage() {
                       >
                         <span>{t('queryReport.edit')}</span>
                       </button>
-                      {sellingCfg.hasPrint ? (
+                      {sellingCfg.showDocsInMenu && sellingCfg.docsUrl ? (
+                        <a
+                          href={sellingCfg.docsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="dlv-menu-row"
+                          onClick={() => setMoreMenuOpen(false)}
+                        >
+                          <span>{t('quotation.documentationBtn')}</span>
+                          <ExternalLink size={12} />
+                        </a>
+                      ) : sellingCfg.hasPrint ? (
                         <button
                           type="button"
                           className="dlv-menu-row"
@@ -1007,6 +1018,11 @@ export default function QueryReportPage() {
                             ) {
                               next[f.clearOtherUnlessValue.targetField] =
                                 f.clearOtherUnlessValue.resetValue ?? '';
+                            }
+                            if (f.resetFieldsOnChange && typeof f.resetFieldsOnChange === 'object') {
+                              Object.entries(f.resetFieldsOnChange).forEach(([k, v]) => {
+                                next[k] = Array.isArray(v) ? [...v] : v;
+                              });
                             }
                             return next;
                           });

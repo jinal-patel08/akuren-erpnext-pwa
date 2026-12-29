@@ -1455,6 +1455,68 @@ export const SELLING_REPORT_CONFIGS = {
       },
     ],
   },
+
+  'Budget Variance Report': {
+    hasPrint: true,
+    showDocsInMenu: true,
+    docsUrl: 'https://docs.erpnext.com/docs/user/manual/en/accounts/budgeting',
+    filters: [
+      {
+        fieldname: 'company',
+        label: 'Company',
+        fieldtype: 'Link',
+        options: 'Company',
+        useCompanyDefault: true,
+        reqd: 1,
+      },
+      {
+        fieldname: 'from_fiscal_year',
+        label: 'From Fiscal Year',
+        fieldtype: 'Link',
+        options: 'Fiscal Year',
+        defaultFn: getFiscalYearName,
+        reqd: 1,
+      },
+      {
+        fieldname: 'to_fiscal_year',
+        label: 'To Fiscal Year',
+        fieldtype: 'Link',
+        options: 'Fiscal Year',
+        defaultFn: getFiscalYearName,
+        reqd: 1,
+      },
+      {
+        fieldname: 'period',
+        label: 'Period',
+        fieldtype: 'Select',
+        options: ['Monthly', 'Quarterly', 'Half-Yearly', 'Yearly'],
+        defaultValue: 'Yearly',
+        reqd: 1,
+      },
+      {
+        fieldname: 'budget_against',
+        label: 'Budget Against',
+        fieldtype: 'Select',
+        options: ['Cost Center', 'Project'],
+        defaultValue: 'Cost Center',
+        reqd: 1,
+        resetFieldsOnChange: { budget_against_filter: [] },
+      },
+      {
+        fieldname: 'budget_against_filter',
+        label: 'Dimension Filter',
+        fieldtype: 'MultiSelectList',
+        dynamicSourceField: 'budget_against',
+        companyFilter: true,
+      },
+      {
+        fieldname: 'show_cumulative',
+        label: 'Show Cumulative Amount',
+        fieldtype: 'Check',
+        defaultValue: 0,
+      },
+    ],
+  },
 };
 
 function buildFinancialStatementConfig({

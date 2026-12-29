@@ -1520,6 +1520,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
         sections: [
           buildSection(metaMap, {
             label: 'Chart of Accounts',
+            twoColLayout: true,
             left: [
               {
                 fieldname: 'create_chart_of_accounts_based_on',
@@ -1539,6 +1540,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
           }, metaFields),
           buildSection(metaMap, {
             label: 'Advance Payments',
+            twoColLayout: true,
             left: [
               {
                 fieldname: 'book_advance_payments_in_separate_party_account',
@@ -1556,6 +1558,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
           }, metaFields),
           buildSection(metaMap, {
             label: 'Exchange Rate Revaluation Settings',
+            twoColLayout: true,
             left: [
               {
                 fieldname: 'auto_create_exchange_rate_revaluation',
@@ -1578,6 +1581,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
           }, metaFields),
           buildSection(metaMap, {
             label: 'Budget Detail',
+            twoColLayout: true,
             left: [
               {
                 fieldname: 'exception_budget_approver_role',
@@ -1589,6 +1593,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
           }, metaFields),
           buildSection(metaMap, {
             label: 'Fixed Asset Defaults',
+            twoColLayout: true,
             left: [
               {
                 fieldname: 'series_for_depreciation_entry',
@@ -1671,6 +1676,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
         sections: [
           buildSection(metaMap, {
             label: 'Manufacturing',
+            twoColLayout: true,
             left: [
               { fieldname: 'default_operating_cost_account', label: 'Default Operating Cost Account', fieldtype: 'Link', options: 'Account' },
             ],

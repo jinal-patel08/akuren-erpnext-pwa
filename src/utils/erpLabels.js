@@ -2511,7 +2511,29 @@ const ERP_TERM_TRANSLATIONS = {
   'To Receive and Bill': { gu: 'પ્રાપ્ત અને બિલ કરવા બાકી', hi: 'प्राप्त और बिल करने हेतु शेष' },
   'To Bill': { gu: 'બિલ કરવા બાકી', hi: 'बिल करने हेतु शेष' },
   'To Receive': { gu: 'પ્રાપ્ત કરવા બાકી', hi: 'प्राप्त करने हेतु शेष' },
-  'Closed': { gu: 'બંધ', hi: 'बंद' }
+  'Closed': { gu: 'બંધ', hi: 'बंद' },
+  'Material Request Analysis': { gu: 'મટીરીયલ રિકવેસ્ટ વિશ્લેષણ', hi: 'सामग्री अनुरोध विश्लेषण' },
+  'Top Suppliers': { gu: 'ટોચના સપ્લાયર્સ', hi: 'शीर्ष आपूर्तिकर्ता' },
+  'Your material requests by status, from pending to ordered.': { gu: 'તમારી મટીરીયલ રિકવેસ્ટ સ્થિતિ મુજબ, બાકી થી ઓર્ડર સુધી.', hi: 'स्थिति के अनुसार आपके सामग्री अनुरोध, लंबित से ऑर्डर तक।' },
+  'Group By': { gu: 'જૂથબદ્ધ કરો', hi: 'समूह आधार' },
+  'Item': { gu: 'વસ્તુ', hi: 'आइटम' },
+  'Include Closed Orders': { gu: 'બંધ ઓર્ડર્સ સામેલ કરો', hi: 'बंद ऑर्डर शामिल करें' },
+  'Document Status': { gu: 'દસ્તાવેજ સ્થિતિ', hi: 'दस्तावेज़ स्थिति' },
+  'Purpose': { gu: 'હેતુ', hi: 'उद्देश्य' },
+  'Submitted': { gu: 'સબમિટ થયેલ', hi: 'सबमिट किया गया' },
+  'Cancelled': { gu: 'રદ થયેલ', hi: 'रद्द' },
+  'Not In': { gu: 'આમાં નથી', hi: 'इसमें नहीं' },
+  'Timespan': { gu: 'સમયગાળો', hi: 'समयावधि' },
+  'Where': { gu: 'જ્યાં', hi: 'जहाँ' },
+  'And': { gu: 'અને', hi: 'और' },
+  'Add filter': { gu: 'ફિલ્ટર ઉમેરો', hi: 'फ़िल्टर जोड़ें' },
+  'Clear all': { gu: 'બધું સાફ કરો', hi: 'सभी साफ़ करें' },
+  'This Week': { gu: 'આ અઠવાડિયું', hi: 'इस सप्ताह' },
+  'This Month': { gu: 'આ મહિનો', hi: 'इस महीने' },
+  'This Quarter': { gu: 'આ ક્વાર્ટર', hi: 'इस तिमाही' },
+  'This Year': { gu: 'આ વર્ષ', hi: 'इस वर्ष' },
+  'Yesterday': { gu: 'ગઈકાલે', hi: 'कल' },
+  'Total Received Amount': { gu: 'કુલ પ્રાપ્ત રકમ', hi: 'कुल प्राप्त राशि' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

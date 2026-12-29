@@ -30,6 +30,7 @@ const CHART_EMPTY_DESCRIPTIONS = {
   'Accounts Receivable Ageing': "How long your customers' unpaid invoices have been due.",
   'Accounts Payable Ageing': 'How long your unpaid supplier bills have been due.',
   'Budget Variance': 'Your budgets against what you actually spent.',
+  'Material Request Analysis': 'Your material requests by status, from pending to ordered.',
 };
 
 function getSummaryColor(indicator) {
@@ -499,6 +500,7 @@ function CartesianSvgChart({ data, chartMeta, mode = 'Bar', lang = 'en' }) {
             })
           : datasets.map((ds, dIdx) => {
               const color = getSeriesColor(ds, dIdx, chartMeta);
+              const gradId = `ws-area-${String(chartMeta?.name || 'chart').replace(/[^a-zA-Z0-9_-]/g, '')}-${dIdx}`;
               const pts = labels.map((lbl, idx) => {
                 const x = padLeft + slotW * (idx + 0.5);
                 const y = toY(Number(ds.values[idx] || 0));
@@ -507,25 +509,52 @@ function CartesianSvgChart({ data, chartMeta, mode = 'Bar', lang = 'en' }) {
               const pathD = pts
                 .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
                 .join(' ');
+              const baselineY = Math.min(padTop + plotH, zeroY);
+              const areaD =
+                pts.length > 1
+                  ? `${pathD} L ${pts[pts.length - 1].x.toFixed(1)} ${baselineY.toFixed(1)} L ${pts[0].x.toFixed(1)} ${baselineY.toFixed(1)} Z`
+                  : '';
+              const showRegionFill =
+                datasets.length === 1 || Boolean(chartMeta?.customOptions?.lineOptions?.regionFill);
               return (
                 <g key={ds.name || dIdx}>
-                  <path d={pathD} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" />
-                  {pts.map((p, idx) => (
-                    <circle
-                      key={`${p.lbl}-${idx}`}
-                      cx={p.x}
-                      cy={p.y}
-                      r={3.5}
-                      fill="#fff"
-                      stroke={color}
-                      strokeWidth="2"
-                      style={{ cursor: 'pointer' }}
-                      onMouseEnter={() =>
-                        setHoverInfo({ label: p.lbl, idx: p.idx, series: ds.name, value: p.val })
-                      }
-                      onMouseLeave={() => setHoverInfo(null)}
-                    />
-                  ))}
+                  {showRegionFill && areaD && (
+                    <>
+                      <defs>
+                        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={color} stopOpacity="0.18" />
+                          <stop offset="100%" stopColor={color} stopOpacity="0.01" />
+                        </linearGradient>
+                      </defs>
+                      <path d={areaD} fill={`url(#${gradId})`} stroke="none" />
+                    </>
+                  )}
+                  <path d={pathD} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  {pts.map((p, idx) => {
+                    const isHovered = hoverInfo?.idx === p.idx;
+                    return (
+                      <g key={`${p.lbl}-${idx}`}>
+                        <circle
+                          cx={p.x}
+                          cy={p.y}
+                          r={isHovered ? 4.5 : 10}
+                          fill={isHovered ? color : 'transparent'}
+                          stroke={isHovered ? '#fff' : 'transparent'}
+                          strokeWidth={isHovered ? 2 : 0}
+                          style={{ cursor: 'pointer' }}
+                          onMouseEnter={() =>
+                            setHoverInfo({ label: p.lbl, idx: p.idx, series: ds.name, value: p.val })
+                          }
+                          onMouseLeave={() => setHoverInfo(null)}
+                          onClick={() =>
+                            setHoverInfo((prev) =>
+                              prev?.idx === p.idx ? null : { label: p.lbl, idx: p.idx, series: ds.name, value: p.val }
+                            )
+                          }
+                        />
+                      </g>
+                    );
+                  })}
                 </g>
               );
             })}
@@ -550,7 +579,7 @@ function CartesianSvgChart({ data, chartMeta, mode = 'Bar', lang = 'en' }) {
       </svg>
 
       {hoverInfo && (
-        datasets.length > 1 && hoverInfo.idx !== undefined ? (
+        hoverInfo.idx !== undefined ? (
           <div className="ws-chart-tooltip-card">
             <div className="ws-chart-tooltip-title">{hoverInfo.label}</div>
             <div className="ws-chart-tooltip-rows">
@@ -577,7 +606,7 @@ function CartesianSvgChart({ data, chartMeta, mode = 'Bar', lang = 'en' }) {
         )
       )}
 
-      {datasets.length > 0 && (
+      {datasets.length > 1 && (
         <div className="ws-chart-legend">
           {datasets.map((ds, dIdx) => (
             <span key={ds.name || dIdx} className="ws-legend-item">

@@ -245,7 +245,7 @@ export const ERP_MODULES = [
     description: 'Suppliers, Material Requests, RFQs, Purchase Orders, Reports & Setup',
     topLinks: [
       { label: 'Home', route: '/desk/buying', icon: 'Home' },
-      { label: 'Dashboard', route: '/dashboard', icon: 'LayoutDashboard' },
+      { label: 'Dashboard', route: '/desk/dashboard-view/Buying', icon: 'LayoutDashboard' },
       { label: 'Supplier', route: '/doctype/Supplier', doctype: 'Supplier', icon: 'Truck' },
       { label: 'Material Request', route: '/doctype/Material%20Request', doctype: 'Material Request', icon: 'FileText' },
       { label: 'Request for Quotation', route: '/doctype/Request%20for%20Quotation', doctype: 'Request for Quotation', icon: 'FileText' },

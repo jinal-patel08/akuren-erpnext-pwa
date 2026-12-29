@@ -15,7 +15,38 @@ const DOC_OPERATORS = [
   { value: '>=', label: '>=' },
   { value: '<=', label: '<=' },
   { value: 'in', label: 'In' },
+  { value: 'not in', label: 'Not In' },
+  { value: 'Timespan', label: 'Timespan' },
 ];
+
+const TIMESPAN_FILTER_OPTIONS = [
+  { value: 'last week', label: 'Last Week' },
+  { value: 'last month', label: 'Last Month' },
+  { value: 'last quarter', label: 'Last Quarter' },
+  { value: 'last year', label: 'Last Year' },
+  { value: 'this week', label: 'This Week' },
+  { value: 'this month', label: 'This Month' },
+  { value: 'this quarter', label: 'This Quarter' },
+  { value: 'this year', label: 'This Year' },
+  { value: 'today', label: 'Today' },
+  { value: 'yesterday', label: 'Yesterday' },
+];
+
+const DOCSTATUS_OPTIONS = [
+  { value: '0', label: 'Draft' },
+  { value: '1', label: 'Submitted' },
+  { value: '2', label: 'Cancelled' },
+];
+
+function formatDocFilterDisplayValue(val) {
+  if (Array.isArray(val)) {
+    return val
+      .filter((v) => v !== null && v !== undefined && v !== '')
+      .map((v) => String(v).trim())
+      .join(', ');
+  }
+  return val ?? '';
+}
 
 function LinkFilterInput({ doctype, value, placeholder, onChange }) {
   const [open, setOpen] = useState(false);
@@ -199,7 +230,13 @@ export default function ChartFilterModal({
           const existing = Array.isArray(currentFilters)
             ? currentFilters
                 .filter((r) => Array.isArray(r) && r.length >= 4)
-                .map((r) => ({ fieldname: r[1], operator: r[2], value: r[3] }))
+                .map((r) => ({
+                  fieldname: r[1],
+                  operator: r[2],
+                  value: formatDocFilterDisplayValue(
+                    r[1] === 'docstatus' ? String(r[3] ?? '') : r[3]
+                  ),
+                }))
             : [];
           setDocRows(existing.length > 0 ? existing : []);
         } else {
@@ -261,7 +298,19 @@ export default function ChartFilterModal({
       const dt = chartDoc?.document_type;
       const validTuples = docRows
         .filter((r) => r.fieldname && r.value !== '' && r.value !== undefined)
-        .map((r) => [dt, r.fieldname, r.operator || '=', r.value]);
+        .map((r) => {
+          const op = r.operator || '=';
+          let finalVal = r.value;
+          if ((op === 'in' || op === 'not in') && typeof r.value === 'string') {
+            finalVal = r.value
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean);
+          } else if (r.fieldname === 'docstatus') {
+            finalVal = Number(r.value);
+          }
+          return [dt, r.fieldname, op, finalVal];
+        });
       onApply(validTuples);
       onClose();
       return;
@@ -315,59 +364,150 @@ export default function ChartFilterModal({
                   {t('desk.noActiveFilters')}
                 </div>
               )}
-              {docRows.map((row, idx) => (
-                <div key={idx} className="ws-cf-doc-row">
-                  <select
-                    className="ws-cf-input"
-                    value={row.fieldname}
-                    onChange={(e) =>
-                      setDocRows((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, fieldname: e.target.value } : r))
-                      )
-                    }
-                  >
-                    <option value="">{t('common.select')}</option>
-                    {filterableDocFields.map((df) => (
-                      <option key={df.fieldname} value={df.fieldname}>
-                        {translateErpLabel(df.label || df.fieldname, i18n.language)}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    className="ws-cf-input"
-                    value={row.operator || '='}
-                    onChange={(e) =>
-                      setDocRows((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, operator: e.target.value } : r))
-                      )
-                    }
-                  >
-                    {DOC_OPERATORS.map((op) => (
-                      <option key={op.value} value={op.value}>
-                        {op.label}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    type="text"
-                    className="ws-cf-input"
-                    value={row.value ?? ''}
-                    onChange={(e) =>
-                      setDocRows((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r))
-                      )
-                    }
-                  />
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    onClick={() => setDocRows((prev) => prev.filter((_, i) => i !== idx))}
-                    aria-label={t('common.delete')}
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-              ))}
+              {docRows.map((row, idx) => {
+                const fieldMeta = filterableDocFields.find((df) => df.fieldname === row.fieldname);
+                const op = row.operator || '=';
+                const renderDocValInput = () => {
+                  if (row.fieldname === 'docstatus') {
+                    return (
+                      <select
+                        className="ws-cf-input"
+                        value={String(row.value ?? '')}
+                        onChange={(e) =>
+                          setDocRows((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r))
+                          )
+                        }
+                      >
+                        <option value="">{t('common.select')}</option>
+                        {DOCSTATUS_OPTIONS.map((ds) => (
+                          <option key={ds.value} value={ds.value}>
+                            {translateErpLabel(ds.label, i18n.language)}
+                          </option>
+                        ))}
+                      </select>
+                    );
+                  }
+                  if (op === 'Timespan') {
+                    return (
+                      <select
+                        className="ws-cf-input"
+                        value={String(row.value ?? '').toLowerCase()}
+                        onChange={(e) =>
+                          setDocRows((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r))
+                          )
+                        }
+                      >
+                        <option value="">{t('common.select')}</option>
+                        {TIMESPAN_FILTER_OPTIONS.map((ts) => (
+                          <option key={ts.value} value={ts.value}>
+                            {translateErpLabel(ts.label, i18n.language)}
+                          </option>
+                        ))}
+                      </select>
+                    );
+                  }
+                  if (fieldMeta?.fieldtype === 'Select' && (op === '=' || op === '!=')) {
+                    const opts = String(fieldMeta.options || '')
+                      .split('\n')
+                      .map((o) => o.trim())
+                      .filter(Boolean);
+                    return (
+                      <select
+                        className="ws-cf-input"
+                        value={row.value ?? ''}
+                        onChange={(e) =>
+                          setDocRows((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r))
+                          )
+                        }
+                      >
+                        <option value="">{t('common.select')}</option>
+                        {opts.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {translateErpLabel(opt, i18n.language)}
+                          </option>
+                        ))}
+                      </select>
+                    );
+                  }
+                  if (fieldMeta?.fieldtype === 'Link' && fieldMeta.options && (op === '=' || op === '!=')) {
+                    return (
+                      <LinkFilterInput
+                        doctype={fieldMeta.options}
+                        value={row.value ?? ''}
+                        placeholder=""
+                        onChange={(nextVal) =>
+                          setDocRows((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, value: nextVal } : r))
+                          )
+                        }
+                      />
+                    );
+                  }
+                  return (
+                    <input
+                      type="text"
+                      className="ws-cf-input"
+                      value={formatDocFilterDisplayValue(row.value)}
+                      onChange={(e) =>
+                        setDocRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r))
+                        )
+                      }
+                    />
+                  );
+                };
+
+                return (
+                  <div key={idx} className="ws-cf-doc-row">
+                    <span className="ws-cf-doc-conj">
+                      {translateErpLabel(idx === 0 ? 'Where' : 'And', i18n.language)}
+                    </span>
+                    <select
+                      className="ws-cf-input"
+                      value={row.fieldname}
+                      onChange={(e) =>
+                        setDocRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, fieldname: e.target.value, value: '' } : r))
+                        )
+                      }
+                    >
+                      <option value="">{t('common.select')}</option>
+                      {filterableDocFields.map((df) => (
+                        <option key={df.fieldname} value={df.fieldname}>
+                          {translateErpLabel(df.label || df.fieldname, i18n.language)}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      className="ws-cf-input"
+                      value={op}
+                      onChange={(e) =>
+                        setDocRows((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, operator: e.target.value } : r))
+                        )
+                      }
+                    >
+                      {DOC_OPERATORS.map((opOpt) => (
+                        <option key={opOpt.value} value={opOpt.value}>
+                          {translateErpLabel(opOpt.label, i18n.language)}
+                        </option>
+                      ))}
+                    </select>
+                    {renderDocValInput()}
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => setDocRows((prev) => prev.filter((_, i) => i !== idx))}
+                      aria-label={t('common.delete')}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                );
+              })}
               <div className="row-between" style={{ paddingTop: 4 }}>
                 <button
                   type="button"
@@ -383,7 +523,7 @@ export default function ChartFilterModal({
                     ])
                   }
                 >
-                  <Plus size={13} /> {t('common.add')}
+                  <Plus size={13} /> {translateErpLabel('Add filter', i18n.language)}
                 </button>
                 {docRows.length > 0 && (
                   <button
@@ -391,7 +531,7 @@ export default function ChartFilterModal({
                     className="mdock-text-btn"
                     onClick={() => setDocRows([])}
                   >
-                    {t('common.cancel')}
+                    {translateErpLabel('Clear all', i18n.language)}
                   </button>
                 )}
               </div>

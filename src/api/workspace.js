@@ -817,7 +817,19 @@ export async function getDoctypeFieldsMeta(doctype) {
         params: { doctype },
       });
       const dtMeta = (res?.docs || []).find((d) => d.doctype === 'DocType' && d.name === doctype);
-      doctypeMetaCache[doctype] = dtMeta?.fields || [];
+      const baseFields = Array.isArray(dtMeta?.fields) ? dtMeta.fields : [];
+      const hasDocstatus = baseFields.some((f) => f.fieldname === 'docstatus');
+      doctypeMetaCache[doctype] = hasDocstatus
+        ? baseFields
+        : [
+            ...baseFields,
+            {
+              fieldname: 'docstatus',
+              label: 'Document Status',
+              fieldtype: 'Select',
+              options: '0\n1\n2',
+            },
+          ];
     }
     return doctypeMetaCache[doctype];
   } catch {
@@ -1203,6 +1215,128 @@ export async function fetchChartFilterSchema(chartDoc, currentFilters) {
           default: [],
         },
         { fieldname: 'show_cumulative', label: 'Show Cumulative Amount', fieldtype: 'Check', default: 0 },
+      ],
+    };
+  }
+
+  if (
+    chartDoc.chart_name === 'Top Suppliers' ||
+    chartDoc.name === 'Top Suppliers' ||
+    chartDoc.report_name === 'Purchase Receipt Trends'
+  ) {
+    const fy = ctx.fiscalYear || `${ctx.today.slice(0, 4)}-${Number(ctx.today.slice(0, 4)) + 1}`;
+    return {
+      mode: 'report',
+      dividerBefore: '',
+      hasMidSetButton: false,
+      fields: [
+        {
+          fieldname: 'company',
+          label: 'Company',
+          fieldtype: 'Link',
+          options: 'Company',
+          default: ctx.company,
+          reqd: true,
+        },
+        {
+          fieldname: 'period',
+          label: 'Period',
+          fieldtype: 'Select',
+          options: 'Monthly\nQuarterly\nHalf-Yearly\nYearly',
+          default: 'Monthly',
+        },
+        {
+          fieldname: 'fiscal_year',
+          label: 'Fiscal Year',
+          fieldtype: 'Link',
+          options: 'Fiscal Year',
+          default: fy,
+        },
+        {
+          fieldname: 'based_on',
+          label: 'Based On',
+          fieldtype: 'Select',
+          options: 'Item\nItem Group\nSupplier\nSupplier Group\nProject',
+          default: 'Supplier',
+        },
+        {
+          fieldname: 'group_by',
+          label: 'Group By',
+          fieldtype: 'Select',
+          options: '\nItem\nSupplier',
+          default: '',
+        },
+        {
+          fieldname: 'item',
+          label: 'Item',
+          fieldtype: 'Link',
+          options: 'Item',
+          default: '',
+        },
+      ],
+    };
+  }
+
+  if (
+    chartDoc.report_name === 'Purchase Order Trends' ||
+    chartDoc.chart_name === 'Purchase Order Trends' ||
+    chartDoc.name === 'Purchase Order Trends'
+  ) {
+    const fy = ctx.fiscalYear || `${ctx.today.slice(0, 4)}-${Number(ctx.today.slice(0, 4)) + 1}`;
+    return {
+      mode: 'report',
+      dividerBefore: '',
+      hasMidSetButton: false,
+      fields: [
+        {
+          fieldname: 'company',
+          label: 'Company',
+          fieldtype: 'Link',
+          options: 'Company',
+          default: ctx.company,
+          reqd: true,
+        },
+        {
+          fieldname: 'period',
+          label: 'Period',
+          fieldtype: 'Select',
+          options: 'Monthly\nQuarterly\nHalf-Yearly\nYearly',
+          default: 'Monthly',
+        },
+        {
+          fieldname: 'fiscal_year',
+          label: 'Fiscal Year',
+          fieldtype: 'Link',
+          options: 'Fiscal Year',
+          default: fy,
+        },
+        {
+          fieldname: 'based_on',
+          label: 'Based On',
+          fieldtype: 'Select',
+          options: 'Item\nItem Group\nSupplier\nSupplier Group\nProject',
+          default: 'Item',
+        },
+        {
+          fieldname: 'group_by',
+          label: 'Group By',
+          fieldtype: 'Select',
+          options: '\nItem\nSupplier',
+          default: '',
+        },
+        {
+          fieldname: 'item',
+          label: 'Item',
+          fieldtype: 'Link',
+          options: 'Item',
+          default: '',
+        },
+        {
+          fieldname: 'include_closed_orders',
+          label: 'Include Closed Orders',
+          fieldtype: 'Check',
+          default: 0,
+        },
       ],
     };
   }
@@ -1694,6 +1828,24 @@ const ACCOUNTS_DASHBOARD_FALLBACK = {
   ],
 };
 
+const BUYING_DASHBOARD_FALLBACK = {
+  name: 'Buying',
+  dashboard_name: 'Buying',
+  module: 'Buying',
+  cards: [
+    { card: 'Annual Purchase' },
+    { card: 'Purchase Orders to Receive' },
+    { card: 'Purchase Orders to Bill' },
+    { card: 'Active Suppliers' },
+  ],
+  charts: [
+    { chart: 'Purchase Order Trends', width: 'Full' },
+    { chart: 'Material Request Analysis', width: 'Half' },
+    { chart: 'Purchase Order Analysis', width: 'Half' },
+    { chart: 'Top Suppliers', width: 'Full' },
+  ],
+};
+
 export async function fetchDashboardView(dashboardName = 'Accounts') {
   const target = String(dashboardName || 'Accounts').trim() || 'Accounts';
   const [ctx, docRes, listRes] = await Promise.all([
@@ -1711,6 +1863,8 @@ export async function fetchDashboardView(dashboardName = 'Accounts') {
   let doc = docRes?.data || null;
   if (!doc && target.toLowerCase() === 'accounts') {
     doc = { ...ACCOUNTS_DASHBOARD_FALLBACK };
+  } else if (!doc && target.toLowerCase() === 'buying') {
+    doc = { ...BUYING_DASHBOARD_FALLBACK };
   }
 
   const cards = (doc?.cards || []).map((c) => c?.card).filter(Boolean);

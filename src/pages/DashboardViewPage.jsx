@@ -56,7 +56,18 @@ export default function DashboardViewPage() {
   }, [loadDashboard]);
 
   useLiveSync({
-    doctypes: ['Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'GL Entry', 'Dashboard'],
+    doctypes: [
+      'Sales Invoice',
+      'Purchase Invoice',
+      'Purchase Order',
+      'Purchase Receipt',
+      'Material Request',
+      'Supplier',
+      'Payment Entry',
+      'Journal Entry',
+      'GL Entry',
+      'Dashboard',
+    ],
     onSync: () => setSilentSignal((s) => s + 1),
   });
 

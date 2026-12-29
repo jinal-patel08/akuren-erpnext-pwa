@@ -5466,9 +5466,42 @@ textarea {
 
 .ws-cf-doc-row {
   display: grid;
-  grid-template-columns: 1fr 0.9fr 1fr auto;
+  grid-template-columns: 44px 1.1fr 0.9fr 1.2fr auto;
   gap: 6px;
   align-items: center;
+}
+
+.ws-cf-doc-conj {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .ws-cf-doc-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid #eef0f3;
+    border-radius: 8px;
+    background: #fafbfc;
+  }
+
+  .ws-cf-doc-conj {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ws-cf-doc-row > .icon-btn {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .ws-cf-doc-row > *:nth-child(4) {
+    grid-column: 1 / -1;
+  }
 }
 
 .ws-cf-footer {

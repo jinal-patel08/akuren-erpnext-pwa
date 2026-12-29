@@ -2474,7 +2474,10 @@ const ERP_TERM_TRANSLATIONS = {
   'Use legacy Budget Controller': { gu: 'લેગસી બજેટ કંટ્રોલર વાપરો', hi: 'लेगेसी बजट कंट्रोलर उपयोग करें' },
   'Grace Period': { gu: 'ગ્રેસ પિરિયડ', hi: 'अनुग्रह अवधि (Grace Period)' },
   'Cancel Subscription After Grace Period': { gu: 'ગ્રેસ પિરિયડ પછી સબ્સ્ક્રિપ્શન રદ કરો', hi: 'अनुग्रह अवधि के बाद सदस्यता रद्द करें' },
-  'Prorate': { gu: 'પ્રોરેટ', hi: 'प्रोरेट' }
+  'Prorate': { gu: 'પ્રોરેટ', hi: 'प्रोरेट' },
+  'New Email': { gu: 'નવો ઇમેઇલ', hi: 'नया ईमेल' },
+  'Use template': { gu: 'ટેમ્પ્લેટ વાપરો', hi: 'टेम्पलेट उपयोग करें' },
+  'Discard': { gu: 'રદ કરો', hi: 'खारिज करें' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

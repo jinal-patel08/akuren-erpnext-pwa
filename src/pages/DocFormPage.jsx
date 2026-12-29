@@ -35,6 +35,7 @@ import RichTextEditor from '../components/RichTextEditor';
 import FrappeDatePicker from '../components/FrappeDatePicker';
 import QuickJournalEntryModal from '../components/QuickJournalEntryModal';
 import AccountCoverageModal from '../components/AccountCoverageModal';
+import NewEmailComposerModal from '../components/NewEmailComposerModal';
 import DataImportFormPage from './DataImportFormPage';
 import RenameToolPage from './RenameToolPage';
 import {
@@ -59,7 +60,7 @@ import {
 } from '../api/doctype';
 import { apiRequest, buildApiUrl, resolveFileUrl } from '../api/client';
 import { getRolePermInfo } from '../api/users';
-import { docStatusBadge, getTodayIso } from '../utils/formatters';
+import { docStatusBadge, formatRelativeAge, getTodayIso } from '../utils/formatters';
 import { compressImageFile, isImageUrl } from '../utils/image';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from 'react-i18next';
@@ -1179,6 +1180,7 @@ function DocFormPageInner({ isSingleMode = false }) {
   const [jumpQuery, setJumpQuery] = useState('');
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [emailForm, setEmailForm] = useState({ recipients: '', subject: '', content: '' });
+  const [sentEmails, setSentEmails] = useState([]);
   const [remindModalOpen, setRemindModalOpen] = useState(false);
   const [remindForm, setRemindForm] = useState({ remind_at: '', description: '' });
   const singleMoreRef = useRef(null);
@@ -5635,6 +5637,58 @@ Details
                   <div dangerouslySetInnerHTML={{ __html: c.content || '' }} />
                 </div>
               ))}
+
+              <div className="activity-timeline-section">
+                <div className="row-between" style={{ marginBottom: 10 }}>
+                  <h2 className="section-title" style={{ margin: 0 }}>
+                    {translateErpLabel('Activity', i18n.language)}
+                  </h2>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      const targetId = doc.name || doctype;
+                      setEmailForm((p) => ({
+                        ...p,
+                        subject: p.subject || `${localizedDoctype} (#${targetId})`,
+                      }));
+                      setEmailModalOpen(true);
+                    }}
+                  >
+                    <Plus size={14} />
+                    <span>{translateErpLabel('New Email', i18n.language)}</span>
+                  </button>
+                </div>
+
+                <div className="activity-timeline-list">
+                  {sentEmails.map((em, idx) => (
+                    <div key={`sent-${idx}`} className="activity-timeline-item">
+                      <span className="activity-timeline-dot" />
+                      <div className="activity-timeline-text">
+                        <strong>{em.subject}</strong> → {em.recipients}
+                        <span className="activity-timeline-age"> · {t('emailActivity.justNow')}</span>
+                      </div>
+                    </div>
+                  ))}
+                  {doc.creation && (
+                    <div className="activity-timeline-item">
+                      <span className="activity-timeline-dot" />
+                      <div className="activity-timeline-text">
+                        {t('emailActivity.createdEntry')} · {formatRelativeAge(doc.creation) || String(doc.creation).slice(0, 16)}
+                      </div>
+                    </div>
+                  )}
+                  <div className="activity-timeline-item">
+                    <span className="activity-timeline-dot" />
+                    <div className="activity-timeline-text">
+                      {t('emailActivity.lastEditedEntry')} ·{' '}
+                      {doc.modified
+                        ? formatRelativeAge(doc.modified) || String(doc.modified).slice(0, 16)
+                        : t('emailActivity.recently')}
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>
@@ -6166,92 +6220,20 @@ Details
         </div>
       )}
 
-      {emailModalOpen && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setEmailModalOpen(false)}
-        >
-          <div className="qe-modal" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()}>
-            <div className="qe-header">
-              <h3>{translateErpLabel('Email', i18n.language)}</h3>
-              <button
-                type="button"
-                className="qe-close-btn"
-                onClick={() => setEmailModalOpen(false)}
-                aria-label={t('common.close')}
-              >
-                <X size={17} />
-              </button>
-            </div>
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (!emailForm.recipients.trim()) return;
-                setSaving(true);
-                setError('');
-                try {
-                  await apiRequest('/api/method/frappe.core.doctype.communication.email.make', {
-                    method: 'POST',
-                    body: {
-                      recipients: emailForm.recipients.trim(),
-                      subject: emailForm.subject.trim() || doc.name || doctype,
-                      content: emailForm.content,
-                      doctype,
-                      name: doc.name || doctype,
-                      send_email: 1,
-                    },
-                  });
-                  setEmailModalOpen(false);
-                  setEmailForm({ recipients: '', subject: '', content: '' });
-                  setSuccess(t('printSettingsModule.emailSent'));
-                } catch (err) {
-                  setError(err?.message || t('common.saveError'));
-                } finally {
-                  setSaving(false);
-                }
-              }}
-            >
-              <div className="qe-body">
-                <div className="qe-field">
-                  <label className="qe-label">{t('printSettingsModule.emailTo')} *</label>
-                  <input
-                    type="text"
-                    className="qe-input"
-                    value={emailForm.recipients}
-                    onChange={(e) => setEmailForm((p) => ({ ...p, recipients: e.target.value }))}
-                    required
-                  />
-                </div>
-                <div className="qe-field">
-                  <label className="qe-label">{t('printSettingsModule.emailSubject')}</label>
-                  <input
-                    type="text"
-                    className="qe-input"
-                    value={emailForm.subject}
-                    onChange={(e) => setEmailForm((p) => ({ ...p, subject: e.target.value }))}
-                  />
-                </div>
-                <div className="qe-field" style={{ marginBottom: 4 }}>
-                  <label className="qe-label">{t('printSettingsModule.emailMessage')}</label>
-                  <textarea
-                    rows={4}
-                    className="form-textarea"
-                    value={emailForm.content}
-                    onChange={(e) => setEmailForm((p) => ({ ...p, content: e.target.value }))}
-                  />
-                </div>
-              </div>
-              <div className="qe-footer" style={{ justifyContent: 'flex-end' }}>
-                <button type="submit" className="btn btn-primary btn-sm qe-save-btn" disabled={saving}>
-                  {t('common.save')}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <NewEmailComposerModal
+        isOpen={emailModalOpen}
+        doctype={doctype}
+        docname={doc.name || doctype}
+        defaultSubject={emailForm.subject || `${localizedDoctype} (#${doc.name || doctype})`}
+        defaultRecipients={emailForm.recipients || ''}
+        onClose={() => setEmailModalOpen(false)}
+        onSent={(sentInfo) => {
+          setEmailModalOpen(false);
+          setEmailForm({ recipients: '', subject: '', content: '' });
+          setSentEmails((prev) => [sentInfo, ...prev]);
+          setSuccess(t('printSettingsModule.emailSent'));
+        }}
+      />
 
       {remindModalOpen && (
         <div

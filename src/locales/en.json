@@ -1515,6 +1515,18 @@
   "subscriptionSettingsModule": {
     "gracePeriodHelp": "Number of days after the invoice due date before canceling the subscription or marking it as unpaid"
   },
+  "emailActivity": {
+    "bodyPlaceholder": "Type something...",
+    "attachFile": "Attach File",
+    "attachPrintLabel": "Attach Document Print",
+    "formatting": "Formatting",
+    "sendMeCopy": "Send me a copy",
+    "sendReadReceipt": "Send Read Receipt",
+    "justNow": "Just now",
+    "createdEntry": "You created this",
+    "lastEditedEntry": "You last edited this",
+    "recently": "recently"
+  },
   "costCenterModule": {
     "treeRebuilt": "Cost Center tree rebuilt.",
     "newCostCenterTitle": "New Cost Center",

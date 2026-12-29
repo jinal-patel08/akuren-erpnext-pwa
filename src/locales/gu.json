@@ -1515,6 +1515,18 @@
   "subscriptionSettingsModule": {
     "gracePeriodHelp": "સબ્સ્ક્રિપ્શન રદ કરતાં અથવા તેને અવેતન તરીકે ચિહ્નિત કરતાં પહેલાં ઇન્વોઇસની નિયત તારીખ પછીના દિવસોની સંખ્યા"
   },
+  "emailActivity": {
+    "bodyPlaceholder": "કંઈક લખો...",
+    "attachFile": "ફાઇલ જોડો",
+    "attachPrintLabel": "દસ્તાવેજ પ્રિન્ટ જોડો",
+    "formatting": "ફોર્મેટિંગ",
+    "sendMeCopy": "મને એક નકલ મોકલો",
+    "sendReadReceipt": "વાંચ્યાની રસીદ મોકલો",
+    "justNow": "હમણાં જ",
+    "createdEntry": "તમે આ બનાવ્યું",
+    "lastEditedEntry": "તમે છેલ્લે આ સંપાદિત કર્યું",
+    "recently": "તાજેતરમાં"
+  },
   "costCenterModule": {
     "treeRebuilt": "કોસ્ટ સેન્ટર ટ્રી ફરીથી બનાવવામાં આવ્યું.",
     "newCostCenterTitle": "નવું કોસ્ટ સેન્ટર",

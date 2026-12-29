@@ -1515,6 +1515,18 @@
   "subscriptionSettingsModule": {
     "gracePeriodHelp": "सदस्यता रद्द करने या उसे अवैतनिक के रूप में चिह्नित करने से पहले चालान की नियत तिथि के बाद के दिनों की संख्या"
   },
+  "emailActivity": {
+    "bodyPlaceholder": "कुछ लिखें...",
+    "attachFile": "फ़ाइल संलग्न करें",
+    "attachPrintLabel": "दस्तावेज़ प्रिंट संलग्न करें",
+    "formatting": "फ़ॉर्मेटिंग",
+    "sendMeCopy": "मुझे एक प्रति भेजें",
+    "sendReadReceipt": "पढ़ने की रसीद भेजें",
+    "justNow": "अभी",
+    "createdEntry": "आपने इसे बनाया",
+    "lastEditedEntry": "आपने अंतिम बार इसे संपादित किया",
+    "recently": "हाल ही में"
+  },
   "costCenterModule": {
     "treeRebuilt": "कॉस्ट सेंटर ट्री फिर से बनाया गया।",
     "newCostCenterTitle": "नया कॉस्ट सेंटर",

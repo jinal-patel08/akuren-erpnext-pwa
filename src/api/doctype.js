@@ -240,6 +240,11 @@ export function pickListFields(meta) {
     ccPreferred.forEach((fn) => {
       if (metaFieldMap.has(fn)) fields.add(fn);
     });
+  } else if (meta?.name === 'Accounting Dimension') {
+    const adPreferred = ['document_type', 'label', 'disabled'];
+    adPreferred.forEach((fn) => {
+      if (metaFieldMap.has(fn)) fields.add(fn);
+    });
   } else {
     const listCandidates = metaFields.filter(
       (f) =>
@@ -480,15 +485,17 @@ export async function deleteDoc(doctype, name) {
   return res;
 }
 
-export async function searchLinkOptions(doctype, txt = '', filters = undefined) {
+export async function searchLinkOptions(doctype, txt = '', filters = undefined, pageLength = 25) {
+  const safeFilters = typeof filters === 'number' ? undefined : filters;
+  const safeLimit = typeof filters === 'number' ? filters : Number(pageLength) || 25;
   try {
     const res = await apiRequest('/api/method/frappe.desk.search.search_link', {
       method: 'POST',
       body: {
         doctype,
         txt,
-        page_length: 25,
-        filters: filters || undefined,
+        page_length: safeLimit,
+        filters: safeFilters || undefined,
       },
     });
     const remoteOpts = (res?.message || res?.results || []).map((r) => ({
@@ -503,12 +510,13 @@ export async function searchLinkOptions(doctype, txt = '', filters = undefined) 
       .map((d) => ({ value: d.name, description: 'PWA Local' }));
     return [...localMatches, ...remoteOpts];
   } catch {
+    const fallbackFields = doctype === 'DocType' ? ['name', 'module'] : ['name'];
     const list = await listDocs(doctype, {
-      fields: ['name'],
+      fields: fallbackFields,
       search: txt,
-      limit: 25,
+      limit: safeLimit,
     }).catch(() => []);
-    return list.map((d) => ({ value: d.name, description: '' }));
+    return list.map((d) => ({ value: d.name, description: d.module || '' }));
   }
 }
 

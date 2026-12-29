@@ -1449,6 +1449,10 @@
   "fiscalYearModule": {
     "shortLongYearHelp": "12 महीनों से अधिक/कम।"
   },
+  "accountingDimensionModule": {
+    "emptyTitle": "कोई Accounting Dimension नहीं बनाया गया है",
+    "emptySubtitle": "कॉस्ट सेंटर से परे, शाखा या क्षेत्र जैसी प्रविष्टियों को टैग करने का एक अतिरिक्त तरीका।"
+  },
   "costCenterModule": {
     "treeRebuilt": "कॉस्ट सेंटर ट्री फिर से बनाया गया।",
     "newCostCenterTitle": "नया कॉस्ट सेंटर",

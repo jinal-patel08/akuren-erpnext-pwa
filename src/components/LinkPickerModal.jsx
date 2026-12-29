@@ -5,7 +5,7 @@ import { Search, X } from 'lucide-react';
 import { searchLinkOptions } from '../api/doctype';
 import AkurenLoader from './AkurenLoader';
 
-export default function LinkPickerModal({ isOpen, targetDoctype, label, onClose, onSelect }) {
+export default function LinkPickerModal({ isOpen, targetDoctype, label, filters, onClose, onSelect }) {
   const { t, i18n } = useTranslation();
   const localizedTarget = translateErpLabel(targetDoctype, i18n.language);
   const [txt, setTxt] = useState('');
@@ -18,7 +18,7 @@ export default function LinkPickerModal({ isOpen, targetDoctype, label, onClose,
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const res = await searchLinkOptions(targetDoctype, txt);
+        const res = await searchLinkOptions(targetDoctype, txt, filters);
         if (active) setOptions(res);
       } catch {
         if (active) setOptions([]);
@@ -30,7 +30,7 @@ export default function LinkPickerModal({ isOpen, targetDoctype, label, onClose,
       active = false;
       clearTimeout(timer);
     };
-  }, [isOpen, targetDoctype, txt]);
+  }, [isOpen, targetDoctype, txt, filters]);
 
   if (!isOpen) return null;
 

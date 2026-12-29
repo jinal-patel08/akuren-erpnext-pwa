@@ -2320,7 +2320,15 @@ const ERP_TERM_TRANSLATIONS = {
   'Cost Center Tree': { gu: 'કોસ્ટ સેન્ટર ટ્રી', hi: 'कॉस्ट सेंटर ट्री' },
   'Chart of Cost Centers': { gu: 'કોસ્ટ સેન્ટર્સનો ચાર્ટ', hi: 'कॉस्ट सेंटर्स का चार्ट' },
   'Budget List': { gu: 'બજેટ લિસ્ટ', hi: 'बजट सूची' },
-  'Cost Center Number': { gu: 'કોસ્ટ સેન્ટર નંબર', hi: 'कॉस्ट सेंटर संख्या' }
+  'Cost Center Number': { gu: 'કોસ્ટ સેન્ટર નંબર', hi: 'कॉस्ट सेंटर संख्या' },
+  'Reference Document Type': { gu: 'સંદર્ભ દસ્તાવેજ પ્રકાર', hi: 'संदर्भ दस्तावेज़ प्रकार' },
+  'Dimension Name': { gu: 'ડાયમેન્શનનું નામ', hi: 'आयाम का नाम' },
+  'Dimension Defaults': { gu: 'ડાયમેન્શન ડિફોલ્ટ્સ', hi: 'आयाम डिफ़ॉल्ट्स' },
+  'Accounting Dimension Detail': { gu: 'એકાઉન્ટિંગ ડાયમેન્શન વિગત', hi: 'लेखांकन आयाम विवरण' },
+  'Default Dimension': { gu: 'ડિફોલ્ટ ડાયમેન્શન', hi: 'डिफ़ॉल्ट आयाम' },
+  'Mandatory For Balance Sheet': { gu: 'બેલેન્સ શીટ માટે ફરજિયાત', hi: 'बैलेंस शीट के लिए अनिवार्य' },
+  'Mandatory For Profit and Loss Statement': { gu: 'નફા અને નુકસાન પત્રક માટે ફરજિયાત', hi: 'लाभ और हानि विवरण के लिए अनिवार्य' },
+  'Offsetting Account': { gu: 'ઓફસેટિંગ ખાતું', hi: 'ऑफसेटिंग खाता' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

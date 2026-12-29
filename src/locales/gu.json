@@ -1449,6 +1449,10 @@
   "fiscalYearModule": {
     "shortLongYearHelp": "૧૨ મહિનાથી વધુ/ઓછું."
   },
+  "accountingDimensionModule": {
+    "emptyTitle": "કોઈ Accounting Dimension બનાવેલ નથી",
+    "emptySubtitle": "કોસ્ટ સેન્ટર્સ ઉપરાંત શાખા કે વિસ્તાર જેવી રીતે એન્ટ્રીઓ ટેગ કરવાની વધારાની રીત."
+  },
   "costCenterModule": {
     "treeRebuilt": "કોસ્ટ સેન્ટર ટ્રી ફરીથી બનાવવામાં આવ્યું.",
     "newCostCenterTitle": "નવું કોસ્ટ સેન્ટર",

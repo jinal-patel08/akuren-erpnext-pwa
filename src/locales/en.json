@@ -1449,6 +1449,10 @@
   "fiscalYearModule": {
     "shortLongYearHelp": "More/Less than 12 months."
   },
+  "accountingDimensionModule": {
+    "emptyTitle": "No Accounting Dimension created",
+    "emptySubtitle": "An extra way to tag entries, like branch or region, beyond cost centers."
+  },
   "costCenterModule": {
     "treeRebuilt": "Cost Center tree rebuilt.",
     "newCostCenterTitle": "New Cost Center",

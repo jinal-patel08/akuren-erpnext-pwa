@@ -42,6 +42,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Cost Center Allocation',
   'Monthly Distribution',
   'Fiscal Year',
+  'Accounting Dimension',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -235,6 +236,12 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Accounting Dimension') {
+    return {
+      disabled: 0,
+      dimension_defaults: [],
     };
   }
   if (doctype === 'Fiscal Year') {
@@ -3834,6 +3841,55 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Accounting Dimension') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'document_type',
+                label: 'Reference Document Type',
+                fieldtype: 'Link',
+                options: 'DocType',
+                linkFilters: { istable: 0, issingle: 0 },
+                reqd: 1,
+              },
+              { fieldname: 'label', label: 'Dimension Name', fieldtype: 'Data' },
+            ],
+            right: [
+              { fieldname: 'disabled', label: 'Disabled', fieldtype: 'Check', showWhenSaved: true },
+            ],
+            full: [
+              {
+                fieldname: 'dimension_defaults',
+                label: 'Dimension Defaults',
+                fieldtype: 'Table',
+                options: 'Accounting Dimension Detail',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', reqd: 1 },
+                  {
+                    fieldname: 'default_dimension',
+                    label: 'Default Dimension',
+                    fieldtype: 'Dynamic Link',
+                    options: 'reference_document',
+                    parentFallbackField: 'document_type',
+                  },
+                  { fieldname: 'mandatory_for_bs', label: 'Mandatory For Balance Sheet', fieldtype: 'Check' },
+                  { fieldname: 'mandatory_for_pl', label: 'Mandatory For Profit and Loss Statement', fieldtype: 'Check' },
+                ],
+              },
             ],
           }, metaFields),
         ],

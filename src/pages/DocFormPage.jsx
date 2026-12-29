@@ -1642,6 +1642,18 @@ function DocFormPageInner({ isSingleMode = false }) {
         setUndoStack((u) => [...u.slice(-24), prev]);
         setRedoStack([]);
       }
+      if (doctype === 'Accounting Dimension' && fieldname === 'document_type') {
+        const nextDefaults = Array.isArray(prev.dimension_defaults)
+          ? prev.dimension_defaults.map((row) => ({ ...row, reference_document: value || '' }))
+          : prev.dimension_defaults;
+        const shouldAutoLabel = !prev.label || prev.label === prev.document_type;
+        return {
+          ...prev,
+          [fieldname]: value,
+          ...(shouldAutoLabel ? { label: value || '' } : {}),
+          dimension_defaults: nextDefaults,
+        };
+      }
       return { ...prev, [fieldname]: value };
     });
   };
@@ -1909,6 +1921,12 @@ function DocFormPageInner({ isSingleMode = false }) {
       blankRow.day_of_week = 'Monday';
       blankRow.from_time = '09:00:00';
       blankRow.to_time = '17:00:00';
+    }
+    if (doctype === 'Accounting Dimension' && tableField.fieldname === 'dimension_defaults') {
+      blankRow.reference_document = doc.document_type || '';
+      if (defaultCompanyRef.current) blankRow.company = defaultCompanyRef.current;
+      blankRow.mandatory_for_bs = 0;
+      blankRow.mandatory_for_pl = 0;
     }
     setDoc((prev) => withSalesDocTotals(prev, tableField.fieldname, [...existing, blankRow]));
   };
@@ -2949,7 +2967,7 @@ function DocFormPageInner({ isSingleMode = false }) {
           setInlineLinkState({ fieldname: '', options: [] });
           return;
         }
-        searchLinkOptions(targetDt, String(txt || '').trim(), 20)
+        searchLinkOptions(targetDt, String(txt || '').trim(), field.linkFilters || undefined, 20)
           .then((opts) => setInlineLinkState({ fieldname: field.fieldname, options: opts || [] }))
           .catch(() => setInlineLinkState({ fieldname: field.fieldname, options: [] }));
       };
@@ -2980,6 +2998,7 @@ function DocFormPageInner({ isSingleMode = false }) {
                     open: true,
                     targetDoctype: targetDt,
                     label: translateErpLabel(field.label || field.fieldname, i18n.language),
+                    filters: field.linkFilters || undefined,
                     onPick: (picked) => onChange(picked),
                   });
                 }}
@@ -4201,7 +4220,11 @@ function DocFormPageInner({ isSingleMode = false }) {
                                               onClick={() => {
                                                 const rowTargetDt =
                                                   cf.fieldtype === 'Dynamic Link'
-                                                    ? String(r[cf.options] || '').trim()
+                                                    ? String(
+                                                        r[cf.options] ||
+                                                          (cf.parentFallbackField ? doc[cf.parentFallbackField] : '') ||
+                                                          ''
+                                                      ).trim()
                                                     : cf.options;
                                                 if (!rowTargetDt) return;
                                                 setLinkModal({
@@ -5579,6 +5602,7 @@ Details
         isOpen={linkModal.open}
         targetDoctype={linkModal.targetDoctype}
         label={linkModal.label}
+        filters={linkModal.filters}
         onClose={() => setLinkModal((prev) => ({ ...prev, open: false }))}
         onSelect={(val) => {
           linkModal.onPick?.(val);

@@ -662,6 +662,20 @@ export default function ListFilterBar({
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
       });
     }
+    if (doctype === 'Budget') {
+      const bdOrder = [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
+        { fieldname: 'budget_against', label: 'Budget Against', fieldtype: 'Select', options: '\nCost Center\nProject' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+        { fieldname: 'cost_center', label: 'Cost Center', fieldtype: 'Link', options: 'Cost Center' },
+        { fieldname: 'project', label: 'Project', fieldtype: 'Link', options: 'Project' },
+      ];
+      return bdOrder.map((fallback) => {
+        if (fallback.fieldname === 'name') return fallback;
+        const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
+        return fromMeta ? { ...fallback, ...fromMeta } : fallback;
+      });
+    }
     if (doctype === 'Tax Withholding Category') {
       return [{ fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true }];
     }
@@ -1098,6 +1112,53 @@ export default function ListFilterBar({
       });
       return list;
     }
+    if (doctype === 'Budget') {
+      const actionOpts = '\nStop\nWarn\nIgnore';
+      return [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
+        { fieldname: 'account', label: 'Account', fieldtype: 'Link', options: 'Account' },
+        { fieldname: 'action_if_accumulated_monthly_budget_exceeded_on_mr', label: 'Action if Accumulated Monthly Budget Exceeded on MR', fieldtype: 'Select', options: actionOpts },
+        { fieldname: 'action_if_accumulated_monthly_budget_exceeded_on_po', label: 'Action if Accumulated Monthly Budget Exceeded on PO', fieldtype: 'Select', options: actionOpts },
+        { fieldname: 'action_if_accumulated_monthly_budget_exceeded', label: 'Action if Accumulated Monthly Budget Exceeded', fieldtype: 'Select', options: actionOpts },
+        { fieldname: 'action_if_accumulative_monthly_budget_exceeded', label: 'Action if Accumulative Monthly Budget Exceeded', fieldtype: 'Select', options: actionOpts },
+        { fieldname: 'action_if_annual_budget_exceeded_on_mr', label: 'Action if Annual Budget Exceeded on MR', fieldtype: 'Select', options: actionOpts },
+        { fieldname: 'action_if_annual_budget_exceeded_on_po', label: 'Action if Annual Budget Exceeded on PO', fieldtype: 'Select', options: actionOpts },
+        { fieldname: 'action_if_annual_budget_exceeded', label: 'Action if Annual Budget Exceeded', fieldtype: 'Select', options: actionOpts },
+        { fieldname: 'action_if_anual_budget_exceeded', label: 'Action if Anual Budget Exceeded', fieldtype: 'Select', options: actionOpts },
+        { fieldname: 'amended_from', label: 'Amended From', fieldtype: 'Link', options: 'Budget' },
+        { fieldname: 'applicable_on_booking_actual_expenses', label: 'Applicable on booking actual expenses', fieldtype: 'Check' },
+        { fieldname: 'applicable_on_cumulative_expense', label: 'Applicable on Cumulative Expense', fieldtype: 'Check' },
+        { fieldname: 'applicable_on_material_request', label: 'Applicable on Material Request', fieldtype: 'Check' },
+        { fieldname: 'applicable_on_purchase_order', label: 'Applicable on Purchase Order', fieldtype: 'Check' },
+        { fieldname: '_assign', label: 'Assigned To', fieldtype: 'Data' },
+        { fieldname: 'budget_against', label: 'Budget Against', fieldtype: 'Select', options: '\nCost Center\nProject' },
+        { fieldname: 'budget_amount', label: 'Budget Amount', fieldtype: 'Currency' },
+        { fieldname: 'budget_distribution_total', label: 'Budget Distribution Total', fieldtype: 'Currency' },
+        { fieldname: 'budget_end_date', label: 'Budget End Date', fieldtype: 'Date' },
+        { fieldname: 'budget_start_date', label: 'Budget Start Date', fieldtype: 'Date' },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+        { fieldname: 'cost_center', label: 'Cost Center', fieldtype: 'Link', options: 'Cost Center' },
+        { fieldname: 'owner', label: 'Created By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: 'distribute_equally', label: 'Distribute Equally', fieldtype: 'Check' },
+        { fieldname: 'distribution_frequency', label: 'Distribution Frequency', fieldtype: 'Select', options: '\nMonthly\nQuarterly\nHalf-Yearly\nYearly\nCustom' },
+        { fieldname: 'docstatus', label: 'Document Status', fieldtype: 'Select', options: '\nDraft\nSubmitted\nCancelled' },
+        { fieldname: 'from_fiscal_year', label: 'From Fiscal Year', fieldtype: 'Link', options: 'Fiscal Year' },
+        { fieldname: 'idx', label: 'Index', fieldtype: 'Int' },
+        { fieldname: 'modified_by', label: 'Last Updated By', fieldtype: 'Link', options: 'User' },
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), fieldtype: 'Datetime', noTranslate: true },
+        { fieldname: '_liked_by', label: 'Liked By', fieldtype: 'Data' },
+        { fieldname: 'project', label: 'Project', fieldtype: 'Link', options: 'Project' },
+        { fieldname: 'revision_of', label: 'Revision Of', fieldtype: 'Link', options: 'Budget' },
+        { fieldname: 'naming_series', label: 'Series', fieldtype: 'Select', options: '\nBUDGET-.########' },
+        { fieldname: '_user_tags', label: 'Tags', fieldtype: 'Data' },
+        { fieldname: 'to_fiscal_year', label: 'To Fiscal Year', fieldtype: 'Link', options: 'Fiscal Year' },
+        { fieldname: 'amount', label: 'Amount', fieldtype: 'Currency', groupName: 'Budget Distribution' },
+        { fieldname: 'end_date', label: 'End Date', fieldtype: 'Date', groupName: 'Budget Distribution' },
+        { fieldname: 'percent', label: 'Percent', fieldtype: 'Percent', groupName: 'Budget Distribution' },
+        { fieldname: 'start_date', label: 'Start Date', fieldtype: 'Date', groupName: 'Budget Distribution' },
+      ];
+    }
     if (doctype === 'Tax Withholding Category') {
       return [
         { fieldname: 'name', label: 'ID', fieldtype: 'Data' },
@@ -1269,6 +1330,22 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Budget') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'naming_series', label: translateErpLabel('Series', i18n.language), translated: true },
+        { fieldname: 'budget_against', label: translateErpLabel('Budget Against', i18n.language), translated: true },
+        { fieldname: 'company', label: translateErpLabel('Company', i18n.language), translated: true },
+        { fieldname: 'account', label: translateErpLabel('Account', i18n.language), translated: true },
+        { fieldname: 'from_fiscal_year', label: translateErpLabel('From Fiscal Year', i18n.language), translated: true },
+        { fieldname: 'to_fiscal_year', label: translateErpLabel('To Fiscal Year', i18n.language), translated: true },
+        { fieldname: 'distribution_frequency', label: translateErpLabel('Distribution Frequency', i18n.language), translated: true },
+        { fieldname: 'budget_amount', label: translateErpLabel('Budget Amount', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Tax Withholding Category') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

@@ -18,6 +18,7 @@ import {
   Phone,
   PhoneCall,
   PhoneIncoming,
+  PiggyBank,
   Plus,
   ReceiptText,
   RefreshCw,
@@ -318,7 +319,7 @@ export default function DocListPage() {
   const defaultSortField =
     doctype === 'Item'
       ? 'item_name'
-      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category'].includes(doctype)
+      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Budget'].includes(doctype)
       ? 'creation'
       : meta?.sort_field && meta.sort_field !== 'idx'
       ? meta.sort_field
@@ -328,7 +329,7 @@ export default function DocListPage() {
   const defaultSortOrder =
     doctype === 'Item'
       ? 'asc'
-      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category'].includes(doctype)
+      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Budget'].includes(doctype)
       ? 'desc'
       : meta?.sort_field && meta.sort_field !== 'idx'
       ? (meta.sort_order || 'desc').toLowerCase()
@@ -1065,11 +1066,13 @@ export default function DocListPage() {
         ) : loading && docs.length === 0 ? (
           <AkurenLoader size="md" label={t('common.loading')} />
         ) : docs.length === 0 ? (
-          ['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Branch', 'Holiday List', 'User Permission', 'Authorization Rule', 'Email Digest', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code'].includes(doctype) ? (
+          ['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Budget', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Branch', 'Holiday List', 'User Permission', 'Authorization Rule', 'Email Digest', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code'].includes(doctype) ? (
             <div className="erp-card dlv-empty-state">
               <div className="dlv-empty-icon">
                 {doctype === 'Bank Account' ? (
                   <CreditCard size={24} />
+                ) : doctype === 'Budget' ? (
+                  <PiggyBank size={24} />
                 ) : doctype === 'Pricing Rule' || doctype === 'Sales Taxes and Charges Template' || doctype === 'Purchase Taxes and Charges Template' || doctype === 'Item Tax Template' || doctype === 'Tax Rule' || doctype === 'Tax Withholding Category' ? (
                   <BadgePercent size={24} />
                 ) : doctype === 'Delivery Note' ? (
@@ -1162,6 +1165,8 @@ export default function DocListPage() {
                   ? t('taxRuleModule.emptyTitle')
                   : doctype === 'Tax Withholding Category'
                   ? t('taxWithholdingCategoryModule.emptyTitle')
+                  : doctype === 'Budget'
+                  ? t('budgetModule.emptyTitle')
                   : doctype === 'POS Profile'
                   ? t('posProfile.emptyTitle')
                   : doctype === 'POS Invoice'
@@ -1248,6 +1253,8 @@ export default function DocListPage() {
                   ? t('taxRuleModule.emptySubtitle')
                   : doctype === 'Tax Withholding Category'
                   ? t('taxWithholdingCategoryModule.emptySubtitle')
+                  : doctype === 'Budget'
+                  ? t('budgetModule.emptySubtitle')
                   : doctype === 'POS Profile'
                   ? t('posProfile.emptySubtitle')
                   : doctype === 'POS Invoice'
@@ -1332,6 +1339,8 @@ export default function DocListPage() {
                         ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/tax-rule'
                         : doctype === 'Tax Withholding Category'
                         ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/tax-withholding-category'
+                        : doctype === 'Budget'
+                        ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/budgeting'
                         : doctype === 'Pricing Rule'
                         ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/pricing-rule'
                         : doctype === 'POS Profile'

@@ -38,6 +38,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Item Tax Template',
   'Tax Rule',
   'Tax Withholding Category',
+  'Budget',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -231,6 +232,27 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Budget') {
+    return {
+      naming_series: 'BUDGET-.########',
+      budget_against: 'Cost Center',
+      distribution_frequency: 'Monthly',
+      distribute_equally: 1,
+      budget_distribution: [],
+      applicable_on_material_request: 0,
+      applicable_on_purchase_order: 0,
+      applicable_on_booking_actual_expenses: 0,
+      applicable_on_cumulative_expense: 0,
+      action_if_annual_budget_exceeded_on_mr: 'Stop',
+      action_if_accumulated_monthly_budget_exceeded_on_mr: 'Ignore',
+      action_if_annual_budget_exceeded_on_po: 'Stop',
+      action_if_accumulated_monthly_budget_exceeded_on_po: 'Ignore',
+      action_if_annual_budget_exceeded: 'Stop',
+      action_if_accumulated_monthly_budget_exceeded: 'Ignore',
+      action_if_anual_budget_exceeded: 'Stop',
+      action_if_accumulative_monthly_budget_exceeded: 'Ignore',
     };
   }
   if (doctype === 'Tax Withholding Category') {
@@ -3758,6 +3780,155 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Budget') {
+    const exceedOptions = '\nStop\nWarn\nIgnore';
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            left: [
+              { fieldname: 'naming_series', label: 'Series', fieldtype: 'Select', options: '\nBUDGET-.########', reqd: 1 },
+              { fieldname: 'budget_against', label: 'Budget Against', fieldtype: 'Select', options: '\nCost Center\nProject', reqd: 1 },
+              { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', reqd: 1 },
+              {
+                fieldname: 'cost_center',
+                label: 'Cost Center',
+                fieldtype: 'Link',
+                options: 'Cost Center',
+                reqd: 1,
+                showWhenValues: { fieldname: 'budget_against', values: ['Cost Center'] },
+              },
+              {
+                fieldname: 'project',
+                label: 'Project',
+                fieldtype: 'Link',
+                options: 'Project',
+                reqd: 1,
+                showWhenValues: { fieldname: 'budget_against', values: ['Project'] },
+              },
+              { fieldname: 'account', label: 'Account', fieldtype: 'Link', options: 'Account', reqd: 1 },
+            ],
+            right: [
+              { fieldname: 'from_fiscal_year', label: 'From Fiscal Year', fieldtype: 'Link', options: 'Fiscal Year', reqd: 1 },
+              { fieldname: 'to_fiscal_year', label: 'To Fiscal Year', fieldtype: 'Link', options: 'Fiscal Year', reqd: 1 },
+              {
+                fieldname: 'distribution_frequency',
+                label: 'Distribution Frequency',
+                fieldtype: 'Select',
+                options: '\nMonthly\nQuarterly\nHalf-Yearly\nYearly\nCustom',
+                reqd: 1,
+              },
+              { fieldname: 'budget_amount', label: 'Budget Amount', fieldtype: 'Currency', reqd: 1 },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            top: [
+              { fieldname: 'distribute_equally', label: 'Distribute Equally', fieldtype: 'Check' },
+              {
+                fieldname: 'budget_distribution',
+                label: 'Budget Distribution',
+                fieldtype: 'Table',
+                options: 'Budget Distribution',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'start_date', label: 'Start Date', fieldtype: 'Date', reqd: 1 },
+                  { fieldname: 'end_date', label: 'End Date', fieldtype: 'Date', reqd: 1 },
+                  { fieldname: 'amount', label: 'Amount', fieldtype: 'Currency', reqd: 1 },
+                  { fieldname: 'percent', label: 'Percent', fieldtype: 'Percent', reqd: 1 },
+                ],
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Control Action',
+            left: [
+              { fieldname: 'applicable_on_material_request', label: 'Applicable on Material Request', fieldtype: 'Check' },
+              {
+                fieldname: 'action_if_annual_budget_exceeded_on_mr',
+                label: 'Action if Annual Budget Exceeded on MR',
+                fieldtype: 'Select',
+                options: exceedOptions,
+                showWhenCheckedField: 'applicable_on_material_request',
+              },
+              {
+                fieldname: 'action_if_accumulated_monthly_budget_exceeded_on_mr',
+                label: 'Action if Accumulated Monthly Budget Exceeded on MR',
+                fieldtype: 'Select',
+                options: exceedOptions,
+                showWhenCheckedField: 'applicable_on_material_request',
+              },
+            ],
+            right: [
+              { fieldname: 'applicable_on_purchase_order', label: 'Applicable on Purchase Order', fieldtype: 'Check' },
+              {
+                fieldname: 'action_if_annual_budget_exceeded_on_po',
+                label: 'Action if Annual Budget Exceeded on PO',
+                fieldtype: 'Select',
+                options: exceedOptions,
+                showWhenCheckedField: 'applicable_on_purchase_order',
+              },
+              {
+                fieldname: 'action_if_accumulated_monthly_budget_exceeded_on_po',
+                label: 'Action if Accumulated Monthly Budget Exceeded on PO',
+                fieldtype: 'Select',
+                options: exceedOptions,
+                showWhenCheckedField: 'applicable_on_purchase_order',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              { fieldname: 'applicable_on_booking_actual_expenses', label: 'Applicable on booking actual expenses', fieldtype: 'Check' },
+              {
+                fieldname: 'action_if_annual_budget_exceeded',
+                label: 'Action if Annual Budget Exceeded',
+                fieldtype: 'Select',
+                options: exceedOptions,
+                showWhenCheckedField: 'applicable_on_booking_actual_expenses',
+              },
+              {
+                fieldname: 'action_if_accumulated_monthly_budget_exceeded',
+                label: 'Action if Accumulated Monthly Budget Exceeded',
+                fieldtype: 'Select',
+                options: exceedOptions,
+                showWhenCheckedField: 'applicable_on_booking_actual_expenses',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Control Action for Cumulative Expense',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'applicable_on_cumulative_expense',
+                label: 'Applicable on Cumulative Expense',
+                fieldtype: 'Check',
+                helperKey: 'budgetModule.cumulativeExpenseHelp',
+              },
+              {
+                fieldname: 'action_if_anual_budget_exceeded',
+                label: 'Action if Anual Budget Exceeded',
+                fieldtype: 'Select',
+                options: exceedOptions,
+                showWhenCheckedField: 'applicable_on_cumulative_expense',
+              },
+              {
+                fieldname: 'action_if_accumulative_monthly_budget_exceeded',
+                label: 'Action if Accumulative Monthly Budget Exceeded',
+                fieldtype: 'Select',
+                options: exceedOptions,
+                showWhenCheckedField: 'applicable_on_cumulative_expense',
+              },
             ],
           }, metaFields),
         ],

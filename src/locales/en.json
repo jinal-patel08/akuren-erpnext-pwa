@@ -1433,6 +1433,11 @@
     "disableCumulativeHelp": "When checked, only transaction threshold will be applied for transaction individually",
     "disableTransactionHelp": "When checked, only cumulative threshold will be applied"
   },
+  "budgetModule": {
+    "emptyTitle": "No Budget created",
+    "emptySubtitle": "How much a cost center or project may spend over a fiscal year.",
+    "cumulativeExpenseHelp": "(Purchase Order + Material Request + Actual Expense)"
+  },
   "bankingModule": {
     "themeSystem": "System",
     "sameDay": "Same day",

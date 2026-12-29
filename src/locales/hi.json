@@ -1433,6 +1433,11 @@
     "disableCumulativeHelp": "चयनित होने पर, प्रत्येक लेनदेन के लिए व्यक्तिगत रूप से केवल लेनदेन सीमा लागू होगी",
     "disableTransactionHelp": "चयनित होने पर, केवल संचयी सीमा ही लागू होगी"
   },
+  "budgetModule": {
+    "emptyTitle": "कोई Budget नहीं बनाया गया है",
+    "emptySubtitle": "एक वित्तीय वर्ष में लागत केंद्र या प्रोजेक्ट कितना खर्च कर सकता है।",
+    "cumulativeExpenseHelp": "(Purchase Order + Material Request + Actual Expense)"
+  },
   "bankingModule": {
     "themeSystem": "सिस्टम",
     "sameDay": "उसी दिन",

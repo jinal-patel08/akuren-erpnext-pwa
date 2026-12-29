@@ -1433,6 +1433,11 @@
     "disableCumulativeHelp": "જ્યારે ચેક કરેલ હોય, ત્યારે દરેક વ્યવહાર માટે વ્યક્તિગત રીતે માત્ર વ્યવહાર મર્યાદા લાગુ પડશે",
     "disableTransactionHelp": "જ્યારે ચેક કરેલ હોય, ત્યારે માત્ર સંચિત મર્યાદા જ લાગુ પડશે"
   },
+  "budgetModule": {
+    "emptyTitle": "કોઈ Budget બનાવેલ નથી",
+    "emptySubtitle": "નાણાકીય વર્ષમાં કોસ્ટ સેન્ટર અથવા પ્રોજેક્ટ કેટલો ખર્ચ કરી શકે છે.",
+    "cumulativeExpenseHelp": "(Purchase Order + Material Request + Actual Expense)"
+  },
   "bankingModule": {
     "themeSystem": "સિસ્ટમ",
     "sameDay": "તે જ દિવસે",

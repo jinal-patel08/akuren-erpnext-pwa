@@ -2276,7 +2276,30 @@ const ERP_TERM_TRANSLATIONS = {
   'Cumulative Threshold': { gu: 'સંચિત મર્યાદા', hi: 'संचयी सीमा' },
   'Transaction Threshold': { gu: 'વ્યવહાર મર્યાદા', hi: 'लेनदेन सीमा' },
   'Tax Withholding Account': { gu: 'ટેક્સ વિથહોલ્ડિંગ ખાતું', hi: 'कर कटौती खाता' },
-  'Accounts': { gu: 'ખાતાઓ', hi: 'खाते' }
+  'Accounts': { gu: 'ખાતાઓ', hi: 'खाते' },
+  'Distribution Frequency': { gu: 'વિતરણ આવૃત્તિ', hi: 'वितरण आवृत्ति' },
+  'Budget Amount': { gu: 'બજેટ રકમ', hi: 'बजट राशि' },
+  'Distribute Equally': { gu: 'સમાન રીતે વહેંચો', hi: 'समान रूप से वितरित करें' },
+  'Budget Distribution': { gu: 'બજેટ વિતરણ', hi: 'बजट वितरण' },
+  'Percent': { gu: 'ટકાવારી', hi: 'प्रतिशत' },
+  'Control Action': { gu: 'નિયંત્રણ ક્રિયા', hi: 'नियंत्रण कार्रवाई' },
+  'Applicable on Material Request': { gu: 'મટીરીયલ રિક્વેસ્ટ પર લાગુ', hi: 'मटेरियल रिक्वेस्ट पर लागू' },
+  'Applicable on Purchase Order': { gu: 'પરચેઝ ઓર્ડર પર લાગુ', hi: 'परचेज़ ऑर्डर पर लागू' },
+  'Applicable on booking actual expenses': { gu: 'વાસ્તવિક ખર્ચ બુકિંગ પર લાગુ', hi: 'वास्तविक व्यय बुकिंग पर लागू' },
+  'Control Action for Cumulative Expense': { gu: 'સંચિત ખર્ચ માટે નિયંત્રણ ક્રિયા', hi: 'संचयी व्यय के लिए नियंत्रण कार्रवाई' },
+  'Applicable on Cumulative Expense': { gu: 'સંચિત ખર્ચ પર લાગુ', hi: 'संचयी व्यय पर लागू' },
+  'Custom': { gu: 'કસ્ટમ', hi: 'कस्टम' },
+  'Stop': { gu: 'રોકો (Stop)', hi: 'रोकें (Stop)' },
+  'Warn': { gu: 'ચેતવણી (Warn)', hi: 'चेतावनी (Warn)' },
+  'Ignore': { gu: 'અવગણો (Ignore)', hi: 'अनदेखा करें (Ignore)' },
+  'Action if Annual Budget Exceeded on MR': { gu: 'MR પર વાર્ષિક બજેટ વધે તો ક્રિયા', hi: 'MR पर वार्षिक बजट अधिक होने पर कार्रवाई' },
+  'Action if Accumulated Monthly Budget Exceeded on MR': { gu: 'MR પર સંચિત માસિક બજેટ વધે તો ક્રિયા', hi: 'MR पर संचयी मासिक बजट अधिक होने पर कार्रवाई' },
+  'Action if Annual Budget Exceeded on PO': { gu: 'PO પર વાર્ષિક બજેટ વધે તો ક્રિયા', hi: 'PO पर वार्षिक बजट अधिक होने पर कार्रवाई' },
+  'Action if Accumulated Monthly Budget Exceeded on PO': { gu: 'PO પર સંચિત માસિક બજેટ વધે તો ક્રિયા', hi: 'PO पर संचयी मासिक बजट अधिक होने पर कार्रवाई' },
+  'Action if Annual Budget Exceeded': { gu: 'વાર્ષિક બજેટ વધે તો ક્રિયા', hi: 'वार्षिक बजट अधिक होने पर कार्रवाई' },
+  'Action if Accumulated Monthly Budget Exceeded': { gu: 'સંચિત માસિક બજેટ વધે તો ક્રિયા', hi: 'संचयी मासिक बजट अधिक होने पर कार्रवाई' },
+  'Action if Anual Budget Exceeded': { gu: 'વાર્ષિક બજેટ વધે તો ક્રિયા', hi: 'वार्षिक बजट अधिक होने पर कार्रवाई' },
+  'Action if Accumulative Monthly Budget Exceeded': { gu: 'સંચિત માસિક બજેટ વધે તો ક્રિયા', hi: 'संचयी मासिक बजट अधिक होने पर कार्रवाई' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

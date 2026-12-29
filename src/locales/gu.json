@@ -1512,6 +1512,9 @@
     "createPrDraftHelp": "Sales / Purchase Invoice માંથી બનાવેલ Payment Requests સ્પષ્ટ રીતે Draft સ્થિતિમાં મૂકવામાં આવશે",
     "legacyBudgetHelp": "જો તમને નવા બજેટ કંટ્રોલરમાં સમસ્યા આવી રહી હોય તો આ સક્ષમ કરો. જૂના બજેટ માન્યતા તર્કનો ઉપયોગ કરે છે"
   },
+  "subscriptionSettingsModule": {
+    "gracePeriodHelp": "સબ્સ્ક્રિપ્શન રદ કરતાં અથવા તેને અવેતન તરીકે ચિહ્નિત કરતાં પહેલાં ઇન્વોઇસની નિયત તારીખ પછીના દિવસોની સંખ્યા"
+  },
   "costCenterModule": {
     "treeRebuilt": "કોસ્ટ સેન્ટર ટ્રી ફરીથી બનાવવામાં આવ્યું.",
     "newCostCenterTitle": "નવું કોસ્ટ સેન્ટર",

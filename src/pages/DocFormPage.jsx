@@ -1418,10 +1418,15 @@ function DocFormPageInner({ isSingleMode = false }) {
                 ? loaded.repost_allowed_types
                 : defs.repost_allowed_types,
           });
+        } else if (doctype === 'Subscription Settings') {
+          setDoc({
+            ...getItemsModuleDefaults('Subscription Settings'),
+            ...(loaded || {}),
+          });
         } else {
           setDoc(loaded || {});
         }
-        if (!dtMeta?.issingle || ['System Settings', 'Global Defaults', 'Accounts Settings'].includes(doctype)) {
+        if (!dtMeta?.issingle || ['System Settings', 'Global Defaults', 'Accounts Settings', 'Subscription Settings'].includes(doctype)) {
           const targetName = dtMeta?.issingle ? doctype : docName;
           const [files, cmts] = await Promise.all([
             getDocAttachments(doctype, targetName).catch(() => []),
@@ -1656,7 +1661,7 @@ function DocFormPageInner({ isSingleMode = false }) {
 
   const setField = (fieldname, value) => {
     setDoc((prev) => {
-      if (['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template', 'Accounts Settings'].includes(doctype)) {
+      if (['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template', 'Accounts Settings', 'Subscription Settings'].includes(doctype)) {
         setUndoStack((u) => [...u.slice(-24), prev]);
         setRedoStack([]);
       }
@@ -1716,7 +1721,7 @@ function DocFormPageInner({ isSingleMode = false }) {
   }, [singleMoreOpen]);
 
   useEffect(() => {
-    if (!['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template', 'Accounts Settings'].includes(doctype)) return undefined;
+    if (!['Print Settings', 'System Settings', 'Global Defaults', 'Financial Report Template', 'Accounts Settings', 'Subscription Settings'].includes(doctype)) return undefined;
     const onKey = (e) => {
       const tag = String(e.target?.tagName || '').toLowerCase();
       const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
@@ -4008,7 +4013,7 @@ function DocFormPageInner({ isSingleMode = false }) {
                 </button>
               )}
 
-              {['Print Settings', 'System Settings', 'Global Defaults', 'Accounts Settings'].includes(doctype) && (
+              {['Print Settings', 'System Settings', 'Global Defaults', 'Accounts Settings', 'Subscription Settings'].includes(doctype) && (
                 <div style={{ position: 'relative' }} ref={singleMoreRef}>
                   <button
                     type="button"
@@ -4126,6 +4131,8 @@ function DocFormPageInner({ isSingleMode = false }) {
                         href={
                           doctype === 'Accounts Settings'
                             ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/accounts-settings'
+                            : doctype === 'Subscription Settings'
+                            ? 'https://docs.erpnext.com/docs/user/manual/en/accounts/subscription-settings'
                             : 'https://docs.erpnext.com/docs/user/manual/en/print-settings'
                         }
                         target="_blank"
@@ -5597,7 +5604,7 @@ Details
           )}
 
           {/* Comments / Timeline */}
-          {(!isSingle || ['Print Settings', 'System Settings', 'Global Defaults', 'Accounts Settings'].includes(doctype)) && !isNew && (doc.name || isSingle) && (
+          {(!isSingle || ['Print Settings', 'System Settings', 'Global Defaults', 'Accounts Settings', 'Subscription Settings'].includes(doctype)) && !isNew && (doc.name || isSingle) && (
             <div className="erp-card stack-sm">
               <div className="section-header">
                 <h2 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

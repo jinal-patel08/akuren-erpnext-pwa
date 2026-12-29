@@ -1512,6 +1512,9 @@
     "createPrDraftHelp": "Payment Requests made from Sales / Purchase Invoice will be put in Draft explicitly",
     "legacyBudgetHelp": "Enable this if you are experiencing issues with the new budget controller. Uses the older budget validation logic"
   },
+  "subscriptionSettingsModule": {
+    "gracePeriodHelp": "Number of days after the invoice due date before canceling the subscription or marking it as unpaid"
+  },
   "costCenterModule": {
     "treeRebuilt": "Cost Center tree rebuilt.",
     "newCostCenterTitle": "New Cost Center",

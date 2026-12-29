@@ -1512,6 +1512,9 @@
     "createPrDraftHelp": "Sales / Purchase Invoice से बने Payment Requests स्पष्ट रूप से Draft स्थिति में रखे जाएंगे",
     "legacyBudgetHelp": "यदि आपको नए बजट नियंत्रक में समस्या आ रही है तो इसे सक्षम करें। यह पुराने बजट सत्यापन तर्क का उपयोग करता है"
   },
+  "subscriptionSettingsModule": {
+    "gracePeriodHelp": "सदस्यता रद्द करने या उसे अवैतनिक के रूप में चिह्नित करने से पहले चालान की नियत तिथि के बाद के दिनों की संख्या"
+  },
   "costCenterModule": {
     "treeRebuilt": "कॉस्ट सेंटर ट्री फिर से बनाया गया।",
     "newCostCenterTitle": "नया कॉस्ट सेंटर",

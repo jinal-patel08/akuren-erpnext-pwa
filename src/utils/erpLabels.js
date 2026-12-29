@@ -2471,7 +2471,10 @@ const ERP_TERM_TRANSLATIONS = {
   'Payment Request': { gu: 'ચુકવણી વિનંતી', hi: 'भुगतान अनुरोध' },
   'Create payment requests in Draft status': { gu: 'Draft સ્થિતિમાં ચુકવણી વિનંતીઓ બનાવો', hi: 'Draft स्थिति में भुगतान अनुरोध बनाएँ' },
   'Budget': { gu: 'બજેટ', hi: 'बजट' },
-  'Use legacy Budget Controller': { gu: 'લેગસી બજેટ કંટ્રોલર વાપરો', hi: 'लेगेसी बजट कंट्रोलर उपयोग करें' }
+  'Use legacy Budget Controller': { gu: 'લેગસી બજેટ કંટ્રોલર વાપરો', hi: 'लेगेसी बजट कंट्रोलर उपयोग करें' },
+  'Grace Period': { gu: 'ગ્રેસ પિરિયડ', hi: 'अनुग्रह अवधि (Grace Period)' },
+  'Cancel Subscription After Grace Period': { gu: 'ગ્રેસ પિરિયડ પછી સબ્સ્ક્રિપ્શન રદ કરો', hi: 'अनुग्रह अवधि के बाद सदस्यता रद्द करें' },
+  'Prorate': { gu: 'પ્રોરેટ', hi: 'प्रोरेट' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

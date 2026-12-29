@@ -49,6 +49,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Payment Terms Template',
   'Currency Exchange',
   'Accounts Settings',
+  'Subscription Settings',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -242,6 +243,13 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       default_letter_head: 'Default Letter Head',
       reconciliation_takes_effect_on: 'Oldest Of Invoice Or Advance',
       auto_err_frequency: 'Daily',
+    };
+  }
+  if (doctype === 'Subscription Settings') {
+    return {
+      grace_period: 1,
+      cancel_after_grace: 0,
+      prorate: 1,
     };
   }
   if (doctype === 'Accounts Settings') {
@@ -3955,6 +3963,38 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 showWhenCheckedField: 'custom_remark',
               },
               { fieldname: 'mode_of_payment', label: 'Mode of Payment', fieldtype: 'Link', options: 'Mode of Payment' },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Subscription Settings') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'grace_period',
+                label: 'Grace Period',
+                fieldtype: 'Int',
+                helperKey: 'subscriptionSettingsModule.gracePeriodHelp',
+              },
+              {
+                fieldname: 'cancel_after_grace',
+                label: 'Cancel Subscription After Grace Period',
+                fieldtype: 'Check',
+              },
+              {
+                fieldname: 'prorate',
+                label: 'Prorate',
+                fieldtype: 'Check',
+              },
             ],
           }, metaFields),
         ],

@@ -485,6 +485,121 @@ function buildAccountingWorkspaceFallback() {
   };
 }
 
+function buildBuyingWorkspaceFallback() {
+  const charts = [
+    { chart_name: 'Purchase Order Analysis', label: 'Purchase Order Analysis', width: 'Full' },
+  ];
+  const numberCards = [
+    { number_card_name: 'Purchase Orders to Receive', label: 'Purchase Orders to Receive' },
+    { number_card_name: 'Purchase Orders to Bill', label: 'Purchase Orders to Bill' },
+    { number_card_name: 'Annual Purchase', label: 'Annual Purchase' },
+  ];
+  const cards = [
+    {
+      label: 'Purchase Reports',
+      links: [
+        { label: 'Purchase Analytics', type: 'Report', link_to: 'Purchase Analytics' },
+        { label: 'Purchase Order Analysis', type: 'Report', link_to: 'Purchase Order Analysis' },
+        { label: 'Purchase Register', type: 'Report', link_to: 'Purchase Register' },
+        { label: 'Item-wise Purchase Register', type: 'Report', link_to: 'Item-wise Purchase Register' },
+        { label: 'Item-wise Purchase History', type: 'Report', link_to: 'Item-wise Purchase History' },
+        { label: 'Purchase Order Trends', type: 'Report', link_to: 'Purchase Order Trends' },
+        { label: 'Purchase Receipt Trends', type: 'Report', link_to: 'Purchase Receipt Trends' },
+        { label: 'Purchase Invoice Trends', type: 'Report', link_to: 'Purchase Invoice Trends' },
+        { label: 'Supplier Quotation Comparison', type: 'Report', link_to: 'Supplier Quotation Comparison' },
+        { label: 'Procurement Tracker', type: 'Report', link_to: 'Procurement Tracker' },
+        { label: 'Item Wise Consumption', type: 'Report', link_to: 'Item Wise Consumption' },
+      ],
+    },
+    {
+      label: 'Order Status Reports',
+      links: [
+        {
+          label: 'Requested Items to Order and Receive',
+          type: 'Report',
+          link_to: 'Requested Items to Order and Receive',
+        },
+        { label: 'Items To Be Requested', type: 'Report', link_to: 'Items To Be Requested' },
+        { label: 'Received Items To Be Billed', type: 'Report', link_to: 'Received Items To Be Billed' },
+        { label: 'Billed Items To Be Received', type: 'Report', link_to: 'Billed Items To Be Received' },
+      ],
+    },
+    {
+      label: 'Supplier Reports',
+      links: [
+        { label: 'Accounts Payable', type: 'Report', link_to: 'Accounts Payable' },
+        { label: 'Accounts Payable Summary', type: 'Report', link_to: 'Accounts Payable Summary' },
+        { label: 'Supplier Ledger Summary', type: 'Report', link_to: 'Supplier Ledger Summary' },
+        {
+          label: 'Supplier Addresses And Contacts',
+          type: 'Report',
+          link_to: 'Supplier Addresses And Contacts',
+        },
+      ],
+    },
+    {
+      label: 'Subcontracting Reports',
+      links: [
+        { label: 'Subcontract Order Summary', type: 'Report', link_to: 'Subcontract Order Summary' },
+        { label: 'Materials To Be Transferred', type: 'Report', link_to: 'Materials To Be Transferred' },
+        { label: 'Items To Be Received', type: 'Report', link_to: 'Items To Be Received' },
+      ],
+    },
+    {
+      label: 'Setup',
+      links: [
+        { label: 'Tax Template', type: 'DocType', link_to: 'Purchase Taxes and Charges Template' },
+        { label: 'Terms Template', type: 'DocType', link_to: 'Payment Terms Template' },
+        { label: 'Pricing Rule', type: 'DocType', link_to: 'Pricing Rule' },
+        { label: 'Blanket Order', type: 'DocType', link_to: 'Blanket Order' },
+        {
+          label: 'Supplier Scorecard Criteria',
+          type: 'DocType',
+          link_to: 'Supplier Scorecard Criteria',
+        },
+        {
+          label: 'Supplier Scorecard Variable',
+          type: 'DocType',
+          link_to: 'Supplier Scorecard Variable',
+        },
+        {
+          label: 'Supplier Scorecard Standing',
+          type: 'DocType',
+          link_to: 'Supplier Scorecard Standing',
+        },
+      ],
+    },
+  ];
+
+  const contentBlocks = [
+    ...charts.map((c, idx) => ({
+      id: `buy-ch-${idx}`,
+      type: 'chart',
+      data: { chart_name: c.chart_name, col: 12 },
+    })),
+    ...numberCards.map((n, idx) => ({
+      id: `buy-nc-${idx}`,
+      type: 'number_card',
+      data: { number_card_name: n.label, col: 4 },
+    })),
+    ...cards.map((c, idx) => ({
+      id: `buy-card-${idx}`,
+      type: 'card',
+      data: { card_name: c.label, col: 4 },
+    })),
+  ];
+
+  return {
+    workspace: { name: 'Buying', title: 'Buying', label: 'Buying', slug: 'buying', module: 'Buying' },
+    contentBlocks,
+    shortcuts: [],
+    cards,
+    charts,
+    quickLists: [],
+    numberCards,
+  };
+}
+
 export async function fetchWorkspacePage(workspaceNameOrSlug) {
   const list = await fetchWorkspaces();
   const targetSlug = slugifyDesk(workspaceNameOrSlug || 'home');
@@ -616,6 +731,10 @@ export async function fetchWorkspacePage(workspaceNameOrSlug) {
 
   if (targetSlug === 'accounting') {
     return buildAccountingWorkspaceFallback();
+  }
+
+  if (targetSlug === 'buying') {
+    return buildBuyingWorkspaceFallback();
   }
 
   return null;
@@ -1084,6 +1203,75 @@ export async function fetchChartFilterSchema(chartDoc, currentFilters) {
           default: [],
         },
         { fieldname: 'show_cumulative', label: 'Show Cumulative Amount', fieldtype: 'Check', default: 0 },
+      ],
+    };
+  }
+
+  if (
+    chartDoc.report_name === 'Purchase Order Analysis' ||
+    chartDoc.chart_name === 'Purchase Order Analysis' ||
+    chartDoc.name === 'Purchase Order Analysis'
+  ) {
+    return {
+      mode: 'report',
+      dividerBefore: '',
+      hasMidSetButton: false,
+      fields: [
+        {
+          fieldname: 'company',
+          label: 'Company',
+          fieldtype: 'Link',
+          options: 'Company',
+          default: ctx.company,
+          reqd: true,
+        },
+        {
+          fieldname: 'from_date',
+          label: 'From Date',
+          fieldtype: 'Date',
+          default: addMonthsIso(ctx.today, -1),
+          reqd: true,
+        },
+        {
+          fieldname: 'to_date',
+          label: 'To Date',
+          fieldtype: 'Date',
+          default: ctx.today,
+          reqd: true,
+        },
+        {
+          fieldname: 'project',
+          label: 'Project',
+          fieldtype: 'Link',
+          options: 'Project',
+          default: '',
+        },
+        {
+          fieldname: 'purchase_order',
+          label: 'Purchase Order',
+          fieldtype: 'Link',
+          options: 'Purchase Order',
+          default: '',
+        },
+        {
+          fieldname: 'status',
+          label: 'Status',
+          fieldtype: 'MultiSelectList',
+          options: 'To Receive and Bill\nTo Bill\nTo Receive\nCompleted\nClosed',
+          default: [],
+        },
+        {
+          fieldname: 'group_by_po',
+          label: 'Group by Purchase Order',
+          fieldtype: 'Check',
+          default: 0,
+        },
+        {
+          fieldname: 'group_by_item',
+          label: 'Group by Item',
+          fieldtype: 'Check',
+          default: 0,
+        },
       ],
     };
   }

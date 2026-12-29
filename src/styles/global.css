@@ -3025,6 +3025,56 @@ textarea {
   font-size: 11.5px;
   color: var(--text-muted);
   margin-top: 2px;
+  text-align: center;
+  max-width: 112px;
+  line-height: 1.2;
+}
+
+.ws-donut-tooltip-card {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 12px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  z-index: 20;
+  transform: translate(-12px, -50%);
+}
+
+.ws-donut-tooltip-card.is-left {
+  transform: translate(calc(-100% + 12px), -50%);
+}
+
+.ws-donut-tt-label {
+  color: var(--text-secondary);
+}
+
+.ws-donut-tt-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+}
+
+.ws-donut-tt-pct {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .ws-donut-tooltip-card,
+  .ws-donut-tooltip-card.is-left {
+    left: 50% !important;
+    top: auto !important;
+    bottom: 6px;
+    transform: translateX(-50%);
+  }
 }
 
 .ws-cartesian-svg {
@@ -3154,6 +3204,7 @@ textarea {
 }
 
 .ws-number-card {
+  position: relative;
   cursor: pointer;
   min-height: 82px;
   display: flex;
@@ -3162,9 +3213,63 @@ textarea {
   gap: 6px;
 }
 
+.ws-number-card.is-menu-open {
+  z-index: 15;
+}
+
 .ws-number-card:hover {
   border-color: #d1d5db;
   background: #fcfcfd;
+}
+
+.ws-number-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ws-number-menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ws-number-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.ws-number-card:hover .ws-number-more-btn,
+.ws-number-card:focus-within .ws-number-more-btn,
+.ws-number-card.is-menu-open .ws-number-more-btn {
+  opacity: 1;
+}
+
+.ws-number-more-btn:hover {
+  background: #eef0f3;
+  color: var(--text-primary);
+}
+
+@media (hover: none), (max-width: 768px) {
+  .ws-number-more-btn {
+    opacity: 0.78;
+  }
+}
+
+.ws-number-dropdown {
+  min-width: 150px;
+  top: calc(100% + 4px);
+  right: 0;
 }
 
 .ws-number-label {
@@ -3175,6 +3280,8 @@ textarea {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  flex: 1;
+  min-width: 0;
 }
 
 .ws-number-value {

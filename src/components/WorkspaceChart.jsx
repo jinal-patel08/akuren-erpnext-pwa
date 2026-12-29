@@ -187,11 +187,35 @@ function hasChartData(data) {
   );
 }
 
+function formatDonutNumber(val) {
+  const num = Number(val || 0);
+  return Number.isInteger(num)
+    ? String(num)
+    : num.toFixed(2).replace(/\.00$/, '');
+}
+
 function DonutSvgChart({ data, chartMeta, lang = 'en' }) {
   const [hovered, setHovered] = useState(null);
+  const [pinned, setPinned] = useState(null);
+  const wrapRef = useRef(null);
   const labels = data?.labels || [];
   const rawValues = data?.datasets?.[0]?.values || [];
   const total = rawValues.reduce((sum, v) => sum + Math.max(0, Number(v || 0)), 0);
+
+  useEffect(() => {
+    if (!pinned) return undefined;
+    const close = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setPinned(null);
+      }
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('touchstart', close);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('touchstart', close);
+    };
+  }, [pinned]);
 
   const size = 200;
   const cx = size / 2;
@@ -204,12 +228,15 @@ function DonutSvgChart({ data, chartMeta, lang = 'en' }) {
     const val = Math.max(0, Number(rawValues[idx] || 0));
     const pct = total > 0 ? (val / total) * 100 : 0;
     const len = total > 0 ? (val / total) * circumference : 0;
+    const midRatio = total > 0 ? (cumulativeOffset + len / 2) / circumference : 0.25;
+    const midAngleDeg = pct >= 99.5 ? 0 : midRatio * 360 - 90;
     const slice = {
       label: lbl,
       value: val,
       pct,
       len,
       offset: cumulativeOffset,
+      midAngleDeg,
       color: chartMeta?.colors?.[idx] || DONUT_PALETTE[idx % DONUT_PALETTE.length],
     };
     cumulativeOffset += len;
@@ -218,9 +245,28 @@ function DonutSvgChart({ data, chartMeta, lang = 'en' }) {
 
   const nonZeroSlices = slices.filter((s) => s.value > 0);
   const visibleLegend = slices.slice(0, 8);
+  const activeLabel = hovered ?? pinned;
+  const activeSlice = activeLabel ? slices.find((x) => x.label === activeLabel) || null : null;
+
+  const tooltipAnchor = (() => {
+    if (!activeSlice) return { left: '50%', top: '12px', side: 'right' };
+    const rad = (activeSlice.midAngleDeg * Math.PI) / 180;
+    const anchorR = 86;
+    const px = 50 + ((anchorR * Math.cos(rad)) / size) * 100;
+    const py = 50 + ((anchorR * Math.sin(rad)) / size) * 100;
+    return {
+      left: `${Math.max(12, Math.min(88, px)).toFixed(1)}%`,
+      top: `${Math.max(14, Math.min(86, py)).toFixed(1)}%`,
+      side: Math.cos(rad) < -0.25 ? 'left' : 'right',
+    };
+  })();
+
+  const toggleSlicePin = (lbl) => {
+    setPinned((prev) => (prev === lbl ? null : lbl));
+  };
 
   return (
-    <div className="ws-donut-wrap">
+    <div ref={wrapRef} className="ws-donut-wrap">
       <div className="ws-donut-stage">
         <svg viewBox={`0 0 ${size} ${size}`} className="ws-donut-svg" aria-label={chartMeta?.title}>
           <circle cx={cx} cy={cy} r={r} fill="none" stroke="#eef2f6" strokeWidth="28" />
@@ -233,30 +279,39 @@ function DonutSvgChart({ data, chartMeta, lang = 'en' }) {
                 r={r}
                 fill="none"
                 stroke={sl.color}
-                strokeWidth={hovered === sl.label ? '32' : '28'}
+                strokeWidth={activeLabel === sl.label ? '32' : '28'}
                 strokeDasharray={`${sl.len} ${circumference}`}
                 strokeDashoffset={-sl.offset}
                 style={{ cursor: 'pointer', transition: 'stroke-width 0.15s ease' }}
                 onMouseEnter={() => setHovered(sl.label)}
                 onMouseLeave={() => setHovered(null)}
+                onClick={() => toggleSlicePin(sl.label)}
               />
             ))}
           </g>
         </svg>
         <div className="ws-donut-center">
           <strong className="ws-donut-total">
-            {Number.isInteger(total) ? total : total.toFixed(2)}
+            {formatDonutNumber(activeSlice ? activeSlice.value : total)}
           </strong>
-          <span className="ws-donut-caption">{translateErpLabel('Total', lang)}</span>
+          <span className="ws-donut-caption">
+            {activeSlice
+              ? `${translateErpLabel(activeSlice.label, lang)} ${Math.round(activeSlice.pct)}%`
+              : translateErpLabel('Total', lang)}
+          </span>
         </div>
 
-        {hovered && (
-          <div className="ws-chart-tooltip">
-            {(() => {
-              const s = slices.find((x) => x.label === hovered);
-              if (!s) return hovered;
-              return `${s.label}: ${formatTooltipValue(s.value, chartMeta)} (${Math.round(s.pct)}%)`;
-            })()}
+        {activeSlice && (
+          <div
+            className={`ws-donut-tooltip-card is-${tooltipAnchor.side}`}
+            style={{ left: tooltipAnchor.left, top: tooltipAnchor.top }}
+          >
+            <span className="ws-legend-dot" style={{ background: activeSlice.color }} />
+            <span className="ws-donut-tt-label">
+              {translateErpLabel(activeSlice.label, lang)}
+            </span>
+            <strong className="ws-donut-tt-val">{formatDonutNumber(activeSlice.value)}</strong>
+            <span className="ws-donut-tt-pct">{Math.round(activeSlice.pct)}%</span>
           </div>
         )}
       </div>
@@ -268,10 +323,11 @@ function DonutSvgChart({ data, chartMeta, lang = 'en' }) {
             className="ws-legend-item"
             onMouseEnter={() => setHovered(sl.label)}
             onMouseLeave={() => setHovered(null)}
+            onClick={() => toggleSlicePin(sl.label)}
           >
             <span className="ws-legend-dot" style={{ background: sl.color }} />
             <span>
-              {sl.label} <strong>{Math.round(sl.pct)}%</strong>
+              {translateErpLabel(sl.label, lang)} <strong>{Math.round(sl.pct)}%</strong>
             </span>
           </span>
         ))}

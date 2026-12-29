@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowDownRight,
@@ -7,6 +7,8 @@ import {
   ChevronRight,
   ChevronUp,
   Filter,
+  MoreHorizontal,
+  Pencil,
   Plus,
   RefreshCw,
   Settings,
@@ -67,6 +69,9 @@ function formatCardValue(info) {
 export function NumberCardTile({ cardName, label, refreshSignal, silentSignal = 0, navigate, lang, t }) {
   const [info, setInfo] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [localRefresh, setLocalRefresh] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuWrapRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -84,7 +89,27 @@ export function NumberCardTile({ cardName, label, refreshSignal, silentSignal = 
     return () => {
       active = false;
     };
-  }, [cardName, label, refreshSignal]);
+  }, [cardName, label, refreshSignal, localRefresh]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onPointerDown = (e) => {
+      if (menuWrapRef.current && !menuWrapRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!silentSignal) return undefined;
@@ -163,8 +188,71 @@ export function NumberCardTile({ cardName, label, refreshSignal, silentSignal = 
   const roundedDiff = hasDiff ? Number(Math.abs(diff).toFixed(1)) : 0;
 
   return (
-    <button type="button" className="ws-card ws-number-card" onClick={handleClick}>
-      <div className="ws-number-label">{title}</div>
+    <div
+      role="button"
+      tabIndex={0}
+      className={`ws-card ws-number-card${menuOpen ? ' is-menu-open' : ''}`}
+      onClick={handleClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
+    >
+      <div className="ws-number-head">
+        <div className="ws-number-label">{title}</div>
+        <div
+          ref={menuWrapRef}
+          className="ws-number-menu-wrap"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="ws-number-more-btn"
+            aria-label={t('workspace.edit')}
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMenuOpen((v) => !v);
+            }}
+          >
+            <MoreHorizontal size={14} />
+          </button>
+
+          {menuOpen && (
+            <div className="ws-dropdown-menu ws-number-dropdown" role="menu">
+              <button
+                type="button"
+                className="ws-dropdown-item"
+                role="menuitem"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setMenuOpen(false);
+                  setLocalRefresh((n) => n + 1);
+                }}
+              >
+                <RefreshCw size={13} />
+                <span>{t('common.refresh')}</span>
+              </button>
+              <button
+                type="button"
+                className="ws-dropdown-item"
+                role="menuitem"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setMenuOpen(false);
+                  navigate(`/doctype/Number%20Card/${encodeURIComponent(info?.doc?.name || cardName)}`);
+                }}
+              >
+                <Pencil size={13} />
+                <span>{t('workspace.edit')}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
       <div
         className="ws-number-value"
         style={info?.color ? { color: info.color } : undefined}
@@ -184,7 +272,7 @@ export function NumberCardTile({ cardName, label, refreshSignal, silentSignal = 
           </span>
         </div>
       )}
-    </button>
+    </div>
   );
 }
 

@@ -2487,7 +2487,31 @@ const ERP_TERM_TRANSLATIONS = {
   'Result Key': { gu: 'પરિણામ કી', hi: 'परिणाम कुंजी' },
   'Key': { gu: 'કી', hi: 'कुंजी' },
   'Currency Exchange Settings Details': { gu: 'ચલણ વિનિમય સેટિંગ્સ વિગતો', hi: 'मुद्रा विनिमय सेटिंग्स विवरण' },
-  'Currency Exchange Settings Result': { gu: 'ચલણ વિનિમય સેટિંગ્સ પરિણામ', hi: 'मुद्रा विनिमय सेटिंग्स परिणाम' }
+  'Currency Exchange Settings Result': { gu: 'ચલણ વિનિમય સેટિંગ્સ પરિણામ', hi: 'मुद्रा विनिमय सेटिंग्स परिणाम' },
+  'Amount to Bill': { gu: 'બિલ કરવાની રકમ', hi: 'बिल की जाने वाली राशि' },
+  'Billed Amount': { gu: 'બિલ થયેલ રકમ', hi: 'बिल की गई राशि' },
+  'Total': { gu: 'કુલ', hi: 'कुल' },
+  'Purchase Reports': { gu: 'ખરીદ અહેવાલો', hi: 'खरीद रिपोर्ट्स' },
+  'Requested Items to Order and Receive': { gu: 'ઓર્ડર અને પ્રાપ્ત કરવાની વિનંતી કરેલી વસ્તુઓ', hi: 'ऑर्डर और प्राप्त करने के लिए अनुरोधित वस्तुएं' },
+  'Items To Be Requested': { gu: 'વિનંતી કરવાની બાકી વસ્તુઓ', hi: 'अनुरोध की जाने वाली वस्तुएं' },
+  'Received Items To Be Billed': { gu: 'મળેલી વસ્તુઓ જેનું બિલ બાકી છે', hi: 'प्राप्त वस्तुएं जिनका बिल बाकी है' },
+  'Billed Items To Be Received': { gu: 'બિલ થયેલી વસ્તુઓ જે મળવાની બાકી છે', hi: 'बिल की गई वस्तुएं जो प्राप्त होनी हैं' },
+  'Supplier Addresses And Contacts': { gu: 'સપ્લાયર સરનામાં અને સંપર્કો', hi: 'आपूर्तिकर्ता पते और संपर्क' },
+  'Subcontract Order Summary': { gu: 'સબકોન્ટ્રાક્ટ ઓર્ડર સારાંશ', hi: 'सबकॉन्ट्रैक्ट ऑर्डर सारांश' },
+  'Materials To Be Transferred': { gu: 'ટ્રાન્સફર કરવાની સામગ્રી', hi: 'स्थानांतरित की जाने वाली सामग्री' },
+  'Items To Be Received': { gu: 'મળવાની બાકી વસ્તુઓ', hi: 'प्राप्त होने वाली वस्तुएं' },
+  'Setup': { gu: 'સેટઅપ', hi: 'सेटअप' },
+  'Supplier Scorecard Criteria': { gu: 'સપ્લાયર સ્કોરકાર્ડ માપદંડ', hi: 'आपूर्तिकर्ता स्कोरकार्ड मानदंड' },
+  'Supplier Scorecard Variable': { gu: 'સપ્લાયર સ્કોરકાર્ડ ચલ', hi: 'आपूर्तिकर्ता स्कोरकार्ड चर' },
+  'Supplier Scorecard Standing': { gu: 'સપ્લાયર સ્કોરકાર્ડ સ્થિતિ', hi: 'आपूर्तिकर्ता स्कोरकार्ड स्थिति' },
+  'Company': { gu: 'કંપની', hi: 'कंपनी' },
+  'Project': { gu: 'પ્રોજેક્ટ', hi: 'प्रोजेक्ट' },
+  'Group by Purchase Order': { gu: 'પર્ચેઝ ઓર્ડર મુજબ જૂથબદ્ધ કરો', hi: 'परचेज़ ऑर्डर के अनुसार समूहित करें' },
+  'Group by Item': { gu: 'વસ્તુ મુજબ જૂથબદ્ધ કરો', hi: 'आइटम के अनुसार समूहित करें' },
+  'To Receive and Bill': { gu: 'પ્રાપ્ત અને બિલ કરવા બાકી', hi: 'प्राप्त और बिल करने हेतु शेष' },
+  'To Bill': { gu: 'બિલ કરવા બાકી', hi: 'बिल करने हेतु शेष' },
+  'To Receive': { gu: 'પ્રાપ્ત કરવા બાકી', hi: 'प्राप्त करने हेतु शेष' },
+  'Closed': { gu: 'બંધ', hi: 'बंद' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

@@ -1553,6 +1553,21 @@
   "materialRequestModule": {
     "pulledItems": "{name} માંથી {count} વસ્તુઓ ઉમેરાઈ"
   },
+  "rfqModule": {
+    "emptyTitle": "કોઈ રિક્વેસ્ટ ફોર ક્વોટેશન બનાવેલ નથી",
+    "emptySubtitle": "તમને જરૂરી વસ્તુઓના ભાવ સપ્લાયર્સ પાસેથી મંગાવો.",
+    "supplierAdded": "સપ્લાયર {name} ઉમેરવામાં આવ્યા",
+    "emailHelpIntro": "તમારા Email Template માં તમે નીચેના ખાસ વેરિએબલ્સ વાપરી શકો છો:",
+    "varUpdatePassword": "એક લિંક જ્યાં તમારો સપ્લાયર તમારા પોર્ટલમાં લૉગ ઇન કરવા માટે નવો પાસવર્ડ સેટ કરી શકે છે.",
+    "varPortalLink": "તમારા સપ્લાયર પોર્ટલમાં આ RFQ ની લિંક.",
+    "varSupplierName": "તમારા સપ્લાયરની કંપનીનું નામ.",
+    "varContactName": "તમારા સપ્લાયરની સંપર્ક વ્યક્તિ.",
+    "varUserFullname": "તમારું પૂરું નામ.",
+    "emailHelpOutroPrefix": "આ ઉપરાંત, તમે આ RFQ ની બધી કિંમતો વાપરી શકો છો, જેમ કે",
+    "emailHelpOutroOr": "અથવા",
+    "sendAttachedFilesHelp": "જો સક્ષમ હશે, તો આ દસ્તાવેજ સાથે જોડાયેલી બધી ફાઇલો દરેક ઇમેઇલ સાથે જોડાશે",
+    "sendDocumentPrintHelp": "જો સક્ષમ હશે, તો આ દસ્તાવેજની પ્રિન્ટ દરેક ઇમેઇલ સાથે જોડાશે"
+  },
   "costCenterModule": {
     "treeRebuilt": "કોસ્ટ સેન્ટર ટ્રી ફરીથી બનાવવામાં આવ્યું.",
     "newCostCenterTitle": "નવું કોસ્ટ સેન્ટર",

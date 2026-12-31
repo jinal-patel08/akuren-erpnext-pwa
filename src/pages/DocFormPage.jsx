@@ -1165,6 +1165,8 @@ function DocFormPageInner({ isSingleMode = false }) {
   const [selectedGridRows, setSelectedGridRows] = useState({});
   const [customGridCols, setCustomGridCols] = useState({});
   const [getItemsOpen, setGetItemsOpen] = useState(false);
+  const [rfqToolsOpen, setRfqToolsOpen] = useState(false);
+  const [rfqPreviewOpen, setRfqPreviewOpen] = useState(false);
   const [quickJeOpen, setQuickJeOpen] = useState(false);
   const [expandedCodeFields, setExpandedCodeFields] = useState({});
   const [revealedPasswords, setRevealedPasswords] = useState({});
@@ -1331,7 +1333,7 @@ function DocFormPageInner({ isSingleMode = false }) {
             initial.from_currency = initial.from_currency || compCurr;
             initial.to_currency = initial.to_currency || compCurr;
           }
-          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Budget', 'Cost Center Allocation', 'Material Request'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
+          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Budget', 'Cost Center Allocation', 'Material Request', 'Request for Quotation'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
             initial.company = defaultCompanyRef.current;
           }
         }
@@ -2030,6 +2032,20 @@ function DocFormPageInner({ isSingleMode = false }) {
       blankRow.warehouse = doc.set_warehouse || '';
       blankRow.uom = '';
     }
+    if (doctype === 'Request for Quotation') {
+      if (tableField.fieldname === 'suppliers') {
+        blankRow.supplier = '';
+        blankRow.contact = '';
+        blankRow.email_id = '';
+        blankRow.send_email = 1;
+      } else if (tableField.fieldname === 'items') {
+        blankRow.item_code = '';
+        blankRow.schedule_date = doc.schedule_date || getTodayIso();
+        blankRow.qty = 0;
+        blankRow.uom = '';
+        blankRow.warehouse = '';
+      }
+    }
     setDoc((prev) => withSalesDocTotals(prev, tableField.fieldname, [...existing, blankRow]));
   };
 
@@ -2059,6 +2075,13 @@ function DocFormPageInner({ isSingleMode = false }) {
                 schedule_date: r.schedule_date || prev.schedule_date || getTodayIso(),
                 warehouse: r.warehouse || prev.set_warehouse || '',
                 uom: r.uom || r.stock_uom || 'Nos',
+              }
+            : doctype === 'Request for Quotation' && tableField.fieldname === 'items'
+            ? {
+                qty: r.qty !== undefined ? Number(r.qty) || 0 : 1,
+                schedule_date: r.schedule_date || prev.schedule_date || getTodayIso(),
+                uom: r.uom || r.stock_uom || 'Nos',
+                warehouse: r.warehouse || '',
               }
             : {}),
         };
@@ -2657,6 +2680,71 @@ function DocFormPageInner({ isSingleMode = false }) {
       setError(err?.message || t('common.loadError'));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handlePullRfqItems = async (sourceDoctype, sourceName) => {
+    if (!sourceName) return;
+    setError('');
+    setSaving(true);
+    try {
+      const src = await getDoc(sourceDoctype, sourceName);
+      const rawItems = Array.isArray(src?.items) ? src.items : [];
+      const mapped = rawItems.map((it) => ({
+        doctype: 'Request for Quotation Item',
+        item_code: it.item_code || '',
+        item_name: it.item_name || '',
+        description: it.description || '',
+        qty: Number(it.qty) || 1,
+        uom: it.uom || it.stock_uom || 'Nos',
+        warehouse: it.warehouse || '',
+        schedule_date: doc.schedule_date || it.schedule_date || getTodayIso(),
+        ...(sourceDoctype === 'Material Request'
+          ? { material_request: src.name, material_request_item: it.name }
+          : {}),
+      }));
+      setDoc((prev) => {
+        const existing = Array.isArray(prev.items)
+          ? prev.items.filter((r) => String(r.item_code || '').trim())
+          : [];
+        return { ...prev, items: [...existing, ...mapped] };
+      });
+      setSuccess(t('materialRequestModule.pulledItems', { name: sourceName, count: mapped.length }));
+    } catch (err) {
+      setError(err?.message || t('common.loadError'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAppendRfqSupplier = async (supplierName) => {
+    if (!supplierName) return;
+    setError('');
+    try {
+      const sup = await getDoc('Supplier', supplierName).catch(() => null);
+      setDoc((prev) => {
+        const existing = Array.isArray(prev.suppliers)
+          ? prev.suppliers.filter((r) => String(r.supplier || '').trim())
+          : [];
+        if (existing.some((r) => r.supplier === supplierName)) return prev;
+        return {
+          ...prev,
+          suppliers: [
+            ...existing,
+            {
+              doctype: 'Request for Quotation Supplier',
+              supplier: supplierName,
+              supplier_name: sup?.supplier_name || supplierName,
+              contact: sup?.supplier_primary_contact || '',
+              email_id: sup?.email_id || '',
+              send_email: 1,
+            },
+          ],
+        };
+      });
+      setSuccess(t('rfqModule.supplierAdded', { name: supplierName }));
+    } catch (err) {
+      setError(err?.message || t('common.loadError'));
     }
   };
 
@@ -3748,20 +3836,71 @@ function DocFormPageInner({ isSingleMode = false }) {
                 </button>
               )}
 
-              {['Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Material Request'].includes(doctype) && !isSubmitted && !isCancelled && (
+              {['Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Material Request', 'Request for Quotation'].includes(doctype) && !isSubmitted && !isCancelled && (
                 <div style={{ position: 'relative' }}>
                   <button
                     type="button"
                     className="btn btn-outline btn-sm"
                     disabled={saving}
-                    onClick={() => setGetItemsOpen((v) => !v)}
+                    onClick={() => {
+                      setRfqToolsOpen(false);
+                      setGetItemsOpen((v) => !v);
+                    }}
                   >
                     <span>{t('salesOrder.getItemsFrom')}</span>
                     <ChevronDown size={14} />
                   </button>
                   {getItemsOpen && (
                     <div className="dlv-popover" style={{ minWidth: 165, right: 0, left: 'auto' }}>
-                      {doctype === 'Material Request' ? (
+                      {doctype === 'Request for Quotation' ? (
+                        <>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setGetItemsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'Material Request',
+                                label: translateErpLabel('Material Request', i18n.language),
+                                onPick: (pickedMr) => handlePullRfqItems('Material Request', pickedMr),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Material Request', i18n.language)}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setGetItemsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'Opportunity',
+                                label: translateErpLabel('Opportunity', i18n.language),
+                                onPick: (pickedOpp) => handlePullRfqItems('Opportunity', pickedOpp),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Opportunity', i18n.language)}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setGetItemsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'Supplier',
+                                label: translateErpLabel('Possible Supplier', i18n.language),
+                                onPick: (pickedSup) => handleAppendRfqSupplier(pickedSup),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Possible Supplier', i18n.language)}</span>
+                          </button>
+                        </>
+                      ) : doctype === 'Material Request' ? (
                         <>
                           <button
                             type="button"
@@ -3956,6 +4095,57 @@ function DocFormPageInner({ isSingleMode = false }) {
                           </button>
                         </>
                       )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {doctype === 'Request for Quotation' && !isSubmitted && !isCancelled && (
+                <div style={{ position: 'relative' }}>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    disabled={saving}
+                    onClick={() => {
+                      setGetItemsOpen(false);
+                      setRfqToolsOpen((v) => !v);
+                    }}
+                  >
+                    <span>{translateErpLabel('Tools', i18n.language)}</span>
+                    <ChevronDown size={14} />
+                  </button>
+                  {rfqToolsOpen && (
+                    <div className="dlv-popover" style={{ minWidth: 195, right: 0, left: 'auto' }}>
+                      <button
+                        type="button"
+                        className="dlv-menu-row"
+                        onClick={() => {
+                          setRfqToolsOpen(false);
+                          setLinkModal({
+                            open: true,
+                            targetDoctype: 'Material Request',
+                            label: translateErpLabel('Link to Material Requests', i18n.language),
+                            onPick: (pickedMr) => handlePullRfqItems('Material Request', pickedMr),
+                          });
+                        }}
+                      >
+                        <span>{translateErpLabel('Link to Material Requests', i18n.language)}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="dlv-menu-row"
+                        onClick={() => {
+                          setRfqToolsOpen(false);
+                          setLinkModal({
+                            open: true,
+                            targetDoctype: 'Supplier',
+                            label: translateErpLabel('Get Suppliers', i18n.language),
+                            onPick: (pickedSup) => handleAppendRfqSupplier(pickedSup),
+                          });
+                        }}
+                      >
+                        <span>{translateErpLabel('Get Suppliers', i18n.language)}</span>
+                      </button>
                     </div>
                   )}
                 </div>
@@ -4926,6 +5116,48 @@ function DocFormPageInner({ isSingleMode = false }) {
                   </div>
                 );
               }
+              if (field.isRfqEmailHelp) {
+                return (
+                  <div key={field.fieldname} className="rfq-email-help">
+                    <p>{t('rfqModule.emailHelpIntro')}</p>
+                    <ul>
+                      <li>
+                        <code>{'{{ update_password_link }}'}</code>: {t('rfqModule.varUpdatePassword')}
+                      </li>
+                      <li>
+                        <code>{'{{ portal_link }}'}</code>: {t('rfqModule.varPortalLink')}
+                      </li>
+                      <li>
+                        <code>{'{{ supplier_name }}'}</code>: {t('rfqModule.varSupplierName')}
+                      </li>
+                      <li>
+                        <code>{'{{ contact.salutation }} {{ contact.last_name }}'}</code>: {t('rfqModule.varContactName')}
+                      </li>
+                      <li>
+                        <code>{'{{ user_fullname }}'}</code>: {t('rfqModule.varUserFullname')}
+                      </li>
+                    </ul>
+                    <p>
+                      {t('rfqModule.emailHelpOutroPrefix')}{' '}
+                      <code>{'{{ message_for_supplier }}'}</code> {t('rfqModule.emailHelpOutroOr')}{' '}
+                      <code>{'{{ terms }}'}</code>.
+                    </p>
+                  </div>
+                );
+              }
+              if (field.isRfqPreviewBtn) {
+                return (
+                  <div key={field.fieldname}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setRfqPreviewOpen(true)}
+                    >
+                      {translateErpLabel(field.label || 'Preview Email', i18n.language)}
+                    </button>
+                  </div>
+                );
+              }
               if (field.fieldtype === 'Table') {
                 return renderTableField(field, disabled);
               }
@@ -5618,6 +5850,48 @@ Details
                   </div>
                 );
               }
+              if (field.isRfqEmailHelp) {
+                return (
+                  <div key={field.fieldname} className="rfq-email-help">
+                    <p>{t('rfqModule.emailHelpIntro')}</p>
+                    <ul>
+                      <li>
+                        <code>{'{{ update_password_link }}'}</code>: {t('rfqModule.varUpdatePassword')}
+                      </li>
+                      <li>
+                        <code>{'{{ portal_link }}'}</code>: {t('rfqModule.varPortalLink')}
+                      </li>
+                      <li>
+                        <code>{'{{ supplier_name }}'}</code>: {t('rfqModule.varSupplierName')}
+                      </li>
+                      <li>
+                        <code>{'{{ contact.salutation }} {{ contact.last_name }}'}</code>: {t('rfqModule.varContactName')}
+                      </li>
+                      <li>
+                        <code>{'{{ user_fullname }}'}</code>: {t('rfqModule.varUserFullname')}
+                      </li>
+                    </ul>
+                    <p>
+                      {t('rfqModule.emailHelpOutroPrefix')}{' '}
+                      <code>{'{{ message_for_supplier }}'}</code> {t('rfqModule.emailHelpOutroOr')}{' '}
+                      <code>{'{{ terms }}'}</code>.
+                    </p>
+                  </div>
+                );
+              }
+              if (field.isRfqPreviewBtn) {
+                return (
+                  <div key={field.fieldname}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setRfqPreviewOpen(true)}
+                    >
+                      {translateErpLabel(field.label || 'Preview Email', i18n.language)}
+                    </button>
+                  </div>
+                );
+              }
               if (field.fieldtype === 'Table') {
                         return renderTableField(field, disabled);
                       }
@@ -6070,6 +6344,65 @@ Details
           </div>
         );
       })()}
+
+      {rfqPreviewOpen && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setRfqPreviewOpen(false)}
+        >
+          <div
+            className="erp-card modal-card"
+            style={{ maxWidth: 560, width: '94vw', padding: 0, overflow: 'hidden' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className="row-between"
+              style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-color)' }}
+            >
+              <strong style={{ fontSize: 14 }}>
+                {translateErpLabel('Preview Email', i18n.language)}
+              </strong>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setRfqPreviewOpen(false)}
+                aria-label={t('common.close')}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div style={{ padding: 16 }} className="stack-sm">
+              <div style={{ fontSize: 13 }}>
+                <strong>{translateErpLabel('Subject', i18n.language)}:</strong>{' '}
+                <span>{doc.subject || 'Request for Quotation'}</span>
+              </div>
+              {doc.email_template && (
+                <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+                  {translateErpLabel('Email Template', i18n.language)}: {doc.email_template}
+                </div>
+              )}
+              <div
+                style={{
+                  border: '1px solid var(--border-color)',
+                  borderRadius: 8,
+                  padding: 12,
+                  background: 'var(--bg-subtle)',
+                  fontSize: 13,
+                  lineHeight: 1.5,
+                  whiteSpace: 'pre-wrap',
+                }}
+              >
+                {String(
+                  doc.message_for_supplier ||
+                    'Please supply the specified items at the best possible rates'
+                ).replace(/<[^>]+>/g, '')}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {bankClearanceMsg && (
         <div

@@ -10856,3 +10856,31 @@ textarea {
 .ces-help-box p {
   margin: 0 0 12px;
 }
+
+.rfq-email-help {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.rfq-email-help p {
+  margin: 0 0 8px;
+}
+
+.rfq-email-help ul {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+
+.rfq-email-help li {
+  margin-bottom: 4px;
+}
+
+.rfq-email-help code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: #be123c;
+  background: #fff1f2;
+  padding: 1px 4px;
+  border-radius: 4px;
+}

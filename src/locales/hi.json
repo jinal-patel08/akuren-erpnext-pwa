@@ -1553,6 +1553,21 @@
   "materialRequestModule": {
     "pulledItems": "{name} से {count} आइटम जोड़े गए"
   },
+  "rfqModule": {
+    "emptyTitle": "कोई कोटेशन अनुरोध नहीं बनाया गया",
+    "emptySubtitle": "अपनी आवश्यक वस्तुओं की कीमतें आपूर्तिकर्ताओं से मांगें।",
+    "supplierAdded": "आपूर्तिकर्ता {name} जोड़ा गया",
+    "emailHelpIntro": "अपने Email Template में आप निम्नलिखित विशेष वेरिएबल उपयोग कर सकते हैं:",
+    "varUpdatePassword": "एक लिंक जहाँ आपका आपूर्तिकर्ता आपके पोर्टल में लॉग इन करने के लिए नया पासवर्ड सेट कर सकता है।",
+    "varPortalLink": "आपके आपूर्तिकर्ता पोर्टल में इस RFQ का लिंक।",
+    "varSupplierName": "आपके आपूर्तिकर्ता की कंपनी का नाम।",
+    "varContactName": "आपके आपूर्तिकर्ता का संपर्क व्यक्ति।",
+    "varUserFullname": "आपका पूरा नाम।",
+    "emailHelpOutroPrefix": "इनके अलावा, आप इस RFQ के सभी मान एक्सेस कर सकते हैं, जैसे",
+    "emailHelpOutroOr": "या",
+    "sendAttachedFilesHelp": "यदि सक्षम है, तो इस दस्तावेज़ से जुड़ी सभी फ़ाइलें प्रत्येक ईमेल में संलग्न की जाएंगी",
+    "sendDocumentPrintHelp": "यदि सक्षम है, तो इस दस्तावेज़ का प्रिंट प्रत्येक ईमेल में संलग्न किया जाएगा"
+  },
   "costCenterModule": {
     "treeRebuilt": "कॉस्ट सेंटर ट्री फिर से बनाया गया।",
     "newCostCenterTitle": "नया कॉस्ट सेंटर",

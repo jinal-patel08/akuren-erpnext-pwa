@@ -2586,7 +2586,26 @@ const ERP_TERM_TRANSLATIONS = {
   'Printing Details': { gu: 'પ્રિન્ટિંગ વિગતો', hi: 'प्रिंटिंग विवरण' },
   'Get Items From': { gu: 'આમાંથી વસ્તુઓ મેળવો', hi: 'इनसे आइटम प्राप्त करें' },
   'Bill of Materials': { gu: 'બિલ ઓફ મટીરીયલ્સ (BOM)', hi: 'बिल ऑफ़ मटेरियल्स (BOM)' },
-  'Customer': { gu: 'ગ્રાહક', hi: 'ग्राहक' }
+  'Customer': { gu: 'ગ્રાહક', hi: 'ग्राहक' },
+  'Required Date': { gu: 'જરૂરી તારીખ', hi: 'आवश्यक तिथि' },
+  'Suppliers': { gu: 'સપ્લાયર્સ', hi: 'आपूर्तिकर्ता' },
+  'Send Email': { gu: 'ઇમેઇલ મોકલો', hi: 'ईमेल भेजें' },
+  'Email Details': { gu: 'ઇમેઇલ વિગતો', hi: 'ईमेल विवरण' },
+  'Preview Email': { gu: 'ઇમેઇલ પૂર્વાવલોકન', hi: 'ईमेल पूर्वावलोकन' },
+  'Send Attached Files': { gu: 'જોડેલી ફાઇલો મોકલો', hi: 'संलग्न फ़ाइलें भेजें' },
+  'Send Document Print': { gu: 'દસ્તાવેજ પ્રિન્ટ મોકલો', hi: 'दस्तावेज़ प्रिंट भेजें' },
+  'Message for Supplier': { gu: 'સપ્લાયર માટે સંદેશ', hi: 'आपूर्तिकर्ता के लिए संदेश' },
+  'Terms and Conditions': { gu: 'નિયમો અને શરતો', hi: 'नियम और शर्तें' },
+  'Incoterm': { gu: 'ઇન્કોટર્મ', hi: 'इंकोटर्म' },
+  'Address & Contact': { gu: 'સરનામું અને સંપર્ક', hi: 'पता और संपर्क' },
+  'Company Shipping Address': { gu: 'કંપની શિપિંગ સરનામું', hi: 'कंपनी शिपिंग पता' },
+  'Opportunity': { gu: 'તક (Opportunity)', hi: 'अवसर (Opportunity)' },
+  'Possible Supplier': { gu: 'સંભવિત સપ્લાયર', hi: 'संभावित आपूर्तिकर्ता' },
+  'Tools': { gu: 'ટૂલ્સ', hi: 'उपकरण' },
+  'Link to Material Requests': { gu: 'મટીરીયલ રિકવેસ્ટ સાથે લિંક કરો', hi: 'सामग्री अनुरोधों से जोड़ें' },
+  'Get Suppliers': { gu: 'સપ્લાયર્સ મેળવો', hi: 'आपूर्तिकर्ता प्राप्त करें' },
+  'Has Unit Price Items': { gu: 'યુનિટ પ્રાઇસ આઇટમ્સ છે', hi: 'यूनिट मूल्य आइटम हैं' },
+  'Billing Address Details': { gu: 'બિલિંગ સરનામાની વિગતો', hi: 'बिलिंग पता विवरण' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

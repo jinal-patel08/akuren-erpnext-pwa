@@ -292,6 +292,15 @@ export default function ListFilterBar({
         if (f.fieldname === 'tc_name') return { ...f, label: 'Terms' };
         if (f.fieldname === 'terms') return { ...f, label: 'Terms and Conditions Content' };
       }
+      if (doctype === 'Request for Quotation') {
+        if (f.fieldname === 'transaction_date') return { ...f, label: 'Date' };
+        if (f.fieldname === 'schedule_date') return { ...f, label: 'Required Date' };
+        if (f.fieldname === 'billing_address') return { ...f, label: 'Company Billing Address' };
+        if (f.fieldname === 'shipping_address') return { ...f, label: 'Company Shipping Address' };
+        if (f.fieldname === 'billing_address_display') return { ...f, label: 'Billing Address Details' };
+        if (f.fieldname === 'tc_name') return { ...f, label: 'Terms' };
+        if (f.fieldname === 'terms') return { ...f, label: 'Terms and Conditions' };
+      }
       return f;
     },
     [doctype]
@@ -673,6 +682,25 @@ export default function ListFilterBar({
         if (fallback.fieldname === 'name') return fallback;
         const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
+      });
+    }
+    if (doctype === 'Request for Quotation') {
+      const rfqOrder = [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+        { fieldname: 'supplier', label: 'Supplier', fieldtype: 'Link', options: 'Supplier' },
+        { fieldname: 'transaction_date', label: 'Date', fieldtype: 'Date', isFrappeDatePicker: true },
+        {
+          fieldname: 'status',
+          label: 'Status',
+          fieldtype: 'Select',
+          options: '\nDraft\nSubmitted\nCancelled',
+        },
+      ];
+      return rfqOrder.map((fallback) => {
+        if (fallback.fieldname === 'name' || fallback.isFrappeDatePicker) return fallback;
+        const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
+        return fromMeta ? { ...fromMeta, ...fallback } : fallback;
       });
     }
     if (doctype === 'Material Request') {
@@ -1667,6 +1695,21 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Request for Quotation') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'company', label: translateErpLabel('Company', i18n.language), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'naming_series', label: translateErpLabel('Series', i18n.language), translated: true },
+        { fieldname: 'supplier', label: translateErpLabel('Supplier', i18n.language), translated: true },
+        { fieldname: 'transaction_date', label: translateErpLabel('Date', i18n.language), translated: true },
+        { fieldname: 'schedule_date', label: translateErpLabel('Required Date', i18n.language), translated: true },
+        { fieldname: 'status', label: translateErpLabel('Status', i18n.language), translated: true },
+        { fieldname: 'subject', label: translateErpLabel('Subject', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Material Request') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

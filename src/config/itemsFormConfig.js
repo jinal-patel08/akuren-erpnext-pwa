@@ -53,6 +53,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Currency Exchange Settings',
   'Supplier',
   'Material Request',
+  'Request for Quotation',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -513,6 +514,37 @@ export function getItemsModuleDefaults(doctype, todayIso) {
     return {
       total_holidays: 0,
       holidays: [],
+    };
+  }
+  if (doctype === 'Request for Quotation') {
+    return {
+      naming_series: 'PUR-RFQ-.YYYY.-',
+      transaction_date: todayIso || '',
+      status: 'Draft',
+      send_attached_files: 1,
+      send_document_print: 0,
+      subject: 'Request for Quotation',
+      message_for_supplier: 'Please supply the specified items at the best possible rates',
+      letter_head: 'Company Letterhead',
+      suppliers: [
+        {
+          doctype: 'Request for Quotation Supplier',
+          supplier: '',
+          contact: '',
+          email_id: '',
+          send_email: 1,
+        },
+      ],
+      items: [
+        {
+          doctype: 'Request for Quotation Item',
+          item_code: '',
+          schedule_date: todayIso || '',
+          qty: 0,
+          uom: '',
+          warehouse: '',
+        },
+      ],
     };
   }
   if (doctype === 'Material Request') {
@@ -6016,6 +6048,228 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
             right: [
               { fieldname: 'percent_ordered', label: '% Ordered', fieldtype: 'Percent', read_only: 1 },
               { fieldname: 'per_received', label: '% Received', fieldtype: 'Percent', read_only: 1 },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Request for Quotation') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'naming_series',
+                label: 'Series',
+                fieldtype: 'Select',
+                options: 'PUR-RFQ-.YYYY.-',
+                reqd: 1,
+              },
+            ],
+            right: [
+              {
+                fieldname: 'transaction_date',
+                label: 'Date',
+                fieldtype: 'Date',
+                reqd: 1,
+              },
+              {
+                fieldname: 'schedule_date',
+                label: 'Required Date',
+                fieldtype: 'Date',
+              },
+              {
+                fieldname: 'status',
+                label: 'Status',
+                fieldtype: 'Select',
+                options: 'Draft\nSubmitted\nCancelled',
+                reqd: 1,
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Suppliers',
+            full: [
+              {
+                fieldname: 'suppliers',
+                label: 'Suppliers',
+                fieldtype: 'Table',
+                options: 'Request for Quotation Supplier',
+                isGridTable: true,
+                reqd: 1,
+                gridColumns: [
+                  { fieldname: 'supplier', label: 'Supplier', fieldtype: 'Link', options: 'Supplier', reqd: 1 },
+                  { fieldname: 'contact', label: 'Contact', fieldtype: 'Link', options: 'Contact' },
+                  { fieldname: 'email_id', label: 'Email ID', fieldtype: 'Data' },
+                  { fieldname: 'send_email', label: 'Send Email', fieldtype: 'Check' },
+                ],
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Items',
+            full: [
+              {
+                fieldname: 'items',
+                label: 'Items',
+                fieldtype: 'Table',
+                options: 'Request for Quotation Item',
+                isGridTable: true,
+                hasMultiple: true,
+                reqd: 1,
+                gridColumns: [
+                  { fieldname: 'item_code', label: 'Item Code', fieldtype: 'Link', options: 'Item', reqd: 1 },
+                  { fieldname: 'schedule_date', label: 'Required Date', fieldtype: 'Date', reqd: 1 },
+                  { fieldname: 'qty', label: 'Quantity', fieldtype: 'Float', reqd: 1 },
+                  { fieldname: 'uom', label: 'UOM', fieldtype: 'Link', options: 'UOM', reqd: 1 },
+                  { fieldname: 'warehouse', label: 'Warehouse', fieldtype: 'Link', options: 'Warehouse' },
+                ],
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Email Details',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'email_template',
+                label: 'Email Template',
+                fieldtype: 'Link',
+                options: 'Email Template',
+              },
+              {
+                fieldname: 'preview_email_btn',
+                label: 'Preview Email',
+                fieldtype: 'Button',
+                isRfqPreviewBtn: true,
+                preserveFieldname: true,
+              },
+            ],
+            right: [
+              {
+                fieldname: 'rfq_email_help_html',
+                label: '',
+                fieldtype: 'HTML',
+                isRfqEmailHelp: true,
+                preserveFieldname: true,
+              },
+              {
+                fieldname: 'send_attached_files',
+                label: 'Send Attached Files',
+                fieldtype: 'Check',
+                helperKey: 'rfqModule.sendAttachedFilesHelp',
+              },
+              {
+                fieldname: 'send_document_print',
+                label: 'Send Document Print',
+                fieldtype: 'Check',
+                helperKey: 'rfqModule.sendDocumentPrintHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            full: [
+              {
+                fieldname: 'subject',
+                label: 'Subject',
+                fieldtype: 'Data',
+                reqd: 1,
+              },
+              {
+                fieldname: 'message_for_supplier',
+                label: 'Message for Supplier',
+                fieldtype: 'Text Editor',
+                reqd: 1,
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Terms and Conditions',
+            collapsible: true,
+            full: [
+              {
+                fieldname: 'incoterm',
+                label: 'Incoterm',
+                fieldtype: 'Link',
+                options: 'Incoterm',
+              },
+              {
+                fieldname: 'tc_name',
+                label: 'Terms',
+                fieldtype: 'Link',
+                options: 'Terms and Conditions',
+              },
+              {
+                fieldname: 'terms',
+                label: 'Terms and Conditions',
+                fieldtype: 'Text Editor',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Printing Settings',
+            collapsible: true,
+            full: [
+              {
+                fieldname: 'select_print_heading',
+                label: 'Print Heading',
+                fieldtype: 'Link',
+                options: 'Print Heading',
+              },
+              {
+                fieldname: 'letter_head',
+                label: 'Letter Head',
+                fieldtype: 'Link',
+                options: 'Letter Head',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'More Information',
+            collapsible: true,
+            full: [
+              {
+                fieldname: 'title',
+                label: 'Title',
+                fieldtype: 'Data',
+              },
+              {
+                fieldname: 'company',
+                label: 'Company',
+                fieldtype: 'Link',
+                options: 'Company',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Address & Contact',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'billing_address',
+                label: 'Company Billing Address',
+                fieldtype: 'Link',
+                options: 'Address',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'shipping_address',
+                label: 'Company Shipping Address',
+                fieldtype: 'Link',
+                options: 'Address',
+              },
             ],
           }, metaFields),
         ],

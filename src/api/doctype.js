@@ -97,6 +97,17 @@ export function pickListFields(meta) {
     mrPreferred.forEach((fn) => {
       if (metaFieldMap.has(fn)) fields.add(fn);
     });
+  } else if (meta?.name === 'Request for Quotation') {
+    const rfqPreferred = [
+      'status',
+      'company',
+      'transaction_date',
+      'schedule_date',
+      'docstatus',
+    ];
+    rfqPreferred.forEach((fn) => {
+      if (metaFieldMap.has(fn)) fields.add(fn);
+    });
   } else if (meta?.name === 'Item') {
     const itemPreferred = [
       'item_name',

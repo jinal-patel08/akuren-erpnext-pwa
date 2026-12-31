@@ -1553,6 +1553,21 @@
   "materialRequestModule": {
     "pulledItems": "Added {count} items from {name}"
   },
+  "rfqModule": {
+    "emptyTitle": "No Request for Quotation created",
+    "emptySubtitle": "Ask suppliers for prices on the items you need.",
+    "supplierAdded": "Added supplier {name}",
+    "emailHelpIntro": "In your Email Template, you can use the following special variables:",
+    "varUpdatePassword": "A link where your supplier can set a new password to log into your portal.",
+    "varPortalLink": "A link to this RFQ in your supplier portal.",
+    "varSupplierName": "The company name of your supplier.",
+    "varContactName": "The contact person of your supplier.",
+    "varUserFullname": "Your full name.",
+    "emailHelpOutroPrefix": "Apart from these, you can access all values in this RFQ, like",
+    "emailHelpOutroOr": "or",
+    "sendAttachedFilesHelp": "If enabled, all files attached to this document will be attached to each email",
+    "sendDocumentPrintHelp": "If enabled, a print of this document will be attached to each email"
+  },
   "costCenterModule": {
     "treeRebuilt": "Cost Center tree rebuilt.",
     "newCostCenterTitle": "New Cost Center",

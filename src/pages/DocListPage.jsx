@@ -39,7 +39,7 @@ import {
 import AppShell from '../components/AppShell';
 import AkurenLoader from '../components/AkurenLoader';
 import ListFilterBar, { applyFiltersAndSortLocally, buildApiFiltersFromBar } from '../components/ListFilterBar';
-import CustomerQuickEntryModal from '../components/CustomerQuickEntryModal';
+import CustomerQuickEntryModal, { SupplierQuickEntryModal } from '../components/CustomerQuickEntryModal';
 import ItemQuickEntryModal from '../components/ItemQuickEntryModal';
 import UserQuickEntryModal from '../components/UserQuickEntryModal';
 import BranchQuickEntryModal, { DesignationQuickEntryModal, ModeOfPaymentQuickEntryModal, RoleQuickEntryModal } from '../components/BranchQuickEntryModal';
@@ -341,7 +341,7 @@ export default function DocListPage() {
       ? 'item_name'
       : doctype === 'Fiscal Year' || doctype === 'Currency Exchange'
       ? 'name'
-      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Budget', 'Cost Center Allocation', 'Monthly Distribution', 'Accounting Dimension', 'Account Category', 'Financial Report Template', 'Mode of Payment', 'Payment Terms Template'].includes(doctype)
+      : ['Customer', 'Supplier', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Budget', 'Cost Center Allocation', 'Monthly Distribution', 'Accounting Dimension', 'Account Category', 'Financial Report Template', 'Mode of Payment', 'Payment Terms Template'].includes(doctype)
       ? 'creation'
       : meta?.sort_field && meta.sort_field !== 'idx'
       ? meta.sort_field
@@ -351,7 +351,7 @@ export default function DocListPage() {
   const defaultSortOrder =
     doctype === 'Item'
       ? 'asc'
-      : ['Customer', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Budget', 'Cost Center Allocation', 'Monthly Distribution', 'Fiscal Year', 'Accounting Dimension', 'Account Category', 'Financial Report Template', 'Mode of Payment', 'Payment Terms Template', 'Currency Exchange'].includes(doctype)
+      : ['Customer', 'Supplier', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Budget', 'Cost Center Allocation', 'Monthly Distribution', 'Fiscal Year', 'Accounting Dimension', 'Account Category', 'Financial Report Template', 'Mode of Payment', 'Payment Terms Template', 'Currency Exchange'].includes(doctype)
       ? 'desc'
       : meta?.sort_field && meta.sort_field !== 'idx'
       ? (meta.sort_order || 'desc').toLowerCase()
@@ -365,7 +365,7 @@ export default function DocListPage() {
       if (userSortField) {
         return `${userSortField} ${userSortOrder || 'desc'}`;
       }
-      if (doctype === 'Customer') {
+      if (doctype === 'Customer' || doctype === 'Supplier') {
         return 'creation desc';
       }
       if (doctype === 'Fiscal Year' || doctype === 'Currency Exchange') {
@@ -525,6 +525,23 @@ export default function DocListPage() {
           { label: translateErpLabel('Billing Currency', i18n.language), get: (r) => r.default_currency || '' },
           { label: translateErpLabel('ID', i18n.language), get: (r) => r.name },
         ]
+      : isSupplierDocType
+      ? [
+          { label: translateErpLabel('Supplier Name', i18n.language), get: (r) => r.supplier_name || r.name },
+          {
+            label: translateErpLabel('Status', i18n.language),
+            get: (r) =>
+              Number(r.disabled) === 1
+                ? t('common.disabled')
+                : Number(r.on_hold) === 1
+                ? translateErpLabel('Blocked', i18n.language)
+                : translateErpLabel('Active', i18n.language),
+          },
+          { label: translateErpLabel('Supplier Type', i18n.language), get: (r) => r.supplier_type || '' },
+          { label: translateErpLabel('Supplier Group', i18n.language), get: (r) => r.supplier_group || '' },
+          { label: translateErpLabel('Billing Currency', i18n.language), get: (r) => r.default_currency || '' },
+          { label: translateErpLabel('ID', i18n.language), get: (r) => r.name },
+        ]
       : [
           { label: translateErpLabel('ID', i18n.language), get: (r) => r.name },
           ...extraColumns.map((col) => ({
@@ -594,6 +611,7 @@ export default function DocListPage() {
   };
 
   const isCustomerDocType = doctype === 'Customer';
+  const isSupplierDocType = doctype === 'Supplier';
   const isItemDocType = doctype === 'Item';
   const isPriceListDocType = doctype === 'Price List';
   const isTerritoryDocType = doctype === 'Territory';
@@ -639,6 +657,7 @@ export default function DocListPage() {
   const isCommonCodeDocType = doctype === 'Common Code';
   const hasInlineMetaHeader =
     isCustomerDocType ||
+    isSupplierDocType ||
     isSalesInvoiceDocType ||
     isPurchaseInvoiceDocType ||
     isPaymentEntryDocType ||
@@ -718,7 +737,7 @@ export default function DocListPage() {
       setQuickEntryOpen(true);
       return;
     }
-    if (isCustomerDocType || isItemDocType || isUserDocType || isBranchDocType || isDesignationDocType || isRoleDocType || isPrintFormatDocType || isModeOfPaymentDocType || isCurrencyExchangeDocType) {
+    if (isCustomerDocType || isSupplierDocType || isItemDocType || isUserDocType || isBranchDocType || isDesignationDocType || isRoleDocType || isPrintFormatDocType || isModeOfPaymentDocType || isCurrencyExchangeDocType) {
       setQuickEntryOpen(true);
       return;
     }
@@ -1537,6 +1556,14 @@ export default function DocListPage() {
                     'default_currency',
                     'name',
                   ]
+                : isSupplierDocType
+                ? [
+                    'supplier_name',
+                    'supplier_type',
+                    'supplier_group',
+                    'default_currency',
+                    'name',
+                  ]
                 : isItemDocType
                 ? ['item_name', 'item_group', 'stock_uom', 'valuation_rate', 'brand', 'name']
                 : isPriceListDocType
@@ -1613,6 +1640,147 @@ export default function DocListPage() {
               navigate(`/doctype/${encodeURIComponent(doctype)}/${encodeURIComponent(docId)}`)
             }
           />
+        ) : isSupplierDocType ? (
+          <div
+            className="erp-card frappe-table-scroll"
+            style={{ padding: 0, opacity: loading ? 0.65 : 1, transition: 'opacity 0.15s ease' }}
+          >
+            <table className="frappe-list-table dlv-customer-table">
+              <thead>
+                {prefs.lists.allowBulkActions && selectedNames.length > 0 ? (
+                  <tr className="dlv-selection-thead-row">
+                    <th colSpan={99}>
+                      <ListSelectionBar
+                        count={selectedNames.length}
+                        onClear={() => setSelectedNames([])}
+                      />
+                    </th>
+                  </tr>
+                ) : (
+                  <tr>
+                    {prefs.lists.allowBulkActions && (
+                      <th style={{ width: 38 }}>
+                        <input
+                          type="checkbox"
+                          checked={docs.length > 0 && selectedNames.length === docs.length}
+                          onChange={(e) =>
+                            setSelectedNames(e.target.checked ? docs.map((d) => d.name) : [])
+                          }
+                        />
+                      </th>
+                    )}
+                    <th>{translateErpLabel('Supplier Name', i18n.language)}</th>
+                    <th>{translateErpLabel('Status', i18n.language)}</th>
+                    <th>{translateErpLabel('Supplier Type', i18n.language)}</th>
+                    <th>{translateErpLabel('Supplier Group', i18n.language)}</th>
+                    <th>{translateErpLabel('Billing Currency', i18n.language)}</th>
+                    <th>{translateErpLabel('ID', i18n.language)}</th>
+                    <th className="dlv-meta-col-head">
+                      <div className="dlv-meta-header-inner">
+                        {!listSettings?.disable_count && (
+                          <span>
+                            {docs.length} {t('listTools.ofCount')} {totalCount ?? docs.length}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          className={`dlv-heart-btn ${likedOnly ? 'liked' : ''}`}
+                          onClick={() => setLikedOnly((v) => !v)}
+                          title={t('listTools.likedItemsFilter')}
+                        >
+                          <Heart size={14} fill={likedOnly ? 'currentColor' : 'none'} />
+                        </button>
+                      </div>
+                    </th>
+                  </tr>
+                )}
+              </thead>
+              <tbody>
+                {docs.map((row) => {
+                  const isDisabled = Number(row.disabled) === 1;
+                  const isOnHold = !isDisabled && Number(row.on_hold) === 1;
+                  const likedBy = parseJsonArray(row._liked_by);
+                  const commentsArr = parseJsonArray(row._comments);
+                  const isLiked = Boolean(currentUserEmail && likedBy.includes(currentUserEmail));
+                  const ageText = formatRelativeAge(row.creation || row.modified);
+
+                  return (
+                    <tr
+                      key={row.name}
+                      onClick={() =>
+                        navigate(
+                          `/doctype/${encodeURIComponent(doctype)}/${encodeURIComponent(row.name)}`
+                        )
+                      }
+                      style={{ cursor: 'pointer' }}
+                    >
+                      {prefs.lists.allowBulkActions && (
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={selectedNames.includes(row.name)}
+                            onChange={() => toggleSelect(row.name)}
+                          />
+                        </td>
+                      )}
+                      <td className="dlv-cust-name-cell">
+                        <strong className="dlv-ellipsis">{row.supplier_name || row.name}</strong>
+                      </td>
+                      <td>
+                        <span
+                          className={`dlv-status-pill ${
+                            isDisabled ? 'disabled' : isOnHold ? 'warning' : 'active'
+                          }`}
+                        >
+                          {isDisabled
+                            ? t('common.disabled')
+                            : isOnHold
+                            ? translateErpLabel('On Hold', i18n.language)
+                            : translateErpLabel('Active', i18n.language)}
+                        </span>
+                      </td>
+                      <td>
+                        {row.supplier_type ? (
+                          <span className="dlv-type-pill">
+                            {translateErpLabel(row.supplier_type, i18n.language)}
+                          </span>
+                        ) : (
+                          ''
+                        )}
+                      </td>
+                      <td className="dlv-muted-cell">
+                        <span className="dlv-ellipsis">{row.supplier_group || ''}</span>
+                      </td>
+                      <td className="dlv-muted-cell">{row.default_currency || ''}</td>
+                      <td className="dlv-id-cell">
+                        <span className="dlv-ellipsis">{row.name}</span>
+                      </td>
+                      <td className="dlv-meta-cell" onClick={(e) => e.stopPropagation()}>
+                        <div className="dlv-meta-row-inner">
+                          {ageText && <span className="dlv-age-text">{ageText}</span>}
+                          {!listSettings?.disable_comment_count && (
+                            <span className="dlv-comment-count">
+                              <MessageSquare size={12} />
+                              <span>{commentsArr.length}</span>
+                            </span>
+                          )}
+                          <span className="dlv-dot-sep">·</span>
+                          <button
+                            type="button"
+                            className={`dlv-heart-btn ${isLiked ? 'liked' : ''}`}
+                            onClick={(e) => handleToggleLike(e, row)}
+                            aria-label="Like"
+                          >
+                            <Heart size={14} fill={isLiked ? 'currentColor' : 'none'} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         ) : isCustomerDocType ? (
           <div
             className="erp-card frappe-table-scroll"
@@ -6107,6 +6275,25 @@ export default function DocListPage() {
             setQuickEntryOpen(false);
             const qs = searchParams.toString();
             navigate(`/doctype/Customer/new${qs ? `?${qs}` : ''}`, {
+              state: { prefill },
+            });
+          }}
+        />
+      )}
+
+      {quickEntryOpen && isSupplierDocType && (
+        <SupplierQuickEntryModal
+          meta={meta}
+          initialValues={Object.fromEntries(searchParams.entries())}
+          onClose={() => setQuickEntryOpen(false)}
+          onSaved={() => {
+            setQuickEntryOpen(false);
+            loadList();
+          }}
+          onEditFullForm={(prefill) => {
+            setQuickEntryOpen(false);
+            const qs = searchParams.toString();
+            navigate(`/doctype/Supplier/new${qs ? `?${qs}` : ''}`, {
               state: { prefill },
             });
           }}

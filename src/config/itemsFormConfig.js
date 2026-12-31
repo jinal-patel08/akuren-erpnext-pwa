@@ -51,6 +51,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Accounts Settings',
   'Subscription Settings',
   'Currency Exchange Settings',
+  'Supplier',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -513,6 +514,17 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       holidays: [],
     };
   }
+  if (doctype === 'Supplier') {
+    return {
+      supplier_type: 'Company',
+      country: 'India',
+      language: 'en',
+      accounts: [],
+      portal_users: [],
+      companies: [],
+      supplier_number_at_company: [],
+    };
+  }
   if (doctype === 'Role') {
     return {
       disabled: 0,
@@ -745,6 +757,7 @@ function buildSection(metaMap, cfg, metaFields = []) {
     bannerKey: cfg.bannerKey || '',
     collapsible: Boolean(cfg.collapsible),
     twoColLayout: Boolean(cfg.twoColLayout),
+    showSectionWhenSaved: Boolean(cfg.showSectionWhenSaved),
     showSectionWhenValues: cfg.showSectionWhenValues || null,
     showSectionWhenCheckedField: cfg.showSectionWhenCheckedField || '',
     isLetterHeadScriptsHelp: Boolean(cfg.isLetterHeadScriptsHelp),
@@ -1972,6 +1985,17 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
     ];
   }
 
+  if (doctype === 'Supplier') {
+    return {
+      supplier_type: 'Company',
+      country: 'India',
+      language: 'en',
+      accounts: [],
+      portal_users: [],
+      companies: [],
+      supplier_number_at_company: [],
+    };
+  }
   if (doctype === 'Role') {
     return [
       {
@@ -5526,6 +5550,308 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
             ],
             right: [
               { fieldname: 'mask', label: 'Mask', fieldtype: 'Data', read_only: 1, showWhenSaved: true },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Supplier') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              { fieldname: 'supplier_name', label: 'Supplier Name', fieldtype: 'Data', reqd: 1 },
+              {
+                fieldname: 'supplier_type',
+                label: 'Supplier Type',
+                fieldtype: 'Select',
+                options: 'Company\nIndividual\nPartnership',
+                reqd: 1,
+              },
+              { fieldname: 'alias', label: 'Alias', fieldtype: 'Data' },
+            ],
+            right: [
+              { fieldname: 'supplier_group', label: 'Supplier Group', fieldtype: 'Link', options: 'Supplier Group' },
+              { fieldname: 'country', label: 'Country', fieldtype: 'Link', options: 'Country' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Defaults',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'default_currency', label: 'Billing Currency', fieldtype: 'Link', options: 'Currency' },
+              {
+                fieldname: 'default_bank_account',
+                label: 'Company Bank Account',
+                fieldtype: 'Link',
+                options: 'Bank Account',
+              },
+            ],
+            right: [
+              { fieldname: 'default_price_list', label: 'Price List', fieldtype: 'Link', options: 'Price List' },
+              {
+                fieldname: 'payment_terms',
+                label: 'Payment Terms Template',
+                fieldtype: 'Link',
+                options: 'Payment Terms Template',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Address and Contact',
+            showSectionWhenSaved: true,
+            twoColLayout: true,
+            left: [{ fieldname: 'address_html', label: 'Address HTML', fieldtype: 'HTML' }],
+            right: [{ fieldname: 'contact_html', label: 'Contact HTML', fieldtype: 'HTML' }],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Accounting',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'Default Accounts',
+            subtitleKey: 'supplierModule.perCompanyAccountsHelp',
+            full: [
+              {
+                fieldname: 'accounts',
+                label: 'Accounts',
+                fieldtype: 'Table',
+                options: 'Party Account',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', reqd: 1 },
+                  { fieldname: 'account', label: 'Default Account', fieldtype: 'Link', options: 'Account' },
+                  { fieldname: 'advance_account', label: 'Advance Account', fieldtype: 'Link', options: 'Account' },
+                ],
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Internal Supplier Details',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'is_internal_supplier',
+                label: 'Is Internal Supplier',
+                fieldtype: 'Check',
+                infoTipKey: 'supplierModule.internalSupplierTip',
+              },
+              {
+                fieldname: 'represents_company',
+                label: 'Represents Company',
+                fieldtype: 'Link',
+                options: 'Company',
+                showWhenCheckedField: 'is_internal_supplier',
+              },
+            ],
+            full: [
+              {
+                fieldname: 'companies',
+                label: 'Allowed To Transact With',
+                fieldtype: 'Table',
+                options: 'Allowed To Transact With',
+                isGridTable: true,
+                showWhenCheckedField: 'is_internal_supplier',
+                gridColumns: [
+                  { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', reqd: 1 },
+                ],
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Tax',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'Tax Identification',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'tax_id', label: 'Tax ID', fieldtype: 'Data', helperKey: 'supplierModule.taxIdHelp' },
+              {
+                fieldname: 'tax_category',
+                label: 'Tax Category',
+                fieldtype: 'Link',
+                options: 'Tax Category',
+                helperKey: 'supplierModule.taxCategoryHelp',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'tax_withholding_category',
+                label: 'Tax Withholding Category',
+                fieldtype: 'Link',
+                options: 'Tax Withholding Category',
+                helperKey: 'supplierModule.tdsCategoryHelp',
+              },
+              {
+                fieldname: 'tax_withholding_group',
+                label: 'Tax Withholding Group',
+                fieldtype: 'Link',
+                options: 'Tax Withholding Group',
+                helperKey: 'supplierModule.tdsGroupHelp',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Settings',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'Company Restrictions',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'restrict_to_companies',
+                label: 'Restrict to Companies',
+                fieldtype: 'Check',
+                helperKey: 'supplierModule.restrictCompaniesHelp',
+              },
+            ],
+            full: [
+              {
+                fieldname: 'companies',
+                label: 'Allowed To Transact With',
+                fieldtype: 'Table',
+                options: 'Allowed To Transact With',
+                isGridTable: true,
+                showWhenCheckedField: 'restrict_to_companies',
+                gridColumns: [
+                  { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company', reqd: 1 },
+                ],
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'is_transporter',
+                label: 'Is Transporter',
+                fieldtype: 'Check',
+                helperKey: 'supplierModule.isTransporterHelp',
+              },
+              {
+                fieldname: 'allow_purchase_invoice_creation_without_purchase_order',
+                label: 'Allow purchase invoice creation without purchase order',
+                fieldtype: 'Check',
+              },
+              {
+                fieldname: 'allow_purchase_invoice_creation_without_purchase_receipt',
+                label: 'Allow purchase invoice creation without purchase receipt',
+                fieldtype: 'Check',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'disabled',
+                label: 'Disabled',
+                fieldtype: 'Check',
+                helperKey: 'supplierModule.disabledHelp',
+              },
+              {
+                fieldname: 'is_frozen',
+                label: 'Is Frozen',
+                fieldtype: 'Check',
+                helperKey: 'supplierModule.isFrozenHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Block Supplier',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'on_hold',
+                label: 'Block Supplier',
+                fieldtype: 'Check',
+                infoTipKey: 'supplierModule.blockSupplierTip',
+              },
+              {
+                fieldname: 'hold_type',
+                label: 'Hold Type',
+                fieldtype: 'Select',
+                options: '\nAll\nInvoices\nPayments',
+                showWhenCheckedField: 'on_hold',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'release_date',
+                label: 'Release Date',
+                fieldtype: 'Date',
+                showWhenCheckedField: 'on_hold',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Portal Users',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            full: [
+              {
+                fieldname: 'portal_users',
+                label: 'Supplier Portal Users',
+                fieldtype: 'Table',
+                options: 'Portal User',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'user', label: 'User', fieldtype: 'Link', options: 'User', reqd: 1 },
+                ],
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'More Info',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'More Information',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'website', label: 'Website', fieldtype: 'Data' },
+              { fieldname: 'language', label: 'Print Language', fieldtype: 'Link', options: 'Language' },
+            ],
+            right: [
+              {
+                fieldname: 'supplier_details',
+                label: 'Supplier Details',
+                fieldtype: 'Text',
+                helperKey: 'supplierModule.supplierDetailsHelp',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Customer Numbers',
+            subtitleKey: 'supplierModule.customerNumbersHelp',
+            full: [
+              {
+                fieldname: 'supplier_number_at_company',
+                label: 'Customer Numbers',
+                fieldtype: 'Table',
+                options: 'Supplier Number',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+                  { fieldname: 'supplier_number', label: 'Customer Number', fieldtype: 'Data' },
+                ],
+              },
             ],
           }, metaFields),
         ],

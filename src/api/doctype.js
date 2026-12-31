@@ -71,6 +71,19 @@ export function pickListFields(meta) {
     customerPreferred.forEach((fn) => {
       if (metaFieldMap.has(fn)) fields.add(fn);
     });
+  } else if (meta?.name === 'Supplier') {
+    const supplierPreferred = [
+      'supplier_name',
+      'disabled',
+      'on_hold',
+      'supplier_type',
+      'supplier_group',
+      'default_currency',
+      'image',
+    ];
+    supplierPreferred.forEach((fn) => {
+      if (metaFieldMap.has(fn)) fields.add(fn);
+    });
   } else if (meta?.name === 'Item') {
     const itemPreferred = [
       'item_name',

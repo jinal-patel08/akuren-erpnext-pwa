@@ -4,22 +4,34 @@ import { X } from 'lucide-react';
 import { saveDoc, searchLinkOptions } from '../api/doctype';
 import { translateErpLabel } from '../utils/erpLabels';
 
-const DEFAULT_CUSTOMER_TYPES = ['Company', 'Individual', 'Partnership'];
+const DEFAULT_PARTY_TYPES = ['Company', 'Individual', 'Partnership'];
 
-export default function CustomerQuickEntryModal({ meta, initialValues = {}, onClose, onSaved, onEditFullForm }) {
+function PartyQuickEntryModal({
+  doctype = 'Customer',
+  nameField = 'customer_name',
+  typeField = 'customer_type',
+  nameLabel = 'Customer Name',
+  typeLabel = 'Customer Type',
+  titleKey = 'listTools.newCustomerTitle',
+  meta,
+  initialValues = {},
+  onClose,
+  onSaved,
+  onEditFullForm,
+}) {
   const { t, i18n } = useTranslation();
 
-  const customerTypeField = (meta?.fields || []).find((f) => f.fieldname === 'customer_type');
-  const customerTypeOptions = customerTypeField?.options
-    ? customerTypeField.options
+  const partyTypeFieldMeta = (meta?.fields || []).find((f) => f.fieldname === typeField);
+  const typeOptions = partyTypeFieldMeta?.options
+    ? partyTypeFieldMeta.options
         .split('\n')
         .map((s) => s.trim())
         .filter(Boolean)
-    : DEFAULT_CUSTOMER_TYPES;
+    : DEFAULT_PARTY_TYPES;
 
   const [form, setForm] = useState({
-    customer_name: initialValues.customer_name || '',
-    customer_type: initialValues.customer_type || customerTypeField?.default || 'Company',
+    party_name: initialValues[nameField] || '',
+    party_type: initialValues[typeField] || partyTypeFieldMeta?.default || 'Company',
     first_name: '',
     last_name: '',
     email_id: '',
@@ -59,9 +71,9 @@ export default function CustomerQuickEntryModal({ meta, initialValues = {}, onCl
 
   function buildPayload() {
     const payload = {
-      doctype: 'Customer',
-      customer_name: form.customer_name.trim(),
-      customer_type: form.customer_type || 'Company',
+      doctype,
+      [nameField]: form.party_name.trim(),
+      [typeField]: form.party_type || 'Company',
     };
     const optionalKeys = [
       'first_name',
@@ -84,12 +96,12 @@ export default function CustomerQuickEntryModal({ meta, initialValues = {}, onCl
 
   async function handleSave(e) {
     e?.preventDefault();
-    if (!form.customer_name.trim()) {
-      setError(`${translateErpLabel('Customer Name', i18n.language)} ${t('listTools.isRequired')}`);
+    if (!form.party_name.trim()) {
+      setError(`${translateErpLabel(nameLabel, i18n.language)} ${t('listTools.isRequired')}`);
       return;
     }
-    if (!form.customer_type) {
-      setError(`${translateErpLabel('Customer Type', i18n.language)} ${t('listTools.isRequired')}`);
+    if (!form.party_type) {
+      setError(`${translateErpLabel(typeLabel, i18n.language)} ${t('listTools.isRequired')}`);
       return;
     }
     if ((form.city.trim() || form.country.trim()) && !form.address_line1.trim()) {
@@ -104,7 +116,7 @@ export default function CustomerQuickEntryModal({ meta, initialValues = {}, onCl
     setSaving(true);
     setError('');
     try {
-      const created = await saveDoc('Customer', buildPayload(), { isNew: true });
+      const created = await saveDoc(doctype, buildPayload(), { isNew: true });
       onSaved?.(created);
     } catch (err) {
       setError(err.message || t('common.saveError'));
@@ -113,13 +125,13 @@ export default function CustomerQuickEntryModal({ meta, initialValues = {}, onCl
     }
   }
 
-  const showPersonName = form.customer_type === 'Company' || form.customer_type === 'Partnership';
+  const showPersonName = form.party_type === 'Company' || form.party_type === 'Partnership';
 
   return (
     <div className="modal-backdrop" onClick={() => !saving && onClose?.()}>
       <div className="qe-modal" onClick={(e) => e.stopPropagation()}>
         <div className="qe-header">
-          <h3>{t('listTools.newCustomerTitle')}</h3>
+          <h3>{t(titleKey)}</h3>
           <button
             type="button"
             className="qe-close-btn"
@@ -134,27 +146,27 @@ export default function CustomerQuickEntryModal({ meta, initialValues = {}, onCl
           <div className="qe-body">
             <div className="qe-field">
               <label className="qe-label">
-                {translateErpLabel('Customer Name', i18n.language)} <span className="qe-req">*</span>
+                {translateErpLabel(nameLabel, i18n.language)} <span className="qe-req">*</span>
               </label>
               <input
                 type="text"
                 className="qe-input qe-input-highlight"
-                value={form.customer_name}
-                onChange={(e) => updateField('customer_name', e.target.value)}
+                value={form.party_name}
+                onChange={(e) => updateField('party_name', e.target.value)}
                 autoFocus
               />
             </div>
 
             <div className="qe-field">
               <label className="qe-label">
-                {translateErpLabel('Customer Type', i18n.language)} <span className="qe-req">*</span>
+                {translateErpLabel(typeLabel, i18n.language)} <span className="qe-req">*</span>
               </label>
               <select
                 className="qe-input qe-select"
-                value={form.customer_type}
-                onChange={(e) => updateField('customer_type', e.target.value)}
+                value={form.party_type}
+                onChange={(e) => updateField('party_type', e.target.value)}
               >
-                {customerTypeOptions.map((opt) => (
+                {typeOptions.map((opt) => (
                   <option key={opt} value={opt}>
                     {translateErpLabel(opt, i18n.language)}
                   </option>
@@ -311,5 +323,33 @@ export default function CustomerQuickEntryModal({ meta, initialValues = {}, onCl
         </form>
       </div>
     </div>
+  );
+}
+
+export default function CustomerQuickEntryModal(props) {
+  return (
+    <PartyQuickEntryModal
+      {...props}
+      doctype="Customer"
+      nameField="customer_name"
+      typeField="customer_type"
+      nameLabel="Customer Name"
+      typeLabel="Customer Type"
+      titleKey="listTools.newCustomerTitle"
+    />
+  );
+}
+
+export function SupplierQuickEntryModal(props) {
+  return (
+    <PartyQuickEntryModal
+      {...props}
+      doctype="Supplier"
+      nameField="supplier_name"
+      typeField="supplier_type"
+      nameLabel="Supplier Name"
+      typeLabel="Supplier Type"
+      titleKey="listTools.newSupplierTitle"
+    />
   );
 }

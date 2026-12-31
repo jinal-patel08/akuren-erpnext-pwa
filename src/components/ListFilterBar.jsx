@@ -279,6 +279,12 @@ export default function ListFilterBar({
       if (doctype === 'Customer' && f.fieldname === 'default_currency') {
         return { ...f, label: 'Billing Currency' };
       }
+      if (doctype === 'Supplier') {
+        if (f.fieldname === 'default_currency') return { ...f, label: 'Billing Currency' };
+        if (f.fieldname === 'default_bank_account') return { ...f, label: 'Company Bank Account' };
+        if (f.fieldname === 'on_hold') return { ...f, label: 'Block Supplier' };
+        if (f.fieldname === 'email_id') return { ...f, label: 'Email ID' };
+      }
       return f;
     },
     [doctype]
@@ -672,6 +678,32 @@ export default function ListFilterBar({
         if (fallback.fieldname === 'name') return fallback;
         const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
+      });
+    }
+    if (doctype === 'Supplier') {
+      const supOrder = [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
+        { fieldname: 'supplier_name', label: 'Supplier Name', fieldtype: 'Data' },
+        {
+          fieldname: 'supplier_group',
+          label: 'Supplier Group',
+          fieldtype: 'Link',
+          options: 'Supplier Group',
+          linkFilters: [['is_group', '=', 0]],
+          filterHintKey: 'supplierModule.groupNotGroupHint',
+        },
+      ];
+      return supOrder.map((fallback) => {
+        if (fallback.fieldname === 'name') return fallback;
+        const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
+        return fromMeta
+          ? {
+              ...fromMeta,
+              ...fallback,
+              fieldtype: fallback.fieldtype,
+              options: fallback.options || fromMeta.options,
+            }
+          : fallback;
       });
     }
     if (doctype === 'Payment Terms Template') {
@@ -1603,6 +1635,19 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Supplier') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'supplier_name', label: translateErpLabel('Supplier Name', i18n.language), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'supplier_type', label: translateErpLabel('Supplier Type', i18n.language), translated: true },
+        { fieldname: 'supplier_group', label: translateErpLabel('Supplier Group', i18n.language), translated: true },
+        { fieldname: 'default_currency', label: translateErpLabel('Billing Currency', i18n.language), translated: true },
+        { fieldname: 'disabled', label: translateErpLabel('Disabled', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Currency Exchange') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
@@ -2280,10 +2325,10 @@ export default function ListFilterBar({
     return hit?.label || translateErpLabel(sortField || 'modified', i18n.language);
   }, [sortOptions, sortField, i18n.language]);
 
-  const loadLinkSuggestions = (targetDoctype, txt = '') => {
+  const loadLinkSuggestions = (targetDoctype, txt = '', linkFilters = undefined) => {
     if (!targetDoctype) return;
     setLinkLoading(true);
-    searchLinkOptions(targetDoctype, txt)
+    searchLinkOptions(targetDoctype, txt, linkFilters)
       .then((opts) => setLinkOptions(opts || []))
       .catch(() => setLinkOptions([]))
       .finally(() => setLinkLoading(false));
@@ -2607,13 +2652,13 @@ export default function ListFilterBar({
                 if (!inPopover) setFilterOpen(false);
                 setSortMenuOpen(false);
                 setOpenLinkField(field.fieldname);
-                loadLinkSuggestions(targetDt, val);
+                loadLinkSuggestions(targetDt, val, field.linkFilters);
               }}
               onChange={(e) => {
                 const next = e.target.value;
                 onStdChange(field.fieldname, { value: next, op: '=' });
                 setOpenLinkField(field.fieldname);
-                loadLinkSuggestions(targetDt, next);
+                loadLinkSuggestions(targetDt, next, field.linkFilters);
               }}
             />
             {val && (
@@ -2658,6 +2703,10 @@ export default function ListFilterBar({
                     )}
                   </button>
                 ))
+              )}
+
+              {field.filterHintKey && (
+                <div className="flb-link-hint">{t(field.filterHintKey)}</div>
               )}
 
               <div className="flb-menu-divider" />

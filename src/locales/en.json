@@ -732,6 +732,7 @@
     "next": "Next",
     "startImport": "Start Import",
     "newCustomerTitle": "New Customer",
+    "newSupplierTitle": "New Supplier",
     "primaryContactDetails": "Primary Contact Details",
     "primaryAddressDetails": "Primary Address Details",
     "editFullForm": "Edit Full Form",
@@ -1532,6 +1533,22 @@
     "helpLine1": "There are 3 variables that could be used within the endpoint, result key and in values of the parameter.",
     "helpLine2": "Exchange rate between {from_currency} and {to_currency} on {transaction_date} is fetched by the API.",
     "helpLine3": "Example: If your endpoint is exchange.com/2021-08-01, then you will have to input exchange.com/{transaction_date}"
+  },
+  "supplierModule": {
+    "groupNotGroupHint": "Filtered by: Is Group is disabled.",
+    "perCompanyAccountsHelp": "Per-Company Accounts — Override the default payable / advance accounts on a per-company basis. Leave blank to use each company's defaults from Company settings.",
+    "internalSupplierTip": "Check if this supplier represents an internal company within your organization.",
+    "taxIdHelp": "Supplier's tax identification number (e.g. PAN, VAT, GST)",
+    "taxCategoryHelp": "Determines which tax rules apply to this supplier",
+    "tdsCategoryHelp": "TDS / withholding tax category applied when paying this supplier",
+    "tdsGroupHelp": "Used to pick the correct rate row inside the Tax Withholding Category for this supplier (e.g. Company vs Individual rates)",
+    "restrictCompaniesHelp": "If checked, this Supplier is only available for transactions in the companies listed below.",
+    "isTransporterHelp": "Enable to make this supplier selectable as a transporter on Delivery Notes and Stock Entries",
+    "disabledHelp": "Disabled suppliers are hidden from selection in new transactions but remain in historical records",
+    "isFrozenHelp": "Frozen suppliers block new transactions and ledger entries until unfrozen. Only users with the role set in Company's \"Roles Allowed to Set and Edit Frozen Account Entries\" can transact.",
+    "blockSupplierTip": "Put this supplier on hold to block orders, receipts, or invoices.",
+    "supplierDetailsHelp": "General information about your Supplier",
+    "customerNumbersHelp": "Account / customer numbers assigned to your companies by this supplier (for reconciliation on their statements)"
   },
   "costCenterModule": {
     "treeRebuilt": "Cost Center tree rebuilt.",

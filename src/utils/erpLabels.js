@@ -2534,7 +2534,31 @@ const ERP_TERM_TRANSLATIONS = {
   'This Year': { gu: 'આ વર્ષ', hi: 'इस वर्ष' },
   'Yesterday': { gu: 'ગઈકાલે', hi: 'कल' },
   'Total Received Amount': { gu: 'કુલ પ્રાપ્ત રકમ', hi: 'कुल प्राप्त राशि' },
-  'Monthly Purchase Value': { gu: 'માસિક ખરીદી મૂલ્ય', hi: 'मासिक खरीद मूल्य' }
+  'Monthly Purchase Value': { gu: 'માસિક ખરીદી મૂલ્ય', hi: 'मासिक खरीद मूल्य' },
+  'Supplier Type': { gu: 'સપ્લાયર પ્રકાર', hi: 'आपूर्तिकर्ता प्रकार' },
+  'Alias': { gu: 'ઉપનામ (Alias)', hi: 'उपनाम (Alias)' },
+  'Defaults': { gu: 'ડિફોલ્ટ્સ', hi: 'डिफ़ॉल्ट्स' },
+  'Advance Account': { gu: 'એડવાન્સ ખાતું', hi: 'अग्रिम खाता' },
+  'Internal Supplier Details': { gu: 'આંતરિક સપ્લાયર વિગતો', hi: 'आंतरिक आपूर्तिकर्ता विवरण' },
+  'Represents Company': { gu: 'કંપનીનું પ્રતિનિધિત્વ કરે છે', hi: 'कंपनी का प्रतिनिधित्व करता है' },
+  'Allowed To Transact With': { gu: 'સાથે વ્યવહાર કરવાની મંજૂરી', hi: 'के साथ लेनदेन की अनुमति' },
+  'Tax Identification': { gu: 'ટેક્સ ઓળખ', hi: 'कर पहचान' },
+  'Tax ID': { gu: 'ટેક્સ ID', hi: 'कर ID' },
+  'Is Transporter': { gu: 'ટ્રાન્સપોર્ટર છે', hi: 'ट्रांसपोर्टर है' },
+  'Allow purchase invoice creation without purchase order': { gu: 'પર્ચેઝ ઓર્ડર વિના પર્ચેઝ ઇનવોઇસ બનાવવાની મંજૂરી આપો', hi: 'परचेज़ ऑर्डर के बिना परचेज़ चालान बनाने की अनुमति दें' },
+  'Allow purchase invoice creation without purchase receipt': { gu: 'પર્ચેઝ રસીદ વિના પર્ચેઝ ઇનવોઇસ બનાવવાની મંજૂરી આપો', hi: 'परचेज़ रसीद के बिना परचेज़ चालान बनाने की अनुमति दें' },
+  'Is Frozen': { gu: 'ફ્રીઝ છે', hi: 'फ़्रीज़ है' },
+  'Block Supplier': { gu: 'સપ્લાયર બ્લોક કરો', hi: 'आपूर्तिकर्ता को ब्लॉक करें' },
+  'Hold Type': { gu: 'હોલ્ડ પ્રકાર', hi: 'होल्ड प्रकार' },
+  'Release Date': { gu: 'રિલીઝ તારીખ', hi: 'रिलीज़ तिथि' },
+  'Portal Users': { gu: 'પોર્ટલ વપરાશકર્તાઓ', hi: 'पोर्टल उपयोगकर्ता' },
+  'Supplier Portal Users': { gu: 'સપ્લાયર પોર્ટલ વપરાશકર્તાઓ', hi: 'आपूर्तिकर्ता पोर्टल उपयोगकर्ता' },
+  'User': { gu: 'વપરાશકર્તા', hi: 'उपयोगकर्ता' },
+  'Website': { gu: 'વેબસાઇટ', hi: 'वेबसाइट' },
+  'Print Language': { gu: 'પ્રિન્ટ ભાષા', hi: 'प्रिंट भाषा' },
+  'Customer Numbers': { gu: 'ગ્રાહક નંબરો', hi: 'ग्राहक संख्याएं' },
+  'Customer Number': { gu: 'ગ્રાહક નંબર', hi: 'ग्राहक संख्या' },
+  'Individual': { gu: 'વ્યક્તિગત', hi: 'व्यक्तिगत' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

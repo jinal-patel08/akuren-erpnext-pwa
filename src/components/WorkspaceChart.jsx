@@ -962,6 +962,23 @@ export default function WorkspaceChart({
                     {`${translateErpLabel('GL Entry', i18n.language)} ${t('workspace.listSuffix')}`}
                   </span>
                 </button>
+              ) : preferReportMenu &&
+                (chartName === 'Purchase Order Analysis' ||
+                  doc?.chart_name === 'Purchase Order Analysis') ? (
+                <button
+                  type="button"
+                  className="ws-dropdown-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    navigate('/doctype/Purchase%20Order');
+                  }}
+                >
+                  <BarChart2 size={13} style={{ flexShrink: 0 }} />
+                  <span>
+                    {`${translateErpLabel('Purchase Order', i18n.language)} ${t('workspace.listSuffix')}`}
+                  </span>
+                </button>
               ) : doc?.report_name ? (
                 <button
                   type="button"

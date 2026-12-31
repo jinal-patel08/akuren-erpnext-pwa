@@ -616,10 +616,11 @@ function mapFrappeSidebarItem(item, moduleDef, permissions) {
   }
 
   if (linkType === 'Dashboard') {
-    if (moduleDef?.id === 'accounts' && linkTo) {
+    if (moduleDef?.id === 'accounts' || moduleDef?.id === 'buying') {
+      const targetDashboard = linkTo || (moduleDef.id === 'buying' ? 'Buying' : 'Accounts');
       return {
         label,
-        route: `/desk/dashboard-view/${encodeURIComponent(linkTo)}`,
+        route: `/desk/dashboard-view/${encodeURIComponent(targetDashboard)}`,
         icon: mappedIcon || 'LayoutDashboard',
       };
     }

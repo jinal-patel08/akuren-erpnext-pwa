@@ -2533,7 +2533,8 @@ const ERP_TERM_TRANSLATIONS = {
   'This Quarter': { gu: 'આ ક્વાર્ટર', hi: 'इस तिमाही' },
   'This Year': { gu: 'આ વર્ષ', hi: 'इस वर्ष' },
   'Yesterday': { gu: 'ગઈકાલે', hi: 'कल' },
-  'Total Received Amount': { gu: 'કુલ પ્રાપ્ત રકમ', hi: 'कुल प्राप्त राशि' }
+  'Total Received Amount': { gu: 'કુલ પ્રાપ્ત રકમ', hi: 'कुल प्राप्त राशि' },
+  'Monthly Purchase Value': { gu: 'માસિક ખરીદી મૂલ્ય', hi: 'मासिक खरीद मूल्य' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

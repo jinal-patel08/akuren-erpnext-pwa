@@ -343,10 +343,27 @@ function getSeriesColor(ds, dIdx, chartMeta) {
 
 function CartesianSvgChart({ data, chartMeta, mode = 'Bar', lang = 'en' }) {
   const [hoverInfo, setHoverInfo] = useState(null);
+  const [pinnedIdx, setPinnedIdx] = useState(null);
+  const wrapRef = useRef(null);
   const labels = data?.labels || [];
   const datasets = (data?.datasets || []).filter((ds) => Array.isArray(ds?.values));
   const isCurrency = chartMeta?.fieldtype === 'Currency' && !chartMeta?.isCount;
   const currency = chartMeta?.currency || 'INR';
+
+  useEffect(() => {
+    if (pinnedIdx === null) return undefined;
+    const close = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setPinnedIdx(null);
+      }
+    };
+    document.addEventListener('mousedown', close);
+    document.addEventListener('touchstart', close);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('touchstart', close);
+    };
+  }, [pinnedIdx]);
 
   const allVals = [];
   datasets.forEach((ds) => {
@@ -390,9 +407,41 @@ function CartesianSvgChart({ data, chartMeta, mode = 'Bar', lang = 'en' }) {
 
   const xLabelStep = count > 8 ? Math.ceil(count / 6) : 1;
 
+  const activeIdx =
+    hoverInfo?.idx !== undefined && hoverInfo?.idx !== null ? hoverInfo.idx : pinnedIdx;
+  const activeLabel =
+    activeIdx !== null && activeIdx !== undefined ? labels[activeIdx] : null;
+  const activeCx =
+    activeIdx !== null && activeIdx !== undefined ? padLeft + slotW * (activeIdx + 0.5) : null;
+
+  const tooltipPlacement = (() => {
+    if (activeIdx === null || activeIdx === undefined || activeCx === null) return null;
+    const xPct = (activeCx / width) * 100;
+    const primaryVal = Number(datasets[0]?.values?.[activeIdx] ?? 0);
+    const valY = toY(primaryVal);
+    const anchorY =
+      mode === 'Bar'
+        ? Math.min(zeroY, valY) + Math.max(12, Math.abs(zeroY - valY) * 0.45)
+        : valY + 26;
+    const yPct = Math.max(18, Math.min(72, (anchorY / height) * 100));
+    return {
+      left: `${xPct.toFixed(1)}%`,
+      top: `${yPct.toFixed(1)}%`,
+      side: xPct > 60 ? 'left' : 'right',
+    };
+  })();
+
   return (
-    <div style={{ position: 'relative' }}>
-      <svg viewBox={`0 0 ${width} ${height}`} className="ws-cartesian-svg" aria-label={chartMeta?.title}>
+    <div
+      ref={wrapRef}
+      style={{ position: 'relative' }}
+      onMouseLeave={() => setHoverInfo(null)}
+    >
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="ws-cartesian-svg"
+        aria-label={chartMeta?.title}
+      >
         {ticks.map((tk) => {
           const y = toY(tk);
           const isZero = Math.abs(tk) < 1e-9;
@@ -453,11 +502,7 @@ function CartesianSvgChart({ data, chartMeta, mode = 'Bar', lang = 'en' }) {
                           height={rectH}
                           rx={2}
                           fill={color}
-                          style={{ cursor: 'pointer' }}
-                          onMouseEnter={() =>
-                            setHoverInfo({ label: lbl, idx, series: ds.name, value: val })
-                          }
-                          onMouseLeave={() => setHoverInfo(null)}
+                          pointerEvents="none"
                         />
                       );
                     })}
@@ -487,11 +532,7 @@ function CartesianSvgChart({ data, chartMeta, mode = 'Bar', lang = 'en' }) {
                         height={rectH}
                         rx={3}
                         fill={color}
-                        style={{ cursor: 'pointer' }}
-                        onMouseEnter={() =>
-                          setHoverInfo({ label: lbl, idx, series: ds.name, value: val })
-                        }
-                        onMouseLeave={() => setHoverInfo(null)}
+                        pointerEvents="none"
                       />
                     );
                   })}
@@ -531,33 +572,59 @@ function CartesianSvgChart({ data, chartMeta, mode = 'Bar', lang = 'en' }) {
                   )}
                   <path d={pathD} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   {pts.map((p, idx) => {
-                    const isHovered = hoverInfo?.idx === p.idx;
+                    const isActive = activeIdx === p.idx;
+                    if (!isActive) return null;
                     return (
-                      <g key={`${p.lbl}-${idx}`}>
-                        <circle
-                          cx={p.x}
-                          cy={p.y}
-                          r={isHovered ? 4.5 : 10}
-                          fill={isHovered ? color : 'transparent'}
-                          stroke={isHovered ? '#fff' : 'transparent'}
-                          strokeWidth={isHovered ? 2 : 0}
-                          style={{ cursor: 'pointer' }}
-                          onMouseEnter={() =>
-                            setHoverInfo({ label: p.lbl, idx: p.idx, series: ds.name, value: p.val })
-                          }
-                          onMouseLeave={() => setHoverInfo(null)}
-                          onClick={() =>
-                            setHoverInfo((prev) =>
-                              prev?.idx === p.idx ? null : { label: p.lbl, idx: p.idx, series: ds.name, value: p.val }
-                            )
-                          }
-                        />
-                      </g>
+                      <circle
+                        key={`${p.lbl}-${idx}`}
+                        cx={p.x}
+                        cy={p.y}
+                        r={4.2}
+                        fill={color}
+                        stroke="#fff"
+                        strokeWidth={1.8}
+                        pointerEvents="none"
+                      />
                     );
                   })}
                 </g>
               );
             })}
+
+        {activeCx !== null && (
+          <line
+            x1={activeCx}
+            x2={activeCx}
+            y1={padTop}
+            y2={padTop + plotH}
+            stroke="#d1d5db"
+            strokeWidth="1"
+            strokeDasharray="3 3"
+            pointerEvents="none"
+          />
+        )}
+
+        {labels.map((lbl, idx) => {
+          const slotX = padLeft + slotW * idx;
+          return (
+            <rect
+              key={`hit-${lbl}-${idx}`}
+              x={slotX}
+              y={padTop}
+              width={slotW}
+              height={plotH}
+              fill="transparent"
+              style={{ cursor: 'pointer' }}
+              onMouseEnter={() => setHoverInfo({ label: lbl, idx })}
+              onMouseMove={() => {
+                if (hoverInfo?.idx !== idx) {
+                  setHoverInfo({ label: lbl, idx });
+                }
+              }}
+              onClick={() => setPinnedIdx((prev) => (prev === idx ? null : idx))}
+            />
+          );
+        })}
 
         {labels.map((lbl, idx) => {
           if (idx % xLabelStep !== 0) return null;
@@ -570,7 +637,8 @@ function CartesianSvgChart({ data, chartMeta, mode = 'Bar', lang = 'en' }) {
               y={height - 10}
               textAnchor="middle"
               fontSize="10.5"
-              fill="#6b7280"
+              fill={activeIdx === idx ? '#111827' : '#6b7280'}
+              fontWeight={activeIdx === idx ? '600' : '400'}
             >
               {shortLbl}
             </text>
@@ -578,32 +646,31 @@ function CartesianSvgChart({ data, chartMeta, mode = 'Bar', lang = 'en' }) {
         })}
       </svg>
 
-      {hoverInfo && (
-        hoverInfo.idx !== undefined ? (
-          <div className="ws-chart-tooltip-card">
-            <div className="ws-chart-tooltip-title">{hoverInfo.label}</div>
-            <div className="ws-chart-tooltip-rows">
-              {datasets.map((ds, dIdx) => (
-                <div key={ds.name || dIdx} className="ws-chart-tooltip-row">
-                  <span className="ws-chart-tooltip-series">
-                    <span
-                      className="ws-legend-dot"
-                      style={{ background: getSeriesColor(ds, dIdx, chartMeta) }}
-                    />
-                    <span>{translateErpLabel(ds.name || 'Value', lang)}</span>
-                  </span>
-                  <strong>{formatTooltipValue(Number(ds.values?.[hoverInfo.idx] || 0), chartMeta)}</strong>
-                </div>
-              ))}
-            </div>
+      {activeIdx !== null && activeIdx !== undefined && activeLabel !== null && (
+        <div
+          className={`ws-chart-tooltip-card is-${tooltipPlacement?.side || 'right'}`}
+          style={
+            tooltipPlacement
+              ? { left: tooltipPlacement.left, top: tooltipPlacement.top }
+              : undefined
+          }
+        >
+          <div className="ws-chart-tooltip-title">{activeLabel}</div>
+          <div className="ws-chart-tooltip-rows">
+            {datasets.map((ds, dIdx) => (
+              <div key={ds.name || dIdx} className="ws-chart-tooltip-row">
+                <span className="ws-chart-tooltip-series">
+                  <span
+                    className="ws-legend-dot"
+                    style={{ background: getSeriesColor(ds, dIdx, chartMeta) }}
+                  />
+                  <span>{translateErpLabel(ds.name || 'Value', lang)}</span>
+                </span>
+                <strong>{formatTooltipValue(Number(ds.values?.[activeIdx] || 0), chartMeta)}</strong>
+              </div>
+            ))}
           </div>
-        ) : (
-          <div className="ws-chart-tooltip">
-            {hoverInfo.label}
-            {hoverInfo.series ? ` · ${translateErpLabel(hoverInfo.series, lang)}` : ''}:{' '}
-            <strong>{formatTooltipValue(hoverInfo.value, chartMeta)}</strong>
-          </div>
-        )
+        </div>
       )}
 
       {datasets.length > 1 && (

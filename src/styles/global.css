@@ -3127,9 +3127,8 @@ textarea {
 
 .ws-chart-tooltip-card {
   position: absolute;
-  bottom: 26px;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: auto;
+  transform: translate(12px, -50%);
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
@@ -3138,6 +3137,20 @@ textarea {
   pointer-events: none;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
   z-index: 18;
+}
+
+.ws-chart-tooltip-card.is-left {
+  transform: translate(calc(-100% - 12px), -50%);
+}
+
+@media (max-width: 520px) {
+  .ws-chart-tooltip-card,
+  .ws-chart-tooltip-card.is-left {
+    left: 50% !important;
+    top: auto !important;
+    bottom: 14px;
+    transform: translateX(-50%);
+  }
 }
 
 .ws-chart-tooltip-title {

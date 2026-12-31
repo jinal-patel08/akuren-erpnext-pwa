@@ -1985,17 +1985,6 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
     ];
   }
 
-  if (doctype === 'Supplier') {
-    return {
-      supplier_type: 'Company',
-      country: 'India',
-      language: 'en',
-      accounts: [],
-      portal_users: [],
-      companies: [],
-      supplier_number_at_company: [],
-    };
-  }
   if (doctype === 'Role') {
     return [
       {

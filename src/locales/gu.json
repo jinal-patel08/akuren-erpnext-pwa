@@ -1550,6 +1550,9 @@
     "supplierDetailsHelp": "તમારા સપ્લાયર વિશે સામાન્ય માહિતી",
     "customerNumbersHelp": "આ સપ્લાયર દ્વારા તમારી કંપનીઓને ફાળવેલ એકાઉન્ટ / ગ્રાહક નંબરો (તેમના સ્ટેટમેન્ટ પર રિકન્સિલિયેશન માટે)"
   },
+  "materialRequestModule": {
+    "pulledItems": "{name} માંથી {count} વસ્તુઓ ઉમેરાઈ"
+  },
   "costCenterModule": {
     "treeRebuilt": "કોસ્ટ સેન્ટર ટ્રી ફરીથી બનાવવામાં આવ્યું.",
     "newCostCenterTitle": "નવું કોસ્ટ સેન્ટર",

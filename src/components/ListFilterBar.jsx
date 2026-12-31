@@ -285,6 +285,13 @@ export default function ListFilterBar({
         if (f.fieldname === 'on_hold') return { ...f, label: 'Block Supplier' };
         if (f.fieldname === 'email_id') return { ...f, label: 'Email ID' };
       }
+      if (doctype === 'Material Request') {
+        if (f.fieldname === 'material_request_type') return { ...f, label: 'Purpose' };
+        if (f.fieldname === 'schedule_date') return { ...f, label: 'Required By' };
+        if (f.fieldname === 'set_warehouse') return { ...f, label: 'Set Warehouse' };
+        if (f.fieldname === 'tc_name') return { ...f, label: 'Terms' };
+        if (f.fieldname === 'terms') return { ...f, label: 'Terms and Conditions Content' };
+      }
       return f;
     },
     [doctype]
@@ -666,6 +673,31 @@ export default function ListFilterBar({
         if (fallback.fieldname === 'name') return fallback;
         const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
         return fromMeta ? { ...fallback, ...fromMeta } : fallback;
+      });
+    }
+    if (doctype === 'Material Request') {
+      const mrOrder = [
+        { fieldname: 'name', label: 'ID', fieldtype: 'Data', isId: true },
+        { fieldname: 'title', label: 'Title', fieldtype: 'Data' },
+        {
+          fieldname: 'material_request_type',
+          label: 'Purpose',
+          fieldtype: 'Select',
+          options: '\nPurchase\nMaterial Transfer\nMaterial Issue\nManufacture\nSubcontracting\nCustomer Provided',
+        },
+        { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+        {
+          fieldname: 'status',
+          label: 'Status',
+          fieldtype: 'Select',
+          options:
+            '\nDraft\nSubmitted\nStopped\nCancelled\nPending\nPartially Ordered\nPartially Received\nOrdered\nIssued\nTransferred\nReceived',
+        },
+      ];
+      return mrOrder.map((fallback) => {
+        if (fallback.fieldname === 'name') return fallback;
+        const fromMeta = fields.find((f) => f?.fieldname === fallback.fieldname);
+        return fromMeta ? { ...fromMeta, ...fallback } : fallback;
       });
     }
     if (doctype === 'Currency Exchange') {
@@ -1635,6 +1667,20 @@ export default function ListFilterBar({
 
   // Sortable fields for Sort dropdown (Image 3)
   const sortOptions = useMemo(() => {
+    if (doctype === 'Material Request') {
+      return [
+        { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },
+        { fieldname: 'creation', label: t('listFilter.createdOn'), translated: true },
+        { fieldname: 'title', label: translateErpLabel('Title', i18n.language), translated: true },
+        { fieldname: 'name', label: translateErpLabel('ID', i18n.language), translated: true },
+        { fieldname: 'idx', label: t('listFilter.mostUsed'), translated: true },
+        { fieldname: 'naming_series', label: translateErpLabel('Series', i18n.language), translated: true },
+        { fieldname: 'material_request_type', label: translateErpLabel('Purpose', i18n.language), translated: true },
+        { fieldname: 'company', label: translateErpLabel('Company', i18n.language), translated: true },
+        { fieldname: 'transaction_date', label: translateErpLabel('Transaction Date', i18n.language), translated: true },
+        { fieldname: 'schedule_date', label: translateErpLabel('Required By', i18n.language), translated: true },
+      ];
+    }
     if (doctype === 'Supplier') {
       return [
         { fieldname: 'modified', label: t('listFilter.lastUpdatedOn'), translated: true },

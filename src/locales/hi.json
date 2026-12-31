@@ -1550,6 +1550,9 @@
     "supplierDetailsHelp": "आपके आपूर्तिकर्ता के बारे में सामान्य जानकारी",
     "customerNumbersHelp": "इस आपूर्तिकर्ता द्वारा आपकी कंपनियों को आवंटित खाता / ग्राहक संख्याएं (उनके स्टेटमेंट पर मिलान के लिए)"
   },
+  "materialRequestModule": {
+    "pulledItems": "{name} से {count} आइटम जोड़े गए"
+  },
   "costCenterModule": {
     "treeRebuilt": "कॉस्ट सेंटर ट्री फिर से बनाया गया।",
     "newCostCenterTitle": "नया कॉस्ट सेंटर",

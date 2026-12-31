@@ -52,6 +52,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Subscription Settings',
   'Currency Exchange Settings',
   'Supplier',
+  'Material Request',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -512,6 +513,25 @@ export function getItemsModuleDefaults(doctype, todayIso) {
     return {
       total_holidays: 0,
       holidays: [],
+    };
+  }
+  if (doctype === 'Material Request') {
+    return {
+      naming_series: 'MAT-MR-.YYYY.-',
+      material_request_type: 'Purchase',
+      transaction_date: todayIso || '',
+      buying_price_list: 'Standard Buying',
+      letter_head: 'Company Letterhead',
+      items: [
+        {
+          doctype: 'Material Request Item',
+          item_code: '',
+          schedule_date: '',
+          qty: 0,
+          warehouse: '',
+          uom: '',
+        },
+      ],
     };
   }
   if (doctype === 'Supplier') {
@@ -5841,6 +5861,161 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                   { fieldname: 'supplier_number', label: 'Customer Number', fieldtype: 'Data' },
                 ],
               },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Material Request') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'naming_series',
+                label: 'Series',
+                fieldtype: 'Select',
+                options: 'MAT-MR-.YYYY.-',
+                reqd: 1,
+              },
+              {
+                fieldname: 'material_request_type',
+                label: 'Purpose',
+                fieldtype: 'Select',
+                options:
+                  'Purchase\nMaterial Transfer\nMaterial Issue\nManufacture\nSubcontracting\nCustomer Provided',
+                reqd: 1,
+              },
+              {
+                fieldname: 'customer',
+                label: 'Customer',
+                fieldtype: 'Link',
+                options: 'Customer',
+                showWhenValues: { fieldname: 'material_request_type', values: ['Customer Provided'] },
+              },
+            ],
+            right: [
+              {
+                fieldname: 'transaction_date',
+                label: 'Transaction Date',
+                fieldtype: 'Date',
+                reqd: 1,
+              },
+              {
+                fieldname: 'schedule_date',
+                label: 'Required By',
+                fieldtype: 'Date',
+              },
+              {
+                fieldname: 'buying_price_list',
+                label: 'Price List',
+                fieldtype: 'Link',
+                options: 'Price List',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Items',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'scan_barcode',
+                label: 'Scan Barcode',
+                fieldtype: 'Data',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'set_from_warehouse',
+                label: 'Set From Warehouse',
+                fieldtype: 'Link',
+                options: 'Warehouse',
+                showWhenValues: {
+                  fieldname: 'material_request_type',
+                  values: ['Material Transfer', 'Subcontracting'],
+                },
+              },
+              {
+                fieldname: 'set_warehouse',
+                label: 'Set Warehouse',
+                fieldtype: 'Link',
+                options: 'Warehouse',
+              },
+            ],
+            full: [
+              {
+                fieldname: 'items',
+                label: 'Items',
+                fieldtype: 'Table',
+                options: 'Material Request Item',
+                isGridTable: true,
+                hasUpload: true,
+                hasMultiple: true,
+                reqd: 1,
+                gridColumns: [
+                  { fieldname: 'item_code', label: 'Item Code', fieldtype: 'Link', options: 'Item', reqd: 1 },
+                  { fieldname: 'schedule_date', label: 'Required By', fieldtype: 'Date', reqd: 1 },
+                  { fieldname: 'qty', label: 'Quantity', fieldtype: 'Float', reqd: 1 },
+                  { fieldname: 'warehouse', label: 'Warehouse', fieldtype: 'Link', options: 'Warehouse' },
+                  { fieldname: 'uom', label: 'UOM', fieldtype: 'Link', options: 'UOM', reqd: 1 },
+                ],
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Terms',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              { fieldname: 'tc_name', label: 'Terms', fieldtype: 'Link', options: 'Terms and Conditions' },
+            ],
+            full: [
+              {
+                fieldname: 'terms',
+                label: 'Terms and Conditions Content',
+                fieldtype: 'Text Editor',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'More Info',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'Printing Details',
+            collapsible: true,
+            twoColLayout: true,
+            left: [
+              { fieldname: 'letter_head', label: 'Letter Head', fieldtype: 'Link', options: 'Letter Head' },
+            ],
+            right: [
+              { fieldname: 'select_print_heading', label: 'Print Heading', fieldtype: 'Link', options: 'Print Heading' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Reference',
+            collapsible: true,
+            showSectionWhenSaved: true,
+            twoColLayout: true,
+            left: [
+              { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+              { fieldname: 'status', label: 'Status', fieldtype: 'Data', read_only: 1 },
+            ],
+            right: [
+              { fieldname: 'percent_ordered', label: '% Ordered', fieldtype: 'Percent', read_only: 1 },
+              { fieldname: 'per_received', label: '% Received', fieldtype: 'Percent', read_only: 1 },
             ],
           }, metaFields),
         ],

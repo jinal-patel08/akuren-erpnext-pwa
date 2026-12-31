@@ -135,6 +135,13 @@ const NO_AUTO_INTERVAL_DOCTYPES = new Set([
   'Scheduled Job Log',
 ]);
 
+function formatDmyDate(val) {
+  const s = String(val || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const [y, m, d] = s.split('-');
+  return `${d}-${m}-${y}`;
+}
+
 export default function DocListPage() {
   const { doctype: rawDoctype } = useParams();
   const doctype = decodeURIComponent(rawDoctype || '');
@@ -341,7 +348,7 @@ export default function DocListPage() {
       ? 'item_name'
       : doctype === 'Fiscal Year' || doctype === 'Currency Exchange'
       ? 'name'
-      : ['Customer', 'Supplier', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Budget', 'Cost Center Allocation', 'Monthly Distribution', 'Accounting Dimension', 'Account Category', 'Financial Report Template', 'Mode of Payment', 'Payment Terms Template'].includes(doctype)
+      : ['Customer', 'Supplier', 'Material Request', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Budget', 'Cost Center Allocation', 'Monthly Distribution', 'Accounting Dimension', 'Account Category', 'Financial Report Template', 'Mode of Payment', 'Payment Terms Template'].includes(doctype)
       ? 'creation'
       : meta?.sort_field && meta.sort_field !== 'idx'
       ? meta.sort_field
@@ -351,7 +358,7 @@ export default function DocListPage() {
   const defaultSortOrder =
     doctype === 'Item'
       ? 'asc'
-      : ['Customer', 'Supplier', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Budget', 'Cost Center Allocation', 'Monthly Distribution', 'Fiscal Year', 'Accounting Dimension', 'Account Category', 'Financial Report Template', 'Mode of Payment', 'Payment Terms Template', 'Currency Exchange'].includes(doctype)
+      : ['Customer', 'Supplier', 'Material Request', 'Price List', 'Pricing Rule', 'POS Profile', 'POS Invoice', 'Territory', 'Sales Person', 'Customer Group', 'Company', 'User', 'Branch', 'Department', 'Designation', 'Holiday List', 'Role', 'User Permission', 'Authorization Rule', 'Letter Head', 'Print Format', 'Email Account', 'Email Template', 'Email Digest', 'Data Import', 'Bulk Transaction Log', 'Transaction Deletion Record', 'Incoming Call Settings', 'Voice Call Settings', 'Call Log', 'Telephony Call Type', 'Communication Medium', 'Code List', 'Common Code', 'Purchase Invoice', 'Payment Entry', 'Journal Entry', 'Bank Account', 'Purchase Taxes and Charges Template', 'Sales Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Tax Withholding Category', 'Budget', 'Cost Center Allocation', 'Monthly Distribution', 'Fiscal Year', 'Accounting Dimension', 'Account Category', 'Financial Report Template', 'Mode of Payment', 'Payment Terms Template', 'Currency Exchange'].includes(doctype)
       ? 'desc'
       : meta?.sort_field && meta.sort_field !== 'idx'
       ? (meta.sort_order || 'desc').toLowerCase()
@@ -365,7 +372,7 @@ export default function DocListPage() {
       if (userSortField) {
         return `${userSortField} ${userSortOrder || 'desc'}`;
       }
-      if (doctype === 'Customer' || doctype === 'Supplier') {
+      if (doctype === 'Customer' || doctype === 'Supplier' || doctype === 'Material Request') {
         return 'creation desc';
       }
       if (doctype === 'Fiscal Year' || doctype === 'Currency Exchange') {
@@ -542,6 +549,15 @@ export default function DocListPage() {
           { label: translateErpLabel('Billing Currency', i18n.language), get: (r) => r.default_currency || '' },
           { label: translateErpLabel('ID', i18n.language), get: (r) => r.name },
         ]
+      : isMaterialRequestDocType
+      ? [
+          { label: translateErpLabel('Title', i18n.language), get: (r) => r.title || r.name },
+          { label: translateErpLabel('Status', i18n.language), get: (r) => translateErpLabel(r.status || 'Draft', i18n.language) },
+          { label: translateErpLabel('Purpose', i18n.language), get: (r) => r.material_request_type || '' },
+          { label: translateErpLabel('Transaction Date', i18n.language), get: (r) => formatDmyDate(r.transaction_date) },
+          { label: translateErpLabel('Required By', i18n.language), get: (r) => formatDmyDate(r.schedule_date) },
+          { label: translateErpLabel('ID', i18n.language), get: (r) => r.name },
+        ]
       : [
           { label: translateErpLabel('ID', i18n.language), get: (r) => r.name },
           ...extraColumns.map((col) => ({
@@ -612,6 +628,7 @@ export default function DocListPage() {
 
   const isCustomerDocType = doctype === 'Customer';
   const isSupplierDocType = doctype === 'Supplier';
+  const isMaterialRequestDocType = doctype === 'Material Request';
   const isItemDocType = doctype === 'Item';
   const isPriceListDocType = doctype === 'Price List';
   const isTerritoryDocType = doctype === 'Territory';
@@ -658,6 +675,7 @@ export default function DocListPage() {
   const hasInlineMetaHeader =
     isCustomerDocType ||
     isSupplierDocType ||
+    isMaterialRequestDocType ||
     isSalesInvoiceDocType ||
     isPurchaseInvoiceDocType ||
     isPaymentEntryDocType ||
@@ -1564,6 +1582,16 @@ export default function DocListPage() {
                     'default_currency',
                     'name',
                   ]
+                : isMaterialRequestDocType
+                ? [
+                    'title',
+                    'status',
+                    'material_request_type',
+                    'company',
+                    'transaction_date',
+                    'schedule_date',
+                    'name',
+                  ]
                 : isItemDocType
                 ? ['item_name', 'item_group', 'stock_uom', 'valuation_rate', 'brand', 'name']
                 : isPriceListDocType
@@ -1640,6 +1668,150 @@ export default function DocListPage() {
               navigate(`/doctype/${encodeURIComponent(doctype)}/${encodeURIComponent(docId)}`)
             }
           />
+        ) : isMaterialRequestDocType ? (
+          <div
+            className="erp-card frappe-table-scroll"
+            style={{ padding: 0, opacity: loading ? 0.65 : 1, transition: 'opacity 0.15s ease' }}
+          >
+            <table className="frappe-list-table dlv-customer-table">
+              <thead>
+                {prefs.lists.allowBulkActions && selectedNames.length > 0 ? (
+                  <tr className="dlv-selection-thead-row">
+                    <th colSpan={99}>
+                      <ListSelectionBar
+                        count={selectedNames.length}
+                        onClear={() => setSelectedNames([])}
+                      />
+                    </th>
+                  </tr>
+                ) : (
+                  <tr>
+                    {prefs.lists.allowBulkActions && (
+                      <th style={{ width: 38 }}>
+                        <input
+                          type="checkbox"
+                          checked={docs.length > 0 && selectedNames.length === docs.length}
+                          onChange={(e) =>
+                            setSelectedNames(e.target.checked ? docs.map((d) => d.name) : [])
+                          }
+                        />
+                      </th>
+                    )}
+                    <th>{translateErpLabel('Title', i18n.language)}</th>
+                    <th>{translateErpLabel('Status', i18n.language)}</th>
+                    <th>{translateErpLabel('Purpose', i18n.language)}</th>
+                    <th>{translateErpLabel('Transaction Date', i18n.language)}</th>
+                    <th>{translateErpLabel('Required By', i18n.language)}</th>
+                    <th>{translateErpLabel('ID', i18n.language)}</th>
+                    <th className="dlv-meta-col-head">
+                      <div className="dlv-meta-header-inner">
+                        {!listSettings?.disable_count && (
+                          <span>
+                            {docs.length} {t('listTools.ofCount')} {totalCount ?? docs.length}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          className={`dlv-heart-btn ${likedOnly ? 'liked' : ''}`}
+                          onClick={() => setLikedOnly((v) => !v)}
+                          title={t('listTools.likedItemsFilter')}
+                        >
+                          <Heart size={14} fill={likedOnly ? 'currentColor' : 'none'} />
+                        </button>
+                      </div>
+                    </th>
+                  </tr>
+                )}
+              </thead>
+              <tbody>
+                {docs.map((row) => {
+                  const statusLabel =
+                    row.status ||
+                    (Number(row.docstatus) === 2
+                      ? 'Cancelled'
+                      : Number(row.docstatus) === 1
+                      ? 'Submitted'
+                      : 'Draft');
+                  const statusClass =
+                    ['Ordered', 'Issued', 'Transferred', 'Received'].includes(statusLabel)
+                      ? 'active'
+                      : ['Cancelled', 'Draft', 'Stopped'].includes(statusLabel)
+                      ? 'disabled'
+                      : ['Pending', 'Partially Ordered', 'Partially Received'].includes(statusLabel)
+                      ? 'warning'
+                      : 'enabled';
+                  const likedBy = parseJsonArray(row._liked_by);
+                  const commentsArr = parseJsonArray(row._comments);
+                  const isLiked = Boolean(currentUserEmail && likedBy.includes(currentUserEmail));
+                  const ageText = formatRelativeAge(row.creation || row.modified);
+
+                  return (
+                    <tr
+                      key={row.name}
+                      onClick={() =>
+                        navigate(
+                          `/doctype/${encodeURIComponent(doctype)}/${encodeURIComponent(row.name)}`
+                        )
+                      }
+                      style={{ cursor: 'pointer' }}
+                    >
+                      {prefs.lists.allowBulkActions && (
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={selectedNames.includes(row.name)}
+                            onChange={() => toggleSelect(row.name)}
+                          />
+                        </td>
+                      )}
+                      <td className="dlv-cust-name-cell">
+                        <strong className="dlv-ellipsis">{row.title || row.name}</strong>
+                      </td>
+                      <td>
+                        <span className={`dlv-status-pill ${statusClass}`}>
+                          {translateErpLabel(statusLabel, i18n.language)}
+                        </span>
+                      </td>
+                      <td>
+                        {row.material_request_type ? (
+                          <span className="dlv-type-pill">
+                            {translateErpLabel(row.material_request_type, i18n.language)}
+                          </span>
+                        ) : (
+                          ''
+                        )}
+                      </td>
+                      <td className="dlv-muted-cell">{formatDmyDate(row.transaction_date)}</td>
+                      <td className="dlv-muted-cell">{formatDmyDate(row.schedule_date)}</td>
+                      <td className="dlv-id-cell">
+                        <span className="dlv-ellipsis">{row.name}</span>
+                      </td>
+                      <td className="dlv-meta-cell" onClick={(e) => e.stopPropagation()}>
+                        <div className="dlv-meta-row-inner">
+                          {ageText && <span className="dlv-age-text">{ageText}</span>}
+                          {!listSettings?.disable_comment_count && (
+                            <span className="dlv-comment-count">
+                              <MessageSquare size={12} />
+                              <span>{commentsArr.length}</span>
+                            </span>
+                          )}
+                          <span className="dlv-dot-sep">·</span>
+                          <button
+                            type="button"
+                            className={`dlv-heart-btn ${isLiked ? 'liked' : ''}`}
+                            onClick={(e) => handleToggleLike(e, row)}
+                            aria-label="Like"
+                          >
+                            <Heart size={14} fill={isLiked ? 'currentColor' : 'none'} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         ) : isSupplierDocType ? (
           <div
             className="erp-card frappe-table-scroll"

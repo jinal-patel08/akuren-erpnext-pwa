@@ -1012,7 +1012,12 @@ function getGridTableConfig(doctype, field) {
     return { isGrid: true, hasUpload: true, hasMultiple: false };
   }
   if (field?.isGridTable || (ITEMS_MODULE_DOCTYPES.has(doctype) && ITEMS_CHILD_TABLE_COLUMNS[field?.fieldname])) {
-    return { isGrid: true, hasUpload: Boolean(field?.hasUpload), hasMultiple: false, hasClearTable: Boolean(field?.hasClearTable) };
+    return {
+      isGrid: true,
+      hasUpload: Boolean(field?.hasUpload),
+      hasMultiple: Boolean(field?.hasMultiple),
+      hasClearTable: Boolean(field?.hasClearTable),
+    };
   }
   return { isGrid: false, hasUpload: false, hasMultiple: false, hasClearTable: false };
 }
@@ -1326,7 +1331,7 @@ function DocFormPageInner({ isSingleMode = false }) {
             initial.from_currency = initial.from_currency || compCurr;
             initial.to_currency = initial.to_currency || compCurr;
           }
-          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Budget', 'Cost Center Allocation'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
+          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Budget', 'Cost Center Allocation', 'Material Request'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
             initial.company = defaultCompanyRef.current;
           }
         }
@@ -1720,6 +1725,12 @@ function DocFormPageInner({ isSingleMode = false }) {
           };
         }
       }
+      if (doctype === 'Material Request' && fieldname === 'set_warehouse') {
+        const nextRows = Array.isArray(prev.items)
+          ? prev.items.map((row) => ({ ...row, warehouse: value || '' }))
+          : prev.items;
+        return { ...prev, [fieldname]: value, items: nextRows };
+      }
       if (doctype === 'Accounting Dimension' && fieldname === 'document_type') {
         const nextDefaults = Array.isArray(prev.dimension_defaults)
           ? prev.dimension_defaults.map((row) => ({ ...row, reference_document: value || '' }))
@@ -2013,6 +2024,12 @@ function DocFormPageInner({ isSingleMode = false }) {
       blankRow.due_date_based_on = 'Day(s) after invoice date';
       blankRow.credit_days = 0;
     }
+    if (doctype === 'Material Request' && tableField.fieldname === 'items') {
+      blankRow.schedule_date = doc.schedule_date || '';
+      blankRow.qty = 0;
+      blankRow.warehouse = doc.set_warehouse || '';
+      blankRow.uom = '';
+    }
     setDoc((prev) => withSalesDocTotals(prev, tableField.fieldname, [...existing, blankRow]));
   };
 
@@ -2035,6 +2052,13 @@ function DocFormPageInner({ isSingleMode = false }) {
                 ...(doctype === 'Sales Order' && !r.delivery_date && prev.delivery_date
                   ? { delivery_date: prev.delivery_date }
                   : {}),
+              }
+            : doctype === 'Material Request' && tableField.fieldname === 'items'
+            ? {
+                qty: r.qty !== undefined ? Number(r.qty) || 0 : 1,
+                schedule_date: r.schedule_date || prev.schedule_date || getTodayIso(),
+                warehouse: r.warehouse || prev.set_warehouse || '',
+                uom: r.uom || r.stock_uom || 'Nos',
               }
             : {}),
         };
@@ -2267,6 +2291,8 @@ function DocFormPageInner({ isSingleMode = false }) {
           ? 'Sales Invoice Item'
           : doctype === 'Purchase Invoice'
           ? 'Purchase Invoice Item'
+          : doctype === 'Material Request'
+          ? 'Material Request Item'
           : 'Quotation Item';
 
       setDoc((prev) => {
@@ -2292,7 +2318,10 @@ function DocFormPageInner({ isSingleMode = false }) {
             ...(doctype === 'Sales Order'
               ? { delivery_date: prev.delivery_date || getTodayIso() }
               : {}),
-            ...(['Delivery Note', 'Sales Invoice', 'Purchase Invoice'].includes(doctype) && prev.set_warehouse
+            ...(doctype === 'Material Request'
+              ? { schedule_date: prev.schedule_date || getTodayIso() }
+              : {}),
+            ...(['Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Material Request'].includes(doctype) && prev.set_warehouse
               ? { warehouse: prev.set_warehouse }
               : {}),
             qty: 1,
@@ -2378,6 +2407,31 @@ function DocFormPageInner({ isSingleMode = false }) {
     try {
       const so = await getDoc('Sales Order', salesOrderName);
       const soItems = Array.isArray(so?.items) ? so.items : [];
+      if (doctype === 'Material Request') {
+        const mappedMrItems = soItems.map((it) => ({
+          doctype: 'Material Request Item',
+          item_code: it.item_code || '',
+          item_name: it.item_name || '',
+          description: it.description || '',
+          uom: it.uom || it.stock_uom || 'Nos',
+          qty: Number(it.qty) || 1,
+          warehouse: it.warehouse || doc.set_warehouse || so.set_warehouse || '',
+          schedule_date: doc.schedule_date || it.delivery_date || so.delivery_date || getTodayIso(),
+          sales_order: so.name,
+          sales_order_item: it.name,
+        }));
+        setDoc((prev) => {
+          const existing = Array.isArray(prev.items)
+            ? prev.items.filter((r) => String(r.item_code || '').trim())
+            : [];
+          return {
+            ...prev,
+            items: [...existing, ...mappedMrItems],
+          };
+        });
+        setSuccess(t('materialRequestModule.pulledItems', { name: salesOrderName, count: mappedMrItems.length }));
+        return;
+      }
       const rowDoctype = doctype === 'Sales Invoice' ? 'Sales Invoice Item' : 'Delivery Note Item';
       const mappedItems = soItems.map((it) => {
         const qty = Number(it.qty) || 0;
@@ -2599,6 +2653,38 @@ function DocFormPageInner({ isSingleMode = false }) {
           })
         );
       }
+    } catch (err) {
+      setError(err?.message || t('common.loadError'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePullItemsFromMaterialSource = async (sourceDoctype, sourceName) => {
+    if (!sourceName) return;
+    setError('');
+    setSaving(true);
+    try {
+      const src = await getDoc(sourceDoctype, sourceName);
+      const rawItems = Array.isArray(src?.items) ? src.items : [];
+      const mapped = rawItems.map((it) => ({
+        doctype: 'Material Request Item',
+        item_code: it.item_code || '',
+        item_name: it.item_name || '',
+        description: it.description || '',
+        uom: it.uom || it.stock_uom || 'Nos',
+        qty: Number(it.qty) || 1,
+        warehouse: it.source_warehouse || it.warehouse || doc.set_warehouse || '',
+        schedule_date: doc.schedule_date || getTodayIso(),
+        ...(sourceDoctype === 'BOM' ? { bom_no: src.name } : {}),
+      }));
+      setDoc((prev) => {
+        const existing = Array.isArray(prev.items)
+          ? prev.items.filter((r) => String(r.item_code || '').trim())
+          : [];
+        return { ...prev, items: [...existing, ...mapped] };
+      });
+      setSuccess(t('materialRequestModule.pulledItems', { name: sourceName, count: mapped.length }));
     } catch (err) {
       setError(err?.message || t('common.loadError'));
     } finally {
@@ -3167,7 +3253,7 @@ function DocFormPageInner({ isSingleMode = false }) {
       );
     }
 
-    if (['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice'].includes(doctype) && (field.fieldname === 'scan_barcode' || normalizeLabelText(field.label) === 'scan barcode')) {
+    if (['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Material Request'].includes(doctype) && (field.fieldname === 'scan_barcode' || normalizeLabelText(field.label) === 'scan barcode')) {
       return (
         <div style={{ display: 'flex', gap: 6 }}>
           <input
@@ -3662,7 +3748,7 @@ function DocFormPageInner({ isSingleMode = false }) {
                 </button>
               )}
 
-              {['Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice'].includes(doctype) && !isSubmitted && !isCancelled && (
+              {['Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Material Request'].includes(doctype) && !isSubmitted && !isCancelled && (
                 <div style={{ position: 'relative' }}>
                   <button
                     type="button"
@@ -3675,7 +3761,56 @@ function DocFormPageInner({ isSingleMode = false }) {
                   </button>
                   {getItemsOpen && (
                     <div className="dlv-popover" style={{ minWidth: 165, right: 0, left: 'auto' }}>
-                      {doctype === 'Sales Order' ? (
+                      {doctype === 'Material Request' ? (
+                        <>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setGetItemsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'BOM',
+                                label: translateErpLabel('Bill of Materials', i18n.language),
+                                onPick: (pickedBom) => handlePullItemsFromMaterialSource('BOM', pickedBom),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Bill of Materials', i18n.language)}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setGetItemsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'Sales Order',
+                                label: translateErpLabel('Sales Order', i18n.language),
+                                onPick: (pickedSo) => handlePullItemsFromSalesOrder(pickedSo),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Sales Order', i18n.language)}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setGetItemsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'Product Bundle',
+                                label: translateErpLabel('Product Bundle', i18n.language),
+                                onPick: (pickedPb) =>
+                                  handlePullItemsFromMaterialSource('Product Bundle', pickedPb),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Product Bundle', i18n.language)}</span>
+                          </button>
+                        </>
+                      ) : doctype === 'Sales Order' ? (
                         <button
                           type="button"
                           className="dlv-menu-row"
@@ -4440,40 +4575,7 @@ function DocFormPageInner({ isSingleMode = false }) {
                                 {t('desk.noRows')}
                               </td>
                             </tr>
-                          ) : doctype === 'Purchase Invoice' ? (
-                        <>
-                          <button
-                            type="button"
-                            className="dlv-menu-row"
-                            onClick={() => {
-                              setGetItemsOpen(false);
-                              setLinkModal({
-                                open: true,
-                                targetDoctype: 'Purchase Order',
-                                label: translateErpLabel('Purchase Order', i18n.language),
-                                onPick: (pickedPo) => handlePullItemsFromBuyingDoc('Purchase Order', pickedPo),
-                              });
-                            }}
-                          >
-                            <span>{translateErpLabel('Purchase Order', i18n.language)}</span>
-                          </button>
-                          <button
-                            type="button"
-                            className="dlv-menu-row"
-                            onClick={() => {
-                              setGetItemsOpen(false);
-                              setLinkModal({
-                                open: true,
-                                targetDoctype: 'Purchase Receipt',
-                                label: translateErpLabel('Purchase Receipt', i18n.language),
-                                onPick: (pickedPr) => handlePullItemsFromBuyingDoc('Purchase Receipt', pickedPr),
-                              });
-                            }}
-                          >
-                            <span>{translateErpLabel('Purchase Receipt', i18n.language)}</span>
-                          </button>
-                        </>
-                      ) : (
+                          ) : (
                             visibleGridRows.map(({ r, rIdx }) => (
                               <tr key={r.name || rIdx}>
                                 <td className="grid-col-check">
@@ -4572,40 +4674,7 @@ function DocFormPageInner({ isSingleMode = false }) {
                                             </button>
                                           )}
                                         </div>
-                                      ) : doctype === 'Purchase Invoice' ? (
-                        <>
-                          <button
-                            type="button"
-                            className="dlv-menu-row"
-                            onClick={() => {
-                              setGetItemsOpen(false);
-                              setLinkModal({
-                                open: true,
-                                targetDoctype: 'Purchase Order',
-                                label: translateErpLabel('Purchase Order', i18n.language),
-                                onPick: (pickedPo) => handlePullItemsFromBuyingDoc('Purchase Order', pickedPo),
-                              });
-                            }}
-                          >
-                            <span>{translateErpLabel('Purchase Order', i18n.language)}</span>
-                          </button>
-                          <button
-                            type="button"
-                            className="dlv-menu-row"
-                            onClick={() => {
-                              setGetItemsOpen(false);
-                              setLinkModal({
-                                open: true,
-                                targetDoctype: 'Purchase Receipt',
-                                label: translateErpLabel('Purchase Receipt', i18n.language),
-                                onPick: (pickedPr) => handlePullItemsFromBuyingDoc('Purchase Receipt', pickedPr),
-                              });
-                            }}
-                          >
-                            <span>{translateErpLabel('Purchase Receipt', i18n.language)}</span>
-                          </button>
-                        </>
-                      ) : (
+                                      ) : (
                                         <input
                                           type={isNum ? 'number' : cf.fieldtype === 'Date' ? 'date' : 'text'}
                                           step={cf.fieldtype === 'Int' ? '1' : isNum ? 'any' : undefined}

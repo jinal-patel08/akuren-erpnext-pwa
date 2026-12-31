@@ -1550,6 +1550,9 @@
     "supplierDetailsHelp": "General information about your Supplier",
     "customerNumbersHelp": "Account / customer numbers assigned to your companies by this supplier (for reconciliation on their statements)"
   },
+  "materialRequestModule": {
+    "pulledItems": "Added {count} items from {name}"
+  },
   "costCenterModule": {
     "treeRebuilt": "Cost Center tree rebuilt.",
     "newCostCenterTitle": "New Cost Center",

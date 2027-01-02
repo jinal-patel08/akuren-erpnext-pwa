@@ -1028,7 +1028,8 @@ function isLineItemsTable(doctype, field) {
     isSalesOrderItemsTable(doctype, field) ||
     isDeliveryNoteItemsTable(doctype, field) ||
     isSalesInvoiceItemsTable(doctype, field) ||
-    isPurchaseInvoiceItemsTable(doctype, field)
+    isPurchaseInvoiceItemsTable(doctype, field) ||
+    (doctype === 'Purchase Order' && field?.fieldname === 'items')
   );
 }
 
@@ -1333,7 +1334,7 @@ function DocFormPageInner({ isSingleMode = false }) {
             initial.from_currency = initial.from_currency || compCurr;
             initial.to_currency = initial.to_currency || compCurr;
           }
-          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Budget', 'Cost Center Allocation', 'Material Request', 'Request for Quotation'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
+          if (['Pricing Rule', 'POS Profile', 'Department', 'Authorization Rule', 'Email Account', 'Email Digest', 'Sales Taxes and Charges Template', 'Purchase Taxes and Charges Template', 'Item Tax Template', 'Tax Rule', 'Budget', 'Cost Center Allocation', 'Material Request', 'Request for Quotation', 'Purchase Order'].includes(doctype) && defaultCompanyRef.current && !initial.company) {
             initial.company = defaultCompanyRef.current;
           }
         }
@@ -1733,6 +1734,32 @@ function DocFormPageInner({ isSingleMode = false }) {
           : prev.items;
         return { ...prev, [fieldname]: value, items: nextRows };
       }
+      if (doctype === 'Purchase Order') {
+        let next = { ...prev, [fieldname]: value };
+        if (fieldname === 'set_warehouse' && Array.isArray(prev.items)) {
+          next.items = prev.items.map((row) => ({ ...row, warehouse: value || '' }));
+        } else if (fieldname === 'schedule_date' && Array.isArray(prev.items)) {
+          next.items = prev.items.map((row) =>
+            !row.schedule_date ? { ...row, schedule_date: value || '' } : row
+          );
+        } else if (fieldname === 'currency' && value === compCurrency) {
+          next.conversion_rate = 1;
+        }
+        if (
+          [
+            'conversion_rate',
+            'currency',
+            'disable_rounded_total',
+            'apply_discount_on',
+            'additional_discount_percentage',
+            'discount_amount',
+            'base_discount_amount',
+          ].includes(fieldname)
+        ) {
+          return computePurchaseOrderTotals(next, fieldname);
+        }
+        return next;
+      }
       if (doctype === 'Accounting Dimension' && fieldname === 'document_type') {
         const nextDefaults = Array.isArray(prev.dimension_defaults)
           ? prev.dimension_defaults.map((row) => ({ ...row, reference_document: value || '' }))
@@ -1747,6 +1774,28 @@ function DocFormPageInner({ isSingleMode = false }) {
       }
       return { ...prev, [fieldname]: value };
     });
+    if (doctype === 'Purchase Order' && fieldname === 'taxes_and_charges') {
+      const tplName = String(value || '').trim();
+      if (!tplName) {
+        setDoc((prev) => computePurchaseOrderTotals({ ...prev, taxes: [] }));
+        return;
+      }
+      getDoc('Purchase Taxes and Charges Template', tplName)
+        .then((tpl) => {
+          const tplTaxes = Array.isArray(tpl?.taxes) ? tpl.taxes : [];
+          const mappedTaxes = tplTaxes.map((tRow) => ({
+            doctype: 'Purchase Taxes and Charges',
+            charge_type: tRow.charge_type || 'On Net Total',
+            account_head: tRow.account_head || '',
+            description: tRow.description || '',
+            rate: Number(tRow.rate) || 0,
+            tax_amount: Number(tRow.tax_amount) || 0,
+            total: 0,
+          }));
+          setDoc((prev) => computePurchaseOrderTotals({ ...prev, taxes: mappedTaxes }));
+        })
+        .catch(() => {});
+    }
   };
 
   const handleUndo = useCallback(() => {
@@ -1931,8 +1980,124 @@ function DocFormPageInner({ isSingleMode = false }) {
       : docCurrency === 'EUR'
       ? '€'
       : `${docCurrency} `;
+  const compCurrency = company?.default_currency || 'INR';
+  const compCurrSymbol =
+    compCurrency === 'INR'
+      ? '₹'
+      : compCurrency === 'USD'
+      ? '$'
+      : compCurrency === 'EUR'
+      ? '€'
+      : `${compCurrency} `;
+
+  const computePurchaseOrderTotals = (docState, discountSource = null) => {
+    const exchangeRate = Number(docState.conversion_rate) || 1;
+    const rawItems = Array.isArray(docState.items) ? docState.items : [];
+    const nextItems = rawItems.map((row) => {
+      const qty = Number(row.qty) || 0;
+      const rate = Number(row.rate) || 0;
+      const amt = Number((qty * rate).toFixed(2));
+      return { ...row, amount: amt };
+    });
+    const totalQty = Number(nextItems.reduce((sum, r) => sum + (Number(r.qty) || 0), 0).toFixed(3));
+    const total = Number(nextItems.reduce((sum, r) => sum + (Number(r.amount) || 0), 0).toFixed(2));
+
+    const applyOn = docState.apply_discount_on || 'Grand Total';
+    const pct = Number(docState.additional_discount_percentage) || 0;
+    let discAmt = Number(docState.discount_amount) || 0;
+    if (discountSource === 'base_discount_amount') {
+      discAmt = Number(((Number(docState.base_discount_amount) || 0) / exchangeRate).toFixed(2));
+    }
+
+    let netTotal = total;
+    if (applyOn === 'Net Total') {
+      if (
+        discountSource === 'additional_discount_percentage' ||
+        ((!discountSource || discountSource === 'apply_discount_on') && pct > 0)
+      ) {
+        discAmt = Number(((total * pct) / 100).toFixed(2));
+      }
+      netTotal = Number(Math.max(0, total - discAmt).toFixed(2));
+    }
+
+    const rawTaxes = Array.isArray(docState.taxes) ? docState.taxes : [];
+    let prevTaxAmt = 0;
+    let runningTotal = netTotal;
+    const nextTaxes = rawTaxes.map((tRow) => {
+      const ctype = tRow.charge_type || 'On Net Total';
+      const tRate = Number(tRow.rate) || 0;
+      let tAmt = 0;
+      if (ctype === 'Actual') {
+        tAmt = Number(tRow.tax_amount) || 0;
+      } else if (ctype === 'On Previous Row Amount') {
+        tAmt = Number(((prevTaxAmt * tRate) / 100).toFixed(2));
+      } else if (ctype === 'On Previous Row Total') {
+        tAmt = Number(((runningTotal * tRate) / 100).toFixed(2));
+      } else {
+        tAmt = Number(((netTotal * tRate) / 100).toFixed(2));
+      }
+      prevTaxAmt = tAmt;
+      runningTotal = Number((runningTotal + tAmt).toFixed(2));
+      return {
+        ...tRow,
+        net_amount: netTotal,
+        tax_amount: tAmt,
+        total: runningTotal,
+      };
+    });
+    const taxesTotal = Number(nextTaxes.reduce((sum, r) => sum + (Number(r.tax_amount) || 0), 0).toFixed(2));
+
+    let grandTotal = 0;
+    if (applyOn === 'Grand Total') {
+      const preDiscGrand = Number((netTotal + taxesTotal).toFixed(2));
+      if (
+        discountSource === 'additional_discount_percentage' ||
+        ((!discountSource || discountSource === 'apply_discount_on') && pct > 0)
+      ) {
+        discAmt = Number(((preDiscGrand * pct) / 100).toFixed(2));
+      }
+      grandTotal = Number(Math.max(0, preDiscGrand - discAmt).toFixed(2));
+    } else {
+      grandTotal = Number(Math.max(0, netTotal + taxesTotal).toFixed(2));
+    }
+
+    const disableRound = Boolean(Number(docState.disable_rounded_total));
+    const roundedTotal = disableRound ? grandTotal : Math.round(grandTotal);
+    const roundingAdj = Number((roundedTotal - grandTotal).toFixed(2));
+
+    const baseTotal = Number((total * exchangeRate).toFixed(2));
+    const baseNetTotal = Number((netTotal * exchangeRate).toFixed(2));
+    const baseDiscountAmount = Number((discAmt * exchangeRate).toFixed(2));
+    const baseGrandTotal = Number((grandTotal * exchangeRate).toFixed(2));
+    const baseRoundedTotal = disableRound ? baseGrandTotal : Math.round(baseGrandTotal);
+    const baseRoundingAdj = Number((baseRoundedTotal - baseGrandTotal).toFixed(2));
+
+    return {
+      ...docState,
+      items: nextItems,
+      taxes: nextTaxes,
+      total_qty: totalQty,
+      total,
+      net_total: netTotal,
+      total_taxes_and_charges: taxesTotal,
+      base_total_taxes_and_charges: Number((taxesTotal * exchangeRate).toFixed(2)),
+      discount_amount: discAmt,
+      base_discount_amount: baseDiscountAmount,
+      grand_total: grandTotal,
+      rounding_adjustment: roundingAdj,
+      rounded_total: roundedTotal,
+      base_total: baseTotal,
+      base_net_total: baseNetTotal,
+      base_grand_total: baseGrandTotal,
+      base_rounding_adjustment: baseRoundingAdj,
+      base_rounded_total: baseRoundedTotal,
+    };
+  };
 
   const withSalesDocTotals = (prevDoc, itemsFieldname, nextItems) => {
+    if (doctype === 'Purchase Order' && (itemsFieldname === 'items' || itemsFieldname === 'taxes')) {
+      return computePurchaseOrderTotals({ ...prevDoc, [itemsFieldname]: nextItems });
+    }
     if (doctype === 'Journal Entry' && itemsFieldname === 'accounts') {
       const totalDebit = (nextItems || []).reduce(
         (sum, r) => sum + (Number(r.debit_in_account_currency ?? r.debit) || 0),
@@ -2032,6 +2197,24 @@ function DocFormPageInner({ isSingleMode = false }) {
       blankRow.warehouse = doc.set_warehouse || '';
       blankRow.uom = '';
     }
+    if (doctype === 'Purchase Order') {
+      if (tableField.fieldname === 'items') {
+        blankRow.item_code = '';
+        blankRow.schedule_date = doc.schedule_date || getTodayIso();
+        blankRow.qty = 0;
+        blankRow.uom = '';
+        blankRow.rate = 0;
+        blankRow.amount = 0;
+        blankRow.warehouse = doc.set_warehouse || '';
+      } else if (tableField.fieldname === 'taxes') {
+        blankRow.charge_type = 'On Net Total';
+        blankRow.account_head = '';
+        blankRow.rate = 0;
+        blankRow.net_amount = 0;
+        blankRow.tax_amount = 0;
+        blankRow.total = 0;
+      }
+    }
     if (doctype === 'Request for Quotation') {
       if (tableField.fieldname === 'suppliers') {
         blankRow.supplier = '';
@@ -2082,6 +2265,18 @@ function DocFormPageInner({ isSingleMode = false }) {
                 schedule_date: r.schedule_date || prev.schedule_date || getTodayIso(),
                 uom: r.uom || r.stock_uom || 'Nos',
                 warehouse: r.warehouse || '',
+              }
+            : doctype === 'Purchase Order' && tableField.fieldname === 'items'
+            ? {
+                qty: r.qty !== undefined ? Number(r.qty) || 0 : 1,
+                rate: r.rate !== undefined ? Number(r.rate) || 0 : 0,
+                amount:
+                  r.amount !== undefined
+                    ? Number(r.amount) || 0
+                    : Number(((Number(r.qty) || 1) * (Number(r.rate) || 0)).toFixed(2)),
+                schedule_date: r.schedule_date || prev.schedule_date || getTodayIso(),
+                uom: r.uom || r.stock_uom || 'Nos',
+                warehouse: r.warehouse || prev.set_warehouse || '',
               }
             : {}),
         };
@@ -2205,7 +2400,7 @@ function DocFormPageInner({ isSingleMode = false }) {
       const rows = Array.isArray(prev[tableFieldname]) ? [...prev[tableFieldname]] : [];
       const updated = { ...rows[rowIdx], [cellName]: val };
       if (
-        ['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice'].includes(doctype) &&
+        ['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Purchase Order'].includes(doctype) &&
         tableFieldname === 'items' &&
         (cellName === 'qty' || cellName === 'rate')
       ) {
@@ -2216,6 +2411,40 @@ function DocFormPageInner({ isSingleMode = false }) {
       rows[rowIdx] = updated;
       return withSalesDocTotals(prev, tableFieldname, rows);
     });
+    if (
+      doctype === 'Purchase Order' &&
+      tableFieldname === 'items' &&
+      cellName === 'item_code' &&
+      String(val || '').trim()
+    ) {
+      const code = String(val).trim();
+      getDoc('Item', code)
+        .then((it) => {
+          if (!it) return;
+          setDoc((prev) => {
+            const rows = Array.isArray(prev.items) ? [...prev.items] : [];
+            if (!rows[rowIdx] || rows[rowIdx].item_code !== code) return prev;
+            const cur = rows[rowIdx];
+            const nextQty = Number(cur.qty) > 0 ? Number(cur.qty) : 1;
+            const nextRate =
+              Number(cur.rate) > 0
+                ? Number(cur.rate)
+                : Number(it.last_purchase_rate || it.valuation_rate || it.standard_rate || 0) || 0;
+            rows[rowIdx] = {
+              ...cur,
+              item_name: it.item_name || cur.item_name || code,
+              uom: cur.uom || it.purchase_uom || it.stock_uom || 'Nos',
+              schedule_date: cur.schedule_date || prev.schedule_date || getTodayIso(),
+              warehouse: cur.warehouse || prev.set_warehouse || '',
+              qty: nextQty,
+              rate: nextRate,
+              amount: Number((nextQty * nextRate).toFixed(2)),
+            };
+            return computePurchaseOrderTotals({ ...prev, items: rows });
+          });
+        })
+        .catch(() => {});
+    }
     if (
       doctype === 'Payment Terms Template' &&
       tableFieldname === 'terms' &&
@@ -2314,6 +2543,8 @@ function DocFormPageInner({ isSingleMode = false }) {
           ? 'Sales Invoice Item'
           : doctype === 'Purchase Invoice'
           ? 'Purchase Invoice Item'
+          : doctype === 'Purchase Order'
+          ? 'Purchase Order Item'
           : doctype === 'Material Request'
           ? 'Material Request Item'
           : 'Quotation Item';
@@ -2341,10 +2572,10 @@ function DocFormPageInner({ isSingleMode = false }) {
             ...(doctype === 'Sales Order'
               ? { delivery_date: prev.delivery_date || getTodayIso() }
               : {}),
-            ...(doctype === 'Material Request'
+            ...(doctype === 'Material Request' || doctype === 'Purchase Order'
               ? { schedule_date: prev.schedule_date || getTodayIso() }
               : {}),
-            ...(['Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Material Request'].includes(doctype) && prev.set_warehouse
+            ...(['Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Material Request', 'Purchase Order'].includes(doctype) && prev.set_warehouse
               ? { warehouse: prev.set_warehouse }
               : {}),
             qty: 1,
@@ -2745,6 +2976,100 @@ function DocFormPageInner({ isSingleMode = false }) {
       setSuccess(t('rfqModule.supplierAdded', { name: supplierName }));
     } catch (err) {
       setError(err?.message || t('common.loadError'));
+    }
+  };
+
+  const handlePullPoItems = async (sourceDoctype, sourceName) => {
+    if (!sourceName) return;
+    setError('');
+    setSaving(true);
+    try {
+      const src = await getDoc(sourceDoctype, sourceName);
+      const rawItems = Array.isArray(src?.items) ? src.items : [];
+      const mapped = rawItems.map((it) => {
+        const qty = Number(it.qty) || 1;
+        const rate = Number(it.rate) || 0;
+        return {
+          doctype: 'Purchase Order Item',
+          item_code: it.item_code || '',
+          item_name: it.item_name || '',
+          description: it.description || '',
+          qty,
+          uom: it.uom || it.stock_uom || 'Nos',
+          rate,
+          amount: Number((qty * rate).toFixed(2)),
+          warehouse: it.warehouse || doc.set_warehouse || '',
+          schedule_date: doc.schedule_date || it.schedule_date || getTodayIso(),
+          ...(sourceDoctype === 'Material Request'
+            ? { material_request: src.name, material_request_item: it.name }
+            : sourceDoctype === 'Supplier Quotation'
+            ? { supplier_quotation: src.name, supplier_quotation_item: it.name }
+            : {}),
+        };
+      });
+      setDoc((prev) => {
+        const existing = Array.isArray(prev.items)
+          ? prev.items.filter((r) => String(r.item_code || '').trim())
+          : [];
+        const nextDoc = {
+          ...prev,
+          ...(sourceDoctype === 'Supplier Quotation' && src?.supplier ? { supplier: src.supplier } : {}),
+          ...(sourceDoctype === 'Supplier Quotation' && src?.taxes_and_charges
+            ? { taxes_and_charges: src.taxes_and_charges }
+            : {}),
+          ...(sourceDoctype === 'Supplier Quotation' && Array.isArray(src?.taxes) && src.taxes.length > 0
+            ? {
+                taxes: src.taxes.map((tRow) => ({
+                  doctype: 'Purchase Taxes and Charges',
+                  charge_type: tRow.charge_type || 'On Net Total',
+                  account_head: tRow.account_head || '',
+                  description: tRow.description || '',
+                  rate: Number(tRow.rate) || 0,
+                  tax_amount: Number(tRow.tax_amount) || 0,
+                  total: Number(tRow.total) || 0,
+                })),
+              }
+            : {}),
+        };
+        return computePurchaseOrderTotals({ ...nextDoc, items: [...existing, ...mapped] });
+      });
+      setSuccess(t('materialRequestModule.pulledItems', { name: sourceName, count: mapped.length }));
+    } catch (err) {
+      setError(err?.message || t('common.loadError'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleUpdatePoLastPurchaseRates = async () => {
+    const items = Array.isArray(doc.items) ? doc.items : [];
+    const codes = Array.from(new Set(items.map((r) => String(r.item_code || '').trim()).filter(Boolean)));
+    if (codes.length === 0) return;
+    setError('');
+    setSaving(true);
+    try {
+      const rateMap = {};
+      await Promise.all(
+        codes.map(async (code) => {
+          const it = await getDoc('Item', code).catch(() => null);
+          if (it) {
+            rateMap[code] = Number(it.last_purchase_rate || it.valuation_rate || it.standard_rate || 0) || 0;
+          }
+        })
+      );
+      setDoc((prev) => {
+        const nextItems = (Array.isArray(prev.items) ? prev.items : []).map((r) => {
+          const c = String(r.item_code || '').trim();
+          const newRate = c && rateMap[c] !== undefined ? rateMap[c] : Number(r.rate) || 0;
+          return { ...r, rate: newRate };
+        });
+        return computePurchaseOrderTotals({ ...prev, items: nextItems });
+      });
+      setSuccess(t('purchaseOrderModule.ratesUpdated'));
+    } catch (err) {
+      setError(err?.message || t('common.loadError'));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -3316,12 +3641,16 @@ function DocFormPageInner({ isSingleMode = false }) {
       );
     }
 
+    if (field.fieldtype === 'Check' && field.fieldname === 'disabled' && doctype === 'Supplier') {
+      // keep standard check
+    }
     if (['Int', 'Float', 'Currency', 'Percent'].includes(field.fieldtype)) {
       if (field.isReadOnlyCurrency && disabled) {
         const num = Number(value) || 0;
+        const sym = field.useCompanyCurrency ? compCurrSymbol : currSymbol;
         return (
           <div className="form-input form-input-readonly-curr">
-            {currSymbol}{' '}
+            {sym}{' '}
             {num.toLocaleString('en-IN', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
@@ -3341,7 +3670,7 @@ function DocFormPageInner({ isSingleMode = false }) {
       );
     }
 
-    if (['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Material Request'].includes(doctype) && (field.fieldname === 'scan_barcode' || normalizeLabelText(field.label) === 'scan barcode')) {
+    if (['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Material Request', 'Purchase Order'].includes(doctype) && (field.fieldname === 'scan_barcode' || normalizeLabelText(field.label) === 'scan barcode')) {
       return (
         <div style={{ display: 'flex', gap: 6 }}>
           <input
@@ -3836,7 +4165,7 @@ function DocFormPageInner({ isSingleMode = false }) {
                 </button>
               )}
 
-              {['Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Material Request', 'Request for Quotation'].includes(doctype) && !isSubmitted && !isCancelled && (
+              {['Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Material Request', 'Request for Quotation', 'Purchase Order'].includes(doctype) && !isSubmitted && !isCancelled && (
                 <div style={{ position: 'relative' }}>
                   <button
                     type="button"
@@ -3852,7 +4181,55 @@ function DocFormPageInner({ isSingleMode = false }) {
                   </button>
                   {getItemsOpen && (
                     <div className="dlv-popover" style={{ minWidth: 165, right: 0, left: 'auto' }}>
-                      {doctype === 'Request for Quotation' ? (
+                      {doctype === 'Purchase Order' ? (
+                        <>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setGetItemsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'Product Bundle',
+                                label: translateErpLabel('Product Bundle', i18n.language),
+                                onPick: (pickedPb) => handlePullPoItems('Product Bundle', pickedPb),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Product Bundle', i18n.language)}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setGetItemsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'Material Request',
+                                label: translateErpLabel('Material Request', i18n.language),
+                                onPick: (pickedMr) => handlePullPoItems('Material Request', pickedMr),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Material Request', i18n.language)}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setGetItemsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'Supplier Quotation',
+                                label: translateErpLabel('Supplier Quotation', i18n.language),
+                                onPick: (pickedSq) => handlePullPoItems('Supplier Quotation', pickedSq),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Supplier Quotation', i18n.language)}</span>
+                          </button>
+                        </>
+                      ) : doctype === 'Request for Quotation' ? (
                         <>
                           <button
                             type="button"
@@ -4100,7 +4477,7 @@ function DocFormPageInner({ isSingleMode = false }) {
                 </div>
               )}
 
-              {doctype === 'Request for Quotation' && !isSubmitted && !isCancelled && (
+              {(doctype === 'Request for Quotation' || doctype === 'Purchase Order') && !isSubmitted && !isCancelled && (
                 <div style={{ position: 'relative' }}>
                   <button
                     type="button"
@@ -4115,37 +4492,69 @@ function DocFormPageInner({ isSingleMode = false }) {
                     <ChevronDown size={14} />
                   </button>
                   {rfqToolsOpen && (
-                    <div className="dlv-popover" style={{ minWidth: 195, right: 0, left: 'auto' }}>
-                      <button
-                        type="button"
-                        className="dlv-menu-row"
-                        onClick={() => {
-                          setRfqToolsOpen(false);
-                          setLinkModal({
-                            open: true,
-                            targetDoctype: 'Material Request',
-                            label: translateErpLabel('Link to Material Requests', i18n.language),
-                            onPick: (pickedMr) => handlePullRfqItems('Material Request', pickedMr),
-                          });
-                        }}
-                      >
-                        <span>{translateErpLabel('Link to Material Requests', i18n.language)}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="dlv-menu-row"
-                        onClick={() => {
-                          setRfqToolsOpen(false);
-                          setLinkModal({
-                            open: true,
-                            targetDoctype: 'Supplier',
-                            label: translateErpLabel('Get Suppliers', i18n.language),
-                            onPick: (pickedSup) => handleAppendRfqSupplier(pickedSup),
-                          });
-                        }}
-                      >
-                        <span>{translateErpLabel('Get Suppliers', i18n.language)}</span>
-                      </button>
+                    <div className="dlv-popover" style={{ minWidth: 210, right: 0, left: 'auto' }}>
+                      {doctype === 'Purchase Order' ? (
+                        <>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setRfqToolsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'Material Request',
+                                label: translateErpLabel('Link to Material Requests', i18n.language),
+                                onPick: (pickedMr) => handlePullPoItems('Material Request', pickedMr),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Link to Material Requests', i18n.language)}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setRfqToolsOpen(false);
+                              handleUpdatePoLastPurchaseRates();
+                            }}
+                          >
+                            <span>{translateErpLabel('Update Rate as per Last Purchase', i18n.language)}</span>
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setRfqToolsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'Material Request',
+                                label: translateErpLabel('Link to Material Requests', i18n.language),
+                                onPick: (pickedMr) => handlePullRfqItems('Material Request', pickedMr),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Link to Material Requests', i18n.language)}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setRfqToolsOpen(false);
+                              setLinkModal({
+                                open: true,
+                                targetDoctype: 'Supplier',
+                                label: translateErpLabel('Get Suppliers', i18n.language),
+                                onPick: (pickedSup) => handleAppendRfqSupplier(pickedSup),
+                              });
+                            }}
+                          >
+                            <span>{translateErpLabel('Get Suppliers', i18n.language)}</span>
+                          </button>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
@@ -5490,6 +5899,9 @@ function DocFormPageInner({ isSingleMode = false }) {
                           }
                         >
                           {translateErpLabel(section.label, i18n.language)}
+                          {section.appendCurrency
+                            ? ` (${section.useCompanyCurrency ? compCurrency : docCurrency})`
+                            : ''}
                           {section.collapsible && (
                             <ChevronDown
                               size={14}
@@ -5591,6 +6003,28 @@ function DocFormPageInner({ isSingleMode = false }) {
                       {section.fullWidthFields?.length > 0 && (
                         <div className="items-col-stack" style={{ marginTop: section.leftFields?.length || section.rightFields?.length ? 12 : 0 }}>
                           {section.fullWidthFields.map((f) => renderDividedField(f))}
+                        </div>
+                      )}
+                      {(section.bottomLeftFields?.length > 0 || section.bottomMidFields?.length > 0 || section.bottomRightFields?.length > 0) && (
+                        <div
+                          className={
+                            section.bottomMidFields?.length > 0
+                              ? 'items-divided-cols-3'
+                              : 'items-divided-cols'
+                          }
+                          style={{ marginTop: 14 }}
+                        >
+                          <div className="items-col-stack">
+                            {(section.bottomLeftFields || []).map((f) => renderDividedField(f))}
+                          </div>
+                          {section.bottomMidFields?.length > 0 && (
+                            <div className="items-col-stack">
+                              {section.bottomMidFields.map((f) => renderDividedField(f))}
+                            </div>
+                          )}
+                          <div className="items-col-stack">
+                            {(section.bottomRightFields || []).map((f) => renderDividedField(f))}
+                          </div>
                         </div>
                       )}
                       {section.isPrintStylePreview && (
@@ -5786,6 +6220,9 @@ Details
                       {section.label && (
                         <h3 className="qtn-addr-title">
                           {translateErpLabel(section.label, i18n.language)}
+                          {section.appendCurrency
+                            ? ` (${section.useCompanyCurrency ? compCurrency : docCurrency})`
+                            : ''}
                         </h3>
                       )}
                       <div className="qe-grid-2">

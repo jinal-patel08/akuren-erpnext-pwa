@@ -54,6 +54,7 @@ export const ITEMS_MODULE_DOCTYPES = new Set([
   'Supplier',
   'Material Request',
   'Request for Quotation',
+  'Purchase Order',
 ]);
 
 export const ITEMS_CHILD_TABLE_COLUMNS = {
@@ -747,6 +748,49 @@ export function getItemsModuleDefaults(doctype, todayIso) {
       enable_item_search_index: 0,
     };
   }
+  if (doctype === 'Purchase Order') {
+    return {
+      naming_series: 'PUR-ORD-.YYYY.-',
+      transaction_date: todayIso || '',
+      is_subcontracted: 0,
+      currency: 'INR',
+      conversion_rate: 1,
+      buying_price_list: 'Standard Buying',
+      price_list_currency: 'INR',
+      plc_conversion_rate: 1,
+      ignore_pricing_rule: 0,
+      apply_discount_on: 'Grand Total',
+      disable_rounded_total: 0,
+      total_qty: 0,
+      total: 0,
+      base_total: 0,
+      net_total: 0,
+      base_net_total: 0,
+      total_taxes_and_charges: 0,
+      grand_total: 0,
+      rounding_adjustment: 0,
+      rounded_total: 0,
+      base_grand_total: 0,
+      base_rounding_adjustment: 0,
+      base_rounded_total: 0,
+      advance_paid: 0,
+      base_discount_amount: 0,
+      discount_amount: 0,
+      additional_discount_percentage: 0,
+      items: [
+        {
+          doctype: 'Purchase Order Item',
+          item_code: '',
+          schedule_date: todayIso || '',
+          qty: 0,
+          uom: '',
+          rate: 0,
+          amount: 0,
+          warehouse: '',
+        },
+      ],
+    };
+  }
   if (doctype === 'Journal Entry') {
     return {
       naming_series: 'ACC-JV-.YYYY.-',
@@ -802,8 +846,13 @@ function buildSection(metaMap, cfg, metaFields = []) {
   const midFields = (cfg.mid || []).map((s) => resolveField(metaMap, s, metaFields));
   const rightFields = (cfg.right || []).map((s) => resolveField(metaMap, s, metaFields));
   const fullWidthFields = (cfg.full || []).map((s) => resolveField(metaMap, s, metaFields));
+  const bottomLeftFields = (cfg.bottomLeft || []).map((s) => resolveField(metaMap, s, metaFields));
+  const bottomMidFields = (cfg.bottomMid || []).map((s) => resolveField(metaMap, s, metaFields));
+  const bottomRightFields = (cfg.bottomRight || []).map((s) => resolveField(metaMap, s, metaFields));
   return {
     label: cfg.label || '',
+    appendCurrency: Boolean(cfg.appendCurrency),
+    useCompanyCurrency: Boolean(cfg.useCompanyCurrency),
     subtitleKey: cfg.subtitleKey || '',
     learnMoreUrl: cfg.learnMoreUrl || '',
     bannerKey: cfg.bannerKey || '',
@@ -826,7 +875,19 @@ function buildSection(metaMap, cfg, metaFields = []) {
     midFields,
     rightFields,
     fullWidthFields,
-    fields: [...topFullFields, ...leftFields, ...midFields, ...rightFields, ...fullWidthFields],
+    bottomLeftFields,
+    bottomMidFields,
+    bottomRightFields,
+    fields: [
+      ...topFullFields,
+      ...leftFields,
+      ...midFields,
+      ...rightFields,
+      ...fullWidthFields,
+      ...bottomLeftFields,
+      ...bottomMidFields,
+      ...bottomRightFields,
+    ],
   };
 }
 
@@ -6270,6 +6331,527 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldtype: 'Link',
                 options: 'Address',
               },
+            ],
+          }, metaFields),
+        ],
+      },
+    ];
+  }
+
+  if (doctype === 'Purchase Order') {
+    return [
+      {
+        label: 'Details',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            left: [
+              {
+                fieldname: 'naming_series',
+                label: 'Series',
+                fieldtype: 'Select',
+                options: 'PUR-ORD-.YYYY.-',
+                reqd: 1,
+              },
+              {
+                fieldname: 'supplier',
+                label: 'Supplier',
+                fieldtype: 'Link',
+                options: 'Supplier',
+                reqd: 1,
+              },
+            ],
+            mid: [
+              {
+                fieldname: 'transaction_date',
+                label: 'Date',
+                fieldtype: 'Date',
+                reqd: 1,
+              },
+              {
+                fieldname: 'schedule_date',
+                label: 'Required By',
+                fieldtype: 'Date',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'is_subcontracted',
+                label: 'Is Subcontracted',
+                fieldtype: 'Check',
+              },
+              {
+                fieldname: 'supplier_warehouse',
+                label: 'Supplier Warehouse',
+                fieldtype: 'Link',
+                options: 'Warehouse',
+                showWhenCheckedField: 'is_subcontracted',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Currency and Price List',
+            collapsible: true,
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'currency',
+                label: 'Currency',
+                fieldtype: 'Link',
+                options: 'Currency',
+                reqd: 1,
+              },
+              {
+                fieldname: 'conversion_rate',
+                label: 'Exchange Rate',
+                fieldtype: 'Float',
+                reqd: 1,
+              },
+            ],
+            right: [
+              {
+                fieldname: 'buying_price_list',
+                label: 'Price List',
+                fieldtype: 'Link',
+                options: 'Price List',
+              },
+              {
+                fieldname: 'price_list_currency',
+                label: 'Price List Currency',
+                fieldtype: 'Link',
+                options: 'Currency',
+              },
+              {
+                fieldname: 'plc_conversion_rate',
+                label: 'Price List Exchange Rate',
+                fieldtype: 'Float',
+              },
+              {
+                fieldname: 'ignore_pricing_rule',
+                label: 'Ignore Pricing Rule',
+                fieldtype: 'Check',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Shipping Details',
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'wo_nos',
+                label: "W.O. No's",
+                fieldtype: 'Data',
+              },
+              {
+                fieldname: 'ship_via',
+                label: 'Ship Via',
+                fieldtype: 'Data',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'fob',
+                label: 'F.O.B.',
+                fieldtype: 'Data',
+              },
+              {
+                fieldname: 'shipping_terms',
+                label: 'Shipping Terms',
+                fieldtype: 'Data',
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'scan_barcode',
+                label: 'Scan Barcode',
+                fieldtype: 'Data',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'set_warehouse',
+                label: 'Set Target Warehouse',
+                fieldtype: 'Link',
+                options: 'Warehouse',
+              },
+            ],
+            full: [
+              {
+                fieldname: 'items',
+                label: 'Items',
+                fieldtype: 'Table',
+                options: 'Purchase Order Item',
+                isGridTable: true,
+                hasUpload: true,
+                hasMultiple: true,
+                reqd: 1,
+                gridColumns: [
+                  { fieldname: 'item_code', label: 'Item Code', fieldtype: 'Link', options: 'Item', reqd: 1 },
+                  { fieldname: 'schedule_date', label: 'Required By', fieldtype: 'Date', reqd: 1 },
+                  { fieldname: 'qty', label: 'Quantity', fieldtype: 'Float', reqd: 1 },
+                  { fieldname: 'uom', label: 'UOM', fieldtype: 'Link', options: 'UOM', reqd: 1 },
+                  { fieldname: 'rate', label: 'Rate', fieldtype: 'Currency' },
+                  { fieldname: 'amount', label: 'Amount', fieldtype: 'Currency', read_only: 1 },
+                  { fieldname: 'min_price', label: 'Min Price', fieldtype: 'Currency', read_only: 1 },
+                  { fieldname: 'max_price', label: 'Max Price', fieldtype: 'Currency', read_only: 1 },
+                  { fieldname: 'warehouse', label: 'Target Warehouse', fieldtype: 'Link', options: 'Warehouse' },
+                ],
+              },
+            ],
+            bottomLeft: [
+              {
+                fieldname: 'total_qty',
+                label: 'Total Quantity',
+                fieldtype: 'Float',
+                read_only: 1,
+              },
+            ],
+            bottomMid: [
+              {
+                fieldname: 'base_total',
+                label: 'Total (Company Currency)',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+                useCompanyCurrency: true,
+              },
+              {
+                fieldname: 'base_net_total',
+                label: 'Net Total (Company Currency)',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+                useCompanyCurrency: true,
+              },
+            ],
+            bottomRight: [
+              {
+                fieldname: 'total',
+                label: 'Total',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+              },
+              {
+                fieldname: 'net_total',
+                label: 'Net Total',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Taxes and Charges',
+            left: [
+              {
+                fieldname: 'tax_category',
+                label: 'Tax Category',
+                fieldtype: 'Link',
+                options: 'Tax Category',
+              },
+              {
+                fieldname: 'taxes_and_charges',
+                label: 'Purchase Taxes and Charges Template',
+                fieldtype: 'Link',
+                options: 'Purchase Taxes and Charges Template',
+              },
+            ],
+            mid: [
+              {
+                fieldname: 'shipping_rule',
+                label: 'Shipping Rule',
+                fieldtype: 'Link',
+                options: 'Shipping Rule',
+              },
+            ],
+            right: [
+              {
+                fieldname: 'incoterm',
+                label: 'Incoterm',
+                fieldtype: 'Link',
+                options: 'Incoterm',
+              },
+            ],
+            full: [
+              {
+                fieldname: 'taxes',
+                label: 'Purchase Taxes and Charges',
+                fieldtype: 'Table',
+                options: 'Purchase Taxes and Charges',
+                isGridTable: true,
+                gridColumns: [
+                  {
+                    fieldname: 'charge_type',
+                    label: 'Type',
+                    fieldtype: 'Select',
+                    options:
+                      '\nActual\nOn Net Total\nOn Previous Row Amount\nOn Previous Row Total\nOn Item Quantity',
+                    reqd: 1,
+                  },
+                  {
+                    fieldname: 'account_head',
+                    label: 'Account Head',
+                    fieldtype: 'Link',
+                    options: 'Account',
+                    reqd: 1,
+                  },
+                  { fieldname: 'rate', label: 'Tax Rate', fieldtype: 'Float' },
+                  { fieldname: 'net_amount', label: 'Net Amount', fieldtype: 'Currency', read_only: 1 },
+                  { fieldname: 'tax_amount', label: 'Amount', fieldtype: 'Currency' },
+                  { fieldname: 'total', label: 'Total', fieldtype: 'Currency', read_only: 1 },
+                ],
+              },
+            ],
+            bottomRight: [
+              {
+                fieldname: 'total_taxes_and_charges',
+                label: 'Total Taxes and Charges',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Totals',
+            appendCurrency: true,
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'grand_total',
+                label: 'Grand Total',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+              },
+            ],
+            right: [
+              {
+                fieldname: 'disable_rounded_total',
+                label: 'Disable Rounded Total',
+                fieldtype: 'Check',
+              },
+              {
+                fieldname: 'rounding_adjustment',
+                label: 'Rounding Adjustment',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+              },
+              {
+                fieldname: 'rounded_total',
+                label: 'Rounded Total',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Totals (Company Currency)',
+            appendCurrency: true,
+            useCompanyCurrency: true,
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'base_grand_total',
+                label: 'Grand Total',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+                useCompanyCurrency: true,
+              },
+            ],
+            right: [
+              {
+                fieldname: 'base_rounding_adjustment',
+                label: 'Rounding Adjustment',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+                useCompanyCurrency: true,
+              },
+              {
+                fieldname: 'base_rounded_total',
+                label: 'Rounded Total',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+                useCompanyCurrency: true,
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'advance_paid',
+                label: 'Advance Paid (Company Currency)',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+                useCompanyCurrency: true,
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Additional Discount',
+            collapsible: true,
+            twoColLayout: true,
+            left: [
+              {
+                fieldname: 'apply_discount_on',
+                label: 'Apply Additional Discount On',
+                fieldtype: 'Select',
+                options: 'Grand Total\nNet Total',
+              },
+              {
+                fieldname: 'base_discount_amount',
+                label: 'Additional Discount Amount (Company Currency)',
+                fieldtype: 'Currency',
+                read_only: 1,
+                isReadOnlyCurrency: true,
+                useCompanyCurrency: true,
+              },
+            ],
+            right: [
+              {
+                fieldname: 'additional_discount_percentage',
+                label: 'Additional Discount Percentage',
+                fieldtype: 'Float',
+              },
+              {
+                fieldname: 'discount_amount',
+                label: 'Additional Discount Amount',
+                fieldtype: 'Currency',
+              },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Address & Contact',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'Supplier Address',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'supplier_address', label: 'Supplier Address', fieldtype: 'Link', options: 'Address' },
+              { fieldname: 'address_display', label: 'Address', fieldtype: 'Small Text', read_only: 1 },
+            ],
+            right: [
+              { fieldname: 'contact_person', label: 'Contact Person', fieldtype: 'Link', options: 'Contact' },
+              { fieldname: 'contact_display', label: 'Contact', fieldtype: 'Small Text', read_only: 1 },
+              { fieldname: 'contact_mobile', label: 'Mobile No', fieldtype: 'Small Text', read_only: 1 },
+              { fieldname: 'contact_email', label: 'Contact Email', fieldtype: 'Small Text', read_only: 1 },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Shipping Address',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'shipping_address', label: 'Shipping Address', fieldtype: 'Link', options: 'Address' },
+              { fieldname: 'shipping_address_display', label: 'Shipping Address Details', fieldtype: 'Small Text', read_only: 1 },
+            ],
+            right: [
+              { fieldname: 'dispatch_address', label: 'Dispatch Address', fieldtype: 'Link', options: 'Address' },
+              { fieldname: 'dispatch_address_display', label: 'Dispatch Address Details', fieldtype: 'Small Text', read_only: 1 },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Company Billing Address',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'billing_address', label: 'Company Billing Address', fieldtype: 'Link', options: 'Address' },
+              { fieldname: 'billing_address_display', label: 'Billing Address Details', fieldtype: 'Small Text', read_only: 1 },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'Terms',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'Payment Terms',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'payment_terms_template', label: 'Payment Terms Template', fieldtype: 'Link', options: 'Payment Terms Template' },
+            ],
+            full: [
+              {
+                fieldname: 'payment_schedule',
+                label: 'Payment Schedule',
+                fieldtype: 'Table',
+                options: 'Payment Schedule',
+                isGridTable: true,
+                gridColumns: [
+                  { fieldname: 'payment_term', label: 'Payment Term', fieldtype: 'Link', options: 'Payment Term' },
+                  { fieldname: 'description', label: 'Description', fieldtype: 'Small Text' },
+                  { fieldname: 'due_date', label: 'Due Date', fieldtype: 'Date', reqd: 1 },
+                  { fieldname: 'invoice_portion', label: 'Invoice Portion', fieldtype: 'Percent' },
+                  { fieldname: 'payment_amount', label: 'Payment Amount', fieldtype: 'Currency', reqd: 1 },
+                ],
+              },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Terms and Conditions',
+            twoColLayout: true,
+            left: [
+              { fieldname: 'tc_name', label: 'Terms', fieldtype: 'Link', options: 'Terms and Conditions' },
+            ],
+            full: [
+              { fieldname: 'terms', label: 'Terms and Conditions', fieldtype: 'Text Editor' },
+            ],
+          }, metaFields),
+        ],
+      },
+      {
+        label: 'More Info',
+        isDividedCard: true,
+        sections: [
+          buildSection(metaMap, {
+            label: 'Order Status',
+            collapsible: true,
+            twoColLayout: true,
+            left: [
+              { fieldname: 'status', label: 'Status', fieldtype: 'Data', read_only: 1 },
+            ],
+            right: [
+              { fieldname: 'per_billed', label: '% Billed', fieldtype: 'Percent', read_only: 1 },
+              { fieldname: 'per_received', label: '% Received', fieldtype: 'Percent', read_only: 1 },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'Printing Settings',
+            collapsible: true,
+            twoColLayout: true,
+            left: [
+              { fieldname: 'letter_head', label: 'Letter Head', fieldtype: 'Link', options: 'Letter Head' },
+              { fieldname: 'select_print_heading', label: 'Print Heading', fieldtype: 'Link', options: 'Print Heading' },
+            ],
+            right: [
+              { fieldname: 'group_same_items', label: 'Group same items', fieldtype: 'Check' },
+              { fieldname: 'language', label: 'Print Language', fieldtype: 'Data' },
+            ],
+          }, metaFields),
+          buildSection(metaMap, {
+            label: 'More Information',
+            collapsible: true,
+            twoColLayout: true,
+            left: [
+              { fieldname: 'company', label: 'Company', fieldtype: 'Link', options: 'Company' },
+              { fieldname: 'supplier_name', label: 'Supplier Name', fieldtype: 'Data', read_only: 1 },
+            ],
+            right: [
+              { fieldname: 'amended_from', label: 'Amended From', fieldtype: 'Link', options: 'Purchase Order', read_only: 1 },
+              { fieldname: 'title', label: 'Title', fieldtype: 'Data' },
             ],
           }, metaFields),
         ],

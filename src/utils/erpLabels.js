@@ -2609,7 +2609,23 @@ const ERP_TERM_TRANSLATIONS = {
   '% Billed': { gu: '% બિલ થયેલ', hi: '% बिल किया गया' },
   'Approved': { gu: 'મંજૂર', hi: 'स्वीकृत' },
   'Delivered': { gu: 'ડિલિવર થયેલ', hi: 'डिलीवर किया गया' },
-  'Completed': { gu: 'પૂર્ણ', hi: 'पूर्ण' }
+  'Completed': { gu: 'પૂર્ણ', hi: 'पूर्ण' },
+  'Is Subcontracted': { gu: 'સબકોન્ટ્રાક્ટેડ છે', hi: 'सबकॉन्ट्रैक्टेड है' },
+  "W.O. No's": { gu: "W.O. નંબર", hi: "W.O. नंबर" },
+  'F.O.B.': { gu: 'F.O.B.', hi: 'F.O.B.' },
+  'Ship Via': { gu: 'શિપ દ્વારા', hi: 'शिप माध्यम' },
+  'Shipping Terms': { gu: 'શિપિંગ શરતો', hi: 'शिपिंग शर्तें' },
+  'Shipping Details': { gu: 'શિપિંગ વિગતો', hi: 'शिपिंग विवरण' },
+  'Min Price': { gu: 'લઘુત્તમ કિંમત', hi: 'न्यूनतम मूल्य' },
+  'Max Price': { gu: 'મહત્તમ કિંમત', hi: 'अधिकतम मूल्य' },
+  'Target Warehouse': { gu: 'લક્ષ્ય વેરહાઉસ', hi: 'लक्ष्य गोदाम' },
+  'Net Total (Company Currency)': { gu: 'નેટ કુલ (કંપની ચલણ)', hi: 'शुद्ध कुल (कंपनी मुद्रा)' },
+  'Totals': { gu: 'કુલ', hi: 'कुल' },
+  'Totals (Company Currency)': { gu: 'કુલ (કંપની ચલણ)', hi: 'कुल (कंपनी मुद्रा)' },
+  'Advance Paid (Company Currency)': { gu: 'એડવાન્સ ચૂકવેલ (કંપની ચલણ)', hi: 'अग्रिम भुगतान (कंपनी मुद्रा)' },
+  'Additional Discount Amount (Company Currency)': { gu: 'વધારાની ડિસ્કાઉન્ટ રકમ (કંપની ચલણ)', hi: 'अतिरिक्त छूट राशि (कंपनी मुद्रा)' },
+  'Update Rate as per Last Purchase': { gu: 'છેલ્લી ખરીદી મુજબ દર અપડેટ કરો', hi: 'पिछली खरीद के अनुसार दर अपडेट करें' },
+  'Order Status': { gu: 'ઓર્ડર સ્થિતિ', hi: 'ऑर्डर स्थिति' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

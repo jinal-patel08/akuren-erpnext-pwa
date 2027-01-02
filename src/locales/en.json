@@ -1695,5 +1695,8 @@
     "setStatementBalanceTitle": "Set closing balance as per bank statement",
     "setStatementBalanceDesc": "Enter the closing balance for {{account}} as of {{date}}",
     "closingBalance": "Closing Balance"
+  },
+  "purchaseOrderModule": {
+    "ratesUpdated": "Item rates updated as per last purchase"
   }
 }

@@ -1695,5 +1695,8 @@
     "setStatementBalanceTitle": "બેંક સ્ટેટમેન્ટ મુજબ બંધ બેલેન્સ સેટ કરો",
     "setStatementBalanceDesc": "{{date}} ના રોજ {{account}} માટે બંધ બેલેન્સ દાખલ કરો",
     "closingBalance": "બંધ બેલેન્સ"
+  },
+  "purchaseOrderModule": {
+    "ratesUpdated": "છેલ્લી ખરીદી મુજબ આઇટમના દર અપડેટ થયા"
   }
 }

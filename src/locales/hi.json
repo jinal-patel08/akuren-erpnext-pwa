@@ -1695,5 +1695,8 @@
     "setStatementBalanceTitle": "बैंक स्टेटमेंट के अनुसार अंतिम शेष सेट करें",
     "setStatementBalanceDesc": "{{date}} तक {{account}} के लिए अंतिम शेष दर्ज करें",
     "closingBalance": "अंतिम शेष"
+  },
+  "purchaseOrderModule": {
+    "ratesUpdated": "पिछली खरीद के अनुसार आइटम दरें अपडेट की गईं"
   }
 }

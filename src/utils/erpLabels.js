@@ -2625,7 +2625,8 @@ const ERP_TERM_TRANSLATIONS = {
   'Advance Paid (Company Currency)': { gu: 'એડવાન્સ ચૂકવેલ (કંપની ચલણ)', hi: 'अग्रिम भुगतान (कंपनी मुद्रा)' },
   'Additional Discount Amount (Company Currency)': { gu: 'વધારાની ડિસ્કાઉન્ટ રકમ (કંપની ચલણ)', hi: 'अतिरिक्त छूट राशि (कंपनी मुद्रा)' },
   'Update Rate as per Last Purchase': { gu: 'છેલ્લી ખરીદી મુજબ દર અપડેટ કરો', hi: 'पिछली खरीद के अनुसार दर अपडेट करें' },
-  'Order Status': { gu: 'ઓર્ડર સ્થિતિ', hi: 'ऑर्डर स्थिति' }
+  'Order Status': { gu: 'ઓર્ડર સ્થિતિ', hi: 'ऑर्डर स्थिति' },
+  'Supplier Contact': { gu: 'સપ્લાયર સંપર્ક', hi: 'आपूर्तिकर्ता संपर्क' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

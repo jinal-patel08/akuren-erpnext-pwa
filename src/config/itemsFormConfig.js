@@ -6742,25 +6742,19 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
             twoColLayout: true,
             left: [
               { fieldname: 'supplier_address', label: 'Supplier Address', fieldtype: 'Link', options: 'Address' },
-              { fieldname: 'address_display', label: 'Address', fieldtype: 'Small Text', read_only: 1 },
             ],
             right: [
-              { fieldname: 'contact_person', label: 'Contact Person', fieldtype: 'Link', options: 'Contact' },
-              { fieldname: 'contact_display', label: 'Contact', fieldtype: 'Small Text', read_only: 1 },
-              { fieldname: 'contact_mobile', label: 'Mobile No', fieldtype: 'Small Text', read_only: 1 },
-              { fieldname: 'contact_email', label: 'Contact Email', fieldtype: 'Small Text', read_only: 1 },
+              { fieldname: 'contact_person', label: 'Supplier Contact', fieldtype: 'Link', options: 'Contact' },
             ],
           }, metaFields),
           buildSection(metaMap, {
             label: 'Shipping Address',
             twoColLayout: true,
             left: [
-              { fieldname: 'shipping_address', label: 'Shipping Address', fieldtype: 'Link', options: 'Address' },
-              { fieldname: 'shipping_address_display', label: 'Shipping Address Details', fieldtype: 'Small Text', read_only: 1 },
+              { fieldname: 'dispatch_address', label: 'Dispatch Address', fieldtype: 'Link', options: 'Address' },
             ],
             right: [
-              { fieldname: 'dispatch_address', label: 'Dispatch Address', fieldtype: 'Link', options: 'Address' },
-              { fieldname: 'dispatch_address_display', label: 'Dispatch Address Details', fieldtype: 'Small Text', read_only: 1 },
+              { fieldname: 'shipping_address', label: 'Shipping Address', fieldtype: 'Link', options: 'Address' },
             ],
           }, metaFields),
           buildSection(metaMap, {
@@ -6768,7 +6762,6 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
             twoColLayout: true,
             left: [
               { fieldname: 'billing_address', label: 'Company Billing Address', fieldtype: 'Link', options: 'Address' },
-              { fieldname: 'billing_address_display', label: 'Billing Address Details', fieldtype: 'Small Text', read_only: 1 },
             ],
           }, metaFields),
         ],

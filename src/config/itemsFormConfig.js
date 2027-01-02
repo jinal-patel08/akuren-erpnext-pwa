@@ -853,6 +853,9 @@ function buildSection(metaMap, cfg, metaFields = []) {
     label: cfg.label || '',
     appendCurrency: Boolean(cfg.appendCurrency),
     useCompanyCurrency: Boolean(cfg.useCompanyCurrency),
+    collapsedByDefaultWhenSaved: Boolean(cfg.collapsedByDefaultWhenSaved),
+    hideSectionWhenSavedSameCurrency: Boolean(cfg.hideSectionWhenSavedSameCurrency),
+    hideSectionWhenSavedAndAllEmpty: cfg.hideSectionWhenSavedAndAllEmpty || null,
     subtitleKey: cfg.subtitleKey || '',
     learnMoreUrl: cfg.learnMoreUrl || '',
     bannerKey: cfg.bannerKey || '',
@@ -6352,6 +6355,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldtype: 'Select',
                 options: 'PUR-ORD-.YYYY.-',
                 reqd: 1,
+                hideWhenSaved: true,
               },
               {
                 fieldname: 'supplier',
@@ -6359,6 +6363,12 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldtype: 'Link',
                 options: 'Supplier',
                 reqd: 1,
+              },
+              {
+                fieldname: 'order_confirmation_no',
+                label: 'Order Confirmation No',
+                fieldtype: 'Data',
+                showWhenSaved: true,
               },
             ],
             mid: [
@@ -6392,6 +6402,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
           buildSection(metaMap, {
             label: 'Currency and Price List',
             collapsible: true,
+            collapsedByDefaultWhenSaved: true,
             twoColLayout: true,
             left: [
               {
@@ -6436,6 +6447,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
           buildSection(metaMap, {
             label: 'Shipping Details',
             twoColLayout: true,
+            hideSectionWhenSavedAndAllEmpty: ['wo_nos', 'ship_via', 'fob', 'shipping_terms'],
             left: [
               {
                 fieldname: 'wo_nos',
@@ -6468,6 +6480,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldname: 'scan_barcode',
                 label: 'Scan Barcode',
                 fieldtype: 'Data',
+                hideWhenSubmitted: true,
               },
             ],
             right: [
@@ -6517,6 +6530,8 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 read_only: 1,
                 isReadOnlyCurrency: true,
                 useCompanyCurrency: true,
+                appendCurrency: true,
+                hideWhenSavedSameCurrency: true,
               },
               {
                 fieldname: 'base_net_total',
@@ -6525,6 +6540,8 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 read_only: 1,
                 isReadOnlyCurrency: true,
                 useCompanyCurrency: true,
+                appendCurrency: true,
+                hideWhenSavedSameCurrency: true,
               },
             ],
             bottomRight: [
@@ -6534,6 +6551,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldtype: 'Currency',
                 read_only: 1,
                 isReadOnlyCurrency: true,
+                appendCurrency: true,
               },
               {
                 fieldname: 'net_total',
@@ -6541,11 +6559,14 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldtype: 'Currency',
                 read_only: 1,
                 isReadOnlyCurrency: true,
+                appendCurrency: true,
+                hideWhenSavedSameNetTotal: true,
               },
             ],
           }, metaFields),
           buildSection(metaMap, {
             label: 'Taxes and Charges',
+            hideSectionWhenSavedAndAllEmpty: ['tax_category', 'taxes_and_charges', 'shipping_rule', 'incoterm', 'taxes'],
             left: [
               {
                 fieldname: 'tax_category',
@@ -6613,6 +6634,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldtype: 'Currency',
                 read_only: 1,
                 isReadOnlyCurrency: true,
+                appendCurrency: true,
               },
             ],
           }, metaFields),
@@ -6627,6 +6649,14 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldtype: 'Currency',
                 read_only: 1,
                 isReadOnlyCurrency: true,
+                appendCurrency: true,
+              },
+              {
+                fieldname: 'in_words',
+                label: 'In Words',
+                fieldtype: 'Data',
+                read_only: 1,
+                showWhenSaved: true,
               },
             ],
             right: [
@@ -6641,6 +6671,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldtype: 'Currency',
                 read_only: 1,
                 isReadOnlyCurrency: true,
+                appendCurrency: true,
               },
               {
                 fieldname: 'rounded_total',
@@ -6648,6 +6679,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldtype: 'Currency',
                 read_only: 1,
                 isReadOnlyCurrency: true,
+                appendCurrency: true,
               },
             ],
           }, metaFields),
@@ -6655,6 +6687,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
             label: 'Totals (Company Currency)',
             appendCurrency: true,
             useCompanyCurrency: true,
+            hideSectionWhenSavedSameCurrency: true,
             twoColLayout: true,
             left: [
               {
@@ -6664,6 +6697,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 read_only: 1,
                 isReadOnlyCurrency: true,
                 useCompanyCurrency: true,
+                appendCurrency: true,
               },
             ],
             right: [
@@ -6674,6 +6708,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 read_only: 1,
                 isReadOnlyCurrency: true,
                 useCompanyCurrency: true,
+                appendCurrency: true,
               },
               {
                 fieldname: 'base_rounded_total',
@@ -6682,6 +6717,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 read_only: 1,
                 isReadOnlyCurrency: true,
                 useCompanyCurrency: true,
+                appendCurrency: true,
               },
             ],
           }, metaFields),
@@ -6695,6 +6731,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 read_only: 1,
                 isReadOnlyCurrency: true,
                 useCompanyCurrency: true,
+                appendCurrency: true,
               },
             ],
           }, metaFields),
@@ -6716,6 +6753,8 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 read_only: 1,
                 isReadOnlyCurrency: true,
                 useCompanyCurrency: true,
+                appendCurrency: true,
+                hideWhenSavedSameCurrency: true,
               },
             ],
             right: [
@@ -6728,6 +6767,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
                 fieldname: 'discount_amount',
                 label: 'Additional Discount Amount',
                 fieldtype: 'Currency',
+                appendCurrency: true,
               },
             ],
           }, metaFields),
@@ -6735,6 +6775,7 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
       },
       {
         label: 'Address & Contact',
+        showTabWhenNewOrAnyFieldSet: ['supplier_address', 'contact_person', 'dispatch_address', 'shipping_address', 'billing_address'],
         isDividedCard: true,
         sections: [
           buildSection(metaMap, {
@@ -6848,6 +6889,13 @@ export function buildItemsModuleTabs(doctype, meta, metaDerivedTabs = [], isNew 
             ],
           }, metaFields),
         ],
+      },
+      {
+        label: 'Connections',
+        showTabWhenSaved: true,
+        isDividedCard: true,
+        isPoConnectionsTab: true,
+        sections: [],
       },
     ];
   }

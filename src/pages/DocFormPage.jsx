@@ -1167,6 +1167,8 @@ function DocFormPageInner({ isSingleMode = false }) {
   const [customGridCols, setCustomGridCols] = useState({});
   const [getItemsOpen, setGetItemsOpen] = useState(false);
   const [rfqToolsOpen, setRfqToolsOpen] = useState(false);
+  const [poStatusOpen, setPoStatusOpen] = useState(false);
+  const [poCreateOpen, setPoCreateOpen] = useState(false);
   const [rfqPreviewOpen, setRfqPreviewOpen] = useState(false);
   const [quickJeOpen, setQuickJeOpen] = useState(false);
   const [expandedCodeFields, setExpandedCodeFields] = useState({});
@@ -1640,10 +1642,20 @@ function DocFormPageInner({ isSingleMode = false }) {
 
   const visibleTabs = useMemo(
     () =>
-      tabbedSections.filter(
-        (tb) => !tb.showTabWhenCheckedField || Boolean(Number(doc[tb.showTabWhenCheckedField]))
-      ),
-    [tabbedSections, doc]
+      tabbedSections.filter((tb) => {
+        if (tb.showTabWhenCheckedField && !Number(doc[tb.showTabWhenCheckedField])) {
+          return false;
+        }
+        if (tb.showTabWhenSaved && isNew) {
+          return false;
+        }
+        if (Array.isArray(tb.showTabWhenNewOrAnyFieldSet) && !isNew && Number(doc.docstatus) > 0) {
+          const anySet = tb.showTabWhenNewOrAnyFieldSet.some((fn) => String(doc[fn] ?? '').trim());
+          if (!anySet) return false;
+        }
+        return true;
+      }),
+    [tabbedSections, doc, isNew]
   );
 
   const safeActiveTab = activeTab < visibleTabs.length ? activeTab : 0;
@@ -2979,6 +2991,57 @@ function DocFormPageInner({ isSingleMode = false }) {
     }
   };
 
+  const handlePoUpdateStatus = async (statusVal) => {
+    if (!doc.name) return;
+    setError('');
+    setSaving(true);
+    try {
+      await apiRequest('/api/method/erpnext.buying.doctype.purchase_order.purchase_order.update_status', {
+        method: 'POST',
+        body: { status: statusVal, name: doc.name },
+      });
+      await loadForm();
+      setSuccess(`${translateErpLabel('Status', i18n.language)}: ${translateErpLabel(statusVal, i18n.language)}`);
+    } catch (err) {
+      setError(err?.message || t('common.saveError'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePoCreateDoc = (targetDt) => {
+    const mappedItems = (Array.isArray(doc.items) ? doc.items : []).map((it) => ({
+      ...it,
+      name: undefined,
+      doctype:
+        targetDt === 'Purchase Receipt'
+          ? 'Purchase Receipt Item'
+          : targetDt === 'Purchase Invoice'
+          ? 'Purchase Invoice Item'
+          : undefined,
+      purchase_order: doc.name,
+      po_detail: it.name,
+    }));
+    const prefill =
+      targetDt === 'Payment Entry'
+        ? {
+            payment_type: 'Pay',
+            party_type: 'Supplier',
+            party: doc.supplier || '',
+            company: doc.company || defaultCompanyRef.current || '',
+            paid_amount: Number(doc.grand_total || 0),
+          }
+        : {
+            supplier: doc.supplier || '',
+            company: doc.company || defaultCompanyRef.current || '',
+            currency: doc.currency || compCurrency,
+            set_warehouse: doc.set_warehouse || '',
+            taxes_and_charges: doc.taxes_and_charges || '',
+            items: mappedItems.filter((x) => x.doctype),
+          };
+    navigate(`/doctype/${encodeURIComponent(targetDt)}/new`, { state: { prefill } });
+  };
+
   const handlePullPoItems = async (sourceDoctype, sourceName) => {
     if (!sourceName) return;
     setError('');
@@ -4093,6 +4156,21 @@ function DocFormPageInner({ isSingleMode = false }) {
                   : doc.name}
               </strong>
               {badge && <span className={`badge ${badge.className}`}>{t(badge.labelKey)}</span>}
+              {doctype === 'Purchase Order' && !isNew && doc.status && (
+                <span
+                  className={`dlv-status-pill ${
+                    ['Approved', 'Completed', 'Delivered', 'Submitted'].includes(doc.status)
+                      ? 'active'
+                      : ['Cancelled', 'Draft', 'Closed'].includes(doc.status)
+                      ? 'disabled'
+                      : ['To Receive and Bill', 'To Bill', 'To Receive', 'On Hold'].includes(doc.status)
+                      ? 'warning'
+                      : 'enabled'
+                  }`}
+                >
+                  {translateErpLabel(doc.status, i18n.language)}
+                </span>
+              )}
               {!isSingle && isNew && <span className="badge badge-warning">{t('desk.notSaved')}</span>}
               {doctype === 'Bank Clearance' && (
                 <span className="badge badge-warning">{t('desk.notSaved')}</span>
@@ -4130,6 +4208,123 @@ function DocFormPageInner({ isSingleMode = false }) {
             </div>
 
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {doctype === 'Purchase Order' && !isNew && isSubmitted && (
+                <>
+                  <div style={{ position: 'relative' }}>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      disabled={saving}
+                      onClick={() => {
+                        setPoCreateOpen(false);
+                        setPoStatusOpen((v) => !v);
+                      }}
+                    >
+                      <span>{translateErpLabel('Status', i18n.language)}</span>
+                      <ChevronDown size={14} />
+                    </button>
+                    {poStatusOpen && (
+                      <div className="dlv-popover" style={{ minWidth: 140, right: 0, left: 'auto' }}>
+                        {doc.status !== 'Closed' ? (
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setPoStatusOpen(false);
+                              handlePoUpdateStatus('Closed');
+                            }}
+                          >
+                            <span>{translateErpLabel('Close', i18n.language)}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setPoStatusOpen(false);
+                              handlePoUpdateStatus('Submitted');
+                            }}
+                          >
+                            <span>{translateErpLabel('Re-open', i18n.language)}</span>
+                          </button>
+                        )}
+                        {doc.status !== 'On Hold' ? (
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setPoStatusOpen(false);
+                              handlePoUpdateStatus('On Hold');
+                            }}
+                          >
+                            <span>{translateErpLabel('Hold', i18n.language)}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="dlv-menu-row"
+                            onClick={() => {
+                              setPoStatusOpen(false);
+                              handlePoUpdateStatus('Submitted');
+                            }}
+                          >
+                            <span>{translateErpLabel('Resume', i18n.language)}</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={saving}
+                      onClick={() => {
+                        setPoStatusOpen(false);
+                        setPoCreateOpen((v) => !v);
+                      }}
+                    >
+                      <span>{t('common.create')}</span>
+                      <ChevronDown size={14} />
+                    </button>
+                    {poCreateOpen && (
+                      <div className="dlv-popover" style={{ minWidth: 170, right: 0, left: 'auto' }}>
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setPoCreateOpen(false);
+                            handlePoCreateDoc('Purchase Receipt');
+                          }}
+                        >
+                          <span>{translateErpLabel('Purchase Receipt', i18n.language)}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setPoCreateOpen(false);
+                            handlePoCreateDoc('Purchase Invoice');
+                          }}
+                        >
+                          <span>{translateErpLabel('Purchase Invoice', i18n.language)}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="dlv-menu-row"
+                          onClick={() => {
+                            setPoCreateOpen(false);
+                            handlePoCreateDoc('Payment Entry');
+                          }}
+                        >
+                          <span>{translateErpLabel('Payment', i18n.language)}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+
               {!isSingle && !isNew && doc.name && (
                 <a
                   href={buildApiUrl(
@@ -5144,8 +5339,10 @@ function DocFormPageInner({ isSingleMode = false }) {
                             {childFields.map((cf) => (
                               <th key={cf.fieldname}>
                                 <span>
-                                  {['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice'].includes(doctype)
-                                    ? getDocCurrencyLabel(cf, docCurrency, i18n.language, doctype)
+                                  {['Quotation', 'Sales Order', 'Delivery Note', 'Sales Invoice', 'Purchase Invoice', 'Purchase Order'].includes(doctype)
+                                    ? ['min_price', 'max_price'].includes(cf.fieldname)
+                                      ? translateErpLabel(cf.label || cf.fieldname, i18n.language)
+                                      : getDocCurrencyLabel(cf, docCurrency, i18n.language, doctype)
                                     : translateErpLabel(cf.label || cf.fieldname, i18n.language)}
                                 </span>
                                 {cf.reqd ? <span className="grid-req-star"> *</span> : null}
@@ -5386,6 +5583,34 @@ function DocFormPageInner({ isSingleMode = false }) {
                         )}
                       </div>
                     )}
+                    {disabled && gridCfg.hasUpload && rows.length > 0 && (
+                      <div className="grid-import-actions-bar" style={{ justifyContent: 'flex-end' }}>
+                        <button
+                          type="button"
+                          className="grid-action-btn"
+                          onClick={() => {
+                            const headers = childFields.map((cf) => cf.label || cf.fieldname);
+                            const lines = [
+                              headers.join(','),
+                              ...rows.map((r) =>
+                                childFields
+                                  .map((cf) => `"${String(r[cf.fieldname] ?? '').replace(/"/g, '""')}"`)
+                                  .join(',')
+                              ),
+                            ];
+                            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `${doc.name || doctype}-${field.fieldname}.csv`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                          }}
+                        >
+                          {translateErpLabel('Download', i18n.language)}
+                        </button>
+                      </div>
+                    )}
                     {!disabled && gridCfg.hasClearTable && (
                       <div style={{ marginTop: 10 }}>
                         <button
@@ -5476,42 +5701,47 @@ function DocFormPageInner({ isSingleMode = false }) {
               );
             };
 
-            const renderDividedField = (field) => {
-              if (field.showOnlyWhenNew && !isNew) {
-                return null;
-              }
+            const isDividedFieldVisible = (field) => {
+              if (!field) return false;
+              if (field.showOnlyWhenNew && !isNew) return false;
               if (
                 field.hideWhenFieldSet &&
                 !isNew &&
                 String(doc[field.hideWhenFieldSet] ?? '').trim()
               ) {
-                return null;
+                return false;
               }
-              if (field.showWhenUncheckedField && Number(doc[field.showWhenUncheckedField])) {
-                return null;
-              }
-              if (field.showWhenCheckedField && !Number(doc[field.showWhenCheckedField])) {
-                return null;
-              }
-              if (field.hideWhenCheckedField && Number(doc[field.hideWhenCheckedField])) {
-                return null;
-              }
-              if (field.showWhenSaved && isNew) {
-                return null;
-              }
-              if (field.hideWhenSaved && !isNew) {
-                return null;
+              if (field.showWhenUncheckedField && Number(doc[field.showWhenUncheckedField])) return false;
+              if (field.showWhenCheckedField && !Number(doc[field.showWhenCheckedField])) return false;
+              if (field.hideWhenCheckedField && Number(doc[field.hideWhenCheckedField])) return false;
+              if (field.showWhenSaved && isNew) return false;
+              if (field.hideWhenSaved && !isNew) return false;
+              if (field.hideWhenSubmitted && (isSubmitted || isCancelled)) return false;
+              if (field.hideWhenSavedSameCurrency && !isNew && docCurrency === compCurrency) return false;
+              if (
+                field.hideWhenSavedSameNetTotal &&
+                !isNew &&
+                Number(doc.total || 0) === Number(doc.net_total || 0)
+              ) {
+                return false;
               }
               if (
                 field.showWhenValues &&
                 !field.showWhenValues.values.includes(String(doc[field.showWhenValues.fieldname] ?? ''))
               ) {
-                return null;
+                return false;
               }
               if (
                 field.hideWhenValues &&
                 field.hideWhenValues.values.includes(String(doc[field.hideWhenValues.fieldname] ?? ''))
               ) {
+                return false;
+              }
+              return true;
+            };
+
+            const renderDividedField = (field) => {
+              if (!isDividedFieldVisible(field)) {
                 return null;
               }
               const disabled = !isFieldEditable(field, isSubmitted || isCancelled);
@@ -5583,6 +5813,9 @@ function DocFormPageInner({ isSingleMode = false }) {
                         {doctype === 'Currency Exchange' && field.fieldname === 'exchange_rate'
                           ? `${translateErpLabel('Exchange Rate', i18n.language)} (1 ${doc.from_currency || 'INR'} = [?] ${doc.to_currency || 'INR'})`
                           : translateErpLabel(field.label || field.fieldname, i18n.language)}
+                        {field.appendCurrency
+                          ? ` (${field.useCompanyCurrency ? compCurrency : docCurrency})`
+                          : ''}
                         {field.reqd || (field.reqdWhenCheckedField && Number(doc[field.reqdWhenCheckedField])) ? (
                           <span className="grid-req-star"> *</span>
                         ) : null}
@@ -5853,6 +6086,54 @@ function DocFormPageInner({ isSingleMode = false }) {
               );
             }
 
+            if (currentTabObj?.isPoConnectionsTab) {
+              const linkedDoctypes = ['Purchase Receipt', 'Purchase Invoice', 'Payment Entry'];
+              return (
+                <div className="erp-card qtn-addr-card">
+                  <div className="qtn-addr-section">
+                    <h3 className="qtn-addr-title">{translateErpLabel('Connections', i18n.language)}</h3>
+                    <div className="items-divided-cols-3">
+                      {linkedDoctypes.map((dt) => (
+                        <div
+                          key={dt}
+                          style={{
+                            border: '1px solid var(--border-color)',
+                            borderRadius: 10,
+                            padding: '10px 12px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 8,
+                            background: 'var(--bg-subtle)',
+                          }}
+                        >
+                          <button
+                            type="button"
+                            className="role-link-text-btn"
+                            style={{ fontWeight: 500, fontSize: 13.5 }}
+                            onClick={() => navigate(`/doctype/${encodeURIComponent(dt)}`)}
+                          >
+                            {translateErpLabel(dt, i18n.language)}
+                          </button>
+                          {isSubmitted && (
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              style={{ minWidth: 28, height: 26, padding: '0 8px' }}
+                              onClick={() => handlePoCreateDoc(dt)}
+                              title={t('common.create')}
+                            >
+                              +
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
             if (currentTabObj?.isDividedCard) {
               return (
                 <div className="erp-card qtn-addr-card">
@@ -5880,8 +6161,24 @@ function DocFormPageInner({ isSingleMode = false }) {
                     if (section.showSectionWhenSaved && isNew) {
                       return null;
                     }
+                    if (section.hideSectionWhenSavedSameCurrency && !isNew && docCurrency === compCurrency) {
+                      return null;
+                    }
+                    if (Array.isArray(section.hideSectionWhenSavedAndAllEmpty) && !isNew) {
+                      const allEmpty = section.hideSectionWhenSavedAndAllEmpty.every((fn) => {
+                        const v = doc[fn];
+                        if (Array.isArray(v)) return v.length === 0;
+                        return !String(v ?? '').trim();
+                      });
+                      if (allEmpty) return null;
+                    }
                     const secKey = `${doctype}:${section.label || sIdx}`;
-                    const isCollapsed = Boolean(section.collapsible && collapsedSections[secKey]);
+                    const isCollapsed = Boolean(
+                      section.collapsible &&
+                        (collapsedSections[secKey] !== undefined
+                          ? collapsedSections[secKey]
+                          : !isNew && section.collapsedByDefaultWhenSaved)
+                    );
                     return (
                     <div key={`${section.label || 'sec'}-${sIdx}`} className="qtn-addr-section">
                       {section.label && (
@@ -6005,10 +6302,12 @@ function DocFormPageInner({ isSingleMode = false }) {
                           {section.fullWidthFields.map((f) => renderDividedField(f))}
                         </div>
                       )}
-                      {(section.bottomLeftFields?.length > 0 || section.bottomMidFields?.length > 0 || section.bottomRightFields?.length > 0) && (
+                      {(section.bottomLeftFields?.some(isDividedFieldVisible) ||
+                        section.bottomMidFields?.some(isDividedFieldVisible) ||
+                        section.bottomRightFields?.some(isDividedFieldVisible)) && (
                         <div
                           className={
-                            section.bottomMidFields?.length > 0
+                            section.bottomMidFields?.some(isDividedFieldVisible)
                               ? 'items-divided-cols-3'
                               : 'items-divided-cols'
                           }
@@ -6017,7 +6316,7 @@ function DocFormPageInner({ isSingleMode = false }) {
                           <div className="items-col-stack">
                             {(section.bottomLeftFields || []).map((f) => renderDividedField(f))}
                           </div>
-                          {section.bottomMidFields?.length > 0 && (
+                          {section.bottomMidFields?.some(isDividedFieldVisible) && (
                             <div className="items-col-stack">
                               {section.bottomMidFields.map((f) => renderDividedField(f))}
                             </div>

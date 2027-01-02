@@ -2626,7 +2626,15 @@ const ERP_TERM_TRANSLATIONS = {
   'Additional Discount Amount (Company Currency)': { gu: 'વધારાની ડિસ્કાઉન્ટ રકમ (કંપની ચલણ)', hi: 'अतिरिक्त छूट राशि (कंपनी मुद्रा)' },
   'Update Rate as per Last Purchase': { gu: 'છેલ્લી ખરીદી મુજબ દર અપડેટ કરો', hi: 'पिछली खरीद के अनुसार दर अपडेट करें' },
   'Order Status': { gu: 'ઓર્ડર સ્થિતિ', hi: 'ऑर्डर स्थिति' },
-  'Supplier Contact': { gu: 'સપ્લાયર સંપર્ક', hi: 'आपूर्तिकर्ता संपर्क' }
+  'Supplier Contact': { gu: 'સપ્લાયર સંપર્ક', hi: 'आपूर्तिकर्ता संपर्क' },
+  'Order Confirmation No': { gu: 'ઓર્ડર કન્ફર્મેશન નં.', hi: 'ऑर्डर पुष्टिकरण नं.' },
+  'In Words': { gu: 'શબ્દોમાં', hi: 'शब्दों में' },
+  'Connections': { gu: 'કનેક્શન્સ', hi: 'कनेक्शन' },
+  'Close': { gu: 'બંધ કરો', hi: 'बंद करें' },
+  'Re-open': { gu: 'ફરી ખોલો', hi: 'फिर से खोलें' },
+  'Hold': { gu: 'હોલ્ડ કરો', hi: 'होल्ड करें' },
+  'Resume': { gu: 'ફરી શરૂ કરો', hi: 'फिर से शुरू करें' },
+  'Download': { gu: 'ડાઉનલોડ', hi: 'डाउनलोड' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

@@ -2605,7 +2605,11 @@ const ERP_TERM_TRANSLATIONS = {
   'Link to Material Requests': { gu: 'મટીરીયલ રિકવેસ્ટ સાથે લિંક કરો', hi: 'सामग्री अनुरोधों से जोड़ें' },
   'Get Suppliers': { gu: 'સપ્લાયર્સ મેળવો', hi: 'आपूर्तिकर्ता प्राप्त करें' },
   'Has Unit Price Items': { gu: 'યુનિટ પ્રાઇસ આઇટમ્સ છે', hi: 'यूनिट मूल्य आइटम हैं' },
-  'Billing Address Details': { gu: 'બિલિંગ સરનામાની વિગતો', hi: 'बिलिंग पता विवरण' }
+  'Billing Address Details': { gu: 'બિલિંગ સરનામાની વિગતો', hi: 'बिलिंग पता विवरण' },
+  '% Billed': { gu: '% બિલ થયેલ', hi: '% बिल किया गया' },
+  'Approved': { gu: 'મંજૂર', hi: 'स्वीकृत' },
+  'Delivered': { gu: 'ડિલિવર થયેલ', hi: 'डिलीवर किया गया' },
+  'Completed': { gu: 'પૂર્ણ', hi: 'पूर्ण' }
 };
 
 const ERP_TERM_LOWERCASE = Object.fromEntries(

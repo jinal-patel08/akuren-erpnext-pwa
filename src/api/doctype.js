@@ -108,6 +108,24 @@ export function pickListFields(meta) {
     rfqPreferred.forEach((fn) => {
       if (metaFieldMap.has(fn)) fields.add(fn);
     });
+  } else if (meta?.name === 'Purchase Order') {
+    const poPreferred = [
+      'supplier_name',
+      'supplier',
+      'status',
+      'transaction_date',
+      'schedule_date',
+      'grand_total',
+      'base_grand_total',
+      'currency',
+      'per_billed',
+      'per_received',
+      'docstatus',
+      'company',
+    ];
+    poPreferred.forEach((fn) => {
+      if (metaFieldMap.has(fn)) fields.add(fn);
+    });
   } else if (meta?.name === 'Item') {
     const itemPreferred = [
       'item_name',

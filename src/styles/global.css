@@ -10884,3 +10884,23 @@ textarea {
   padding: 1px 4px;
   border-radius: 4px;
 }
+
+.dlv-po-progress-track {
+  width: 72px;
+  min-width: 72px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ebedf0;
+  overflow: hidden;
+}
+
+.dlv-po-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #4b5563;
+  transition: width 0.2s ease;
+}
+
+.dlv-po-progress-fill.is-complete {
+  background: #16a34a;
+}
